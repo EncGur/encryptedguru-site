@@ -64,6 +64,28 @@ Public pages may describe principles, notes, and contact paths. Admin
 surfaces, consoles, credentials, billing, and private lab controls must not be
 exposed by default.
 
+## robots.txt: edge-managed
+
+The `robots.txt` in this repository is intentionally minimal (allow all plus the
+canonical sitemap). The production file served at `/robots.txt` is **not** a
+byte copy of it: Cloudflare's managed robots.txt feature prepends its own block
+(Content-Signal preferences and AI-crawler rules, between `BEGIN Cloudflare
+Managed content` and `END Cloudflare Managed Content`) and then appends the
+repository file. This is a deliberate, accepted drift (decided 2026-11-24): do
+not copy the managed block into the repository, and do not treat a size or
+content difference between the two as a deployment fault. The strict live
+verifier only asserts that the live file is `text/plain` and still ends with the
+canonical `Sitemap:` line.
+
+## Hero image maintenance
+
+`scripts/optimize-images.py` (maintainer-only, needs Pillow, never published)
+recompresses the PNG fallbacks losslessly (pixel-identical check before any
+replacement) and builds the Plasma WebP derivatives. Monero and Aave WebP
+files were already encoded at quality 82 / method 6 and were left untouched.
+Because the edge caches every versioned URL it has served, changed assets use a
+new never-requested `?v=` value (`20261124-slim`).
+
 ## Local preview
 
 ```sh

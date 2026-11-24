@@ -71,6 +71,10 @@ Add web hosting records only after confirming the hosting provider's exact targe
 - Keep `/.well-known/security.txt` published.
 - The source repository is public; operational runbooks and account-recovery
   material stay in a private operational repository.
+- `/robots.txt` is composed at the Cloudflare edge (managed block plus this
+  repository's file); see README.md. Do not overwrite it from source.
+- Renew `/.well-known/security.txt` before its `Expires` date. `tests/test-sitemap.sh`
+  fails the audit below 30 days, and `verify-live.sh` warns below 60 days.
 - Keep `_headers` and `_redirects` reviewed in source control.
 - Never deploy the repository root; operational Markdown and scripts are source
   artifacts, not public site assets.

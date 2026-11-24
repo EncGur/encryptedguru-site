@@ -118,6 +118,32 @@ dig @1.1.1.1 +short "_dmarc.$domain" TXT | tr '\n' ' '
 printf '\nDKIM: '
 dig @1.1.1.1 +short "google._domainkey.$domain" TXT | sed 's/ .*$/ .../'
 
+echo
+echo "== Freshness =="
+security_expires="$(sed -n 's/^Expires: //p' "$tmp_security" | head -n 1 | tr -d '\r')"
+security_days="$(python3 - "$security_expires" <<'PY'
+import sys
+from datetime import datetime, timezone
+raw = sys.argv[1].strip()
+try:
+    expires = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    print((expires - datetime.now(timezone.utc)).days)
+except ValueError:
+    print("invalid")
+PY
+)"
+printf 'security.txt Expires: %s (%s days remaining; warn below 60)\n' "$security_expires" "$security_days"
+case "$security_days" in
+  invalid)
+    echo "WARNING: security.txt Expires is missing or not ISO 8601" >&2
+    ;;
+  *)
+    if [ "$security_days" -lt 60 ]; then
+      echo "WARNING: security.txt expires in fewer than 60 days; renew it (RFC 9116)" >&2
+    fi
+    ;;
+esac
+
 if [ "$strict" -eq 1 ]; then
   echo
   echo "== strict checks =="
@@ -294,7 +320,7 @@ if [ "$strict" -eq 1 ]; then
     echo "live Contact page is missing its current More-navigation state" >&2
     exit 1
   }
-  grep -q 'datetime="2026-09-30"' "$tmp_recommendations" || {
+  grep -q 'datetime="2026-11-24"' "$tmp_recommendations" || {
     echo "live Recommendations page is missing its scoped review date" >&2
     exit 1
   }
@@ -306,15 +332,15 @@ if [ "$strict" -eq 1 ]; then
     echo "live Recommendations page does not separate Fluid from account referrals" >&2
     exit 1
   }
-  grep -q 'datetime="2026-09-30"' "$tmp_aave" || {
+  grep -q 'datetime="2026-11-24"' "$tmp_aave" || {
     echo "live Aave page is missing its scoped review date" >&2
     exit 1
   }
-  grep -q 'datetime="2026-09-30"' "$tmp_monero" || {
+  grep -q 'datetime="2026-11-24"' "$tmp_monero" || {
     echo "live Monero page is missing its scoped review date" >&2
     exit 1
   }
-  grep -q 'datetime="2026-09-30"' "$tmp_plasma_page" || {
+  grep -q 'datetime="2026-11-24"' "$tmp_plasma_page" || {
     echo "live Plasma page is missing its scoped review date" >&2
     exit 1
   }
@@ -338,7 +364,7 @@ if [ "$strict" -eq 1 ]; then
     echo "live Aave page is missing the underlying-share custody boundary" >&2
     exit 1
   }
-  grep -q '2026-09-30' "$tmp_thesis" || {
+  grep -q '2026-11-24' "$tmp_thesis" || {
     echo "live Thesis page is missing its current source-review date" >&2
     exit 1
   }
@@ -625,6 +651,78 @@ if [ "$strict" -eq 1 ]; then
 
   grep -qi '^x-robots-tag: noindex' "$tmp_boundary_headers" || {
     echo "source-route guard is missing noindex" >&2
+    exit 1
+  }
+
+  case "$security_days" in
+    invalid)
+      echo "security.txt Expires is missing or not ISO 8601" >&2
+      exit 1
+      ;;
+    *)
+      test "$security_days" -ge 0 || {
+        echo "security.txt has expired" >&2
+        exit 1
+      }
+      ;;
+  esac
+
+  # Content types for the machine-read root files. robots.txt is a Cloudflare
+  # managed block plus the repository's own rules; see DEPLOYMENT.md.
+  for entry in "robots.txt:text/plain" "sitemap.xml:application/xml" ".well-known/security.txt:text/plain"; do
+    path="${entry%%:*}"
+    expected_type="${entry#*:}"
+    content_type="$(curl -sS -o /dev/null -w '%{content_type}' --max-time 20 "https://$www/$path")"
+    case "$content_type" in
+      "$expected_type"*) ;;
+      *)
+        echo "unexpected content-type for /$path: $content_type" >&2
+        exit 1
+        ;;
+    esac
+  done
+  curl -sS --max-time 20 "https://$www/robots.txt" | grep -q '^Sitemap: https://www.encryptedguru.com/sitemap.xml' || {
+    echo "live robots.txt is missing the canonical Sitemap line" >&2
+    exit 1
+  }
+
+  # Every URL the sitemap advertises must be reachable and canonical.
+  sitemap_count=0
+  for sitemap_url in $(sed -n 's#.*<loc>\(.*\)</loc>.*#\1#p' "$tmp_sitemap"); do
+    case "$sitemap_url" in
+      https://www.encryptedguru.com/*) ;;
+      *)
+        echo "sitemap entry is not on the canonical origin: $sitemap_url" >&2
+        exit 1
+        ;;
+    esac
+    sitemap_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$sitemap_url")"
+    test "$sitemap_status" = "200" || {
+      echo "sitemap entry is not returning 200: $sitemap_status $sitemap_url" >&2
+      exit 1
+    }
+    sitemap_count=$((sitemap_count + 1))
+  done
+  test "$sitemap_count" -ge 14 || {
+    echo "live sitemap lists fewer than 14 URLs: $sitemap_count" >&2
+    exit 1
+  }
+  test "$(grep -c '<lastmod>' "$tmp_sitemap")" -eq "$sitemap_count" || {
+    echo "live sitemap has URLs without lastmod" >&2
+    exit 1
+  }
+  printf 'sitemap: %s URLs reachable, all dated\n' "$sitemap_count"
+
+  # Hero image derivatives introduced by the 2026-11 slimming pass.
+  for asset in plasma-hero.webp plasma-hero-720.webp; do
+    asset_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$www/$asset?v=20261124-slim")"
+    test "$asset_status" = "200" || {
+      echo "live Plasma responsive hero asset is not returning 200: $asset_status $asset" >&2
+      exit 1
+    }
+  done
+  grep -q 'plasma-hero-720.webp' "$tmp_plasma_page" || {
+    echo "live Plasma page is missing its responsive WebP source" >&2
     exit 1
   }
 
