@@ -76,7 +76,7 @@ ok "sitemap.xml has Plasma URL" grep -q 'https://www.encryptedguru.com/plasma/</
 ok "sitemap.xml has Aave URL" grep -q 'https://www.encryptedguru.com/aave/</loc>' sitemap.xml
 ok "sitemap.xml has Recommendations URL" grep -q 'https://www.encryptedguru.com/recommendations/</loc>' sitemap.xml
 ok "sitemap.xml has Capital Operating System URL" grep -q 'https://www.encryptedguru.com/playbook/</loc>' sitemap.xml
-ok "sitemap dates all five updated public pages" sh -c 'for page in thesis monero plasma aave recommendations; do grep -F -A1 "https://www.encryptedguru.com/$page/</loc>" sitemap.xml | grep -q "<lastmod>2026-09-30</lastmod>" || exit 1; done'
+ok "sitemap dates all five refreshed public pages" sh -c 'for page in thesis monero plasma aave recommendations; do grep -F -A1 "https://www.encryptedguru.com/$page/</loc>" sitemap.xml | grep -q "<lastmod>2026-11-24</lastmod>" || exit 1; done'
 
 # The new pages must carry the canonical tags matching the sitemap.
 ok "projects/index.html canonical tag" grep -q 'https://www.encryptedguru.com/projects/' projects/index.html
@@ -113,10 +113,10 @@ ok "Recommendations tablet entry grid has two columns" grep -q 'grid-template-co
 ok "Recommendations mobile entry grid returns to one column" sh -c 'sed -n "/@media (max-width: 520px)/,/^}/p" styles.css | grep -q "grid-template-columns: 1fr;"'
 ok "Homepage labels the capital map as a research framework" grep -q 'not a prescribed stack' index.html
 ok "Homepage scopes its first-party tracking claim" grep -q 'No first-party tracking' index.html
-ok "Recommendations records the current editorial review date" grep -q 'datetime="2026-09-30"' recommendations/index.html
-ok "Aave records the current documentation review date" grep -q 'datetime="2026-09-30"' aave/index.html
-ok "Plasma records the current documentation review date" grep -q 'datetime="2026-09-30"' plasma/index.html
-ok "Monero records the current documentation review date" grep -q 'datetime="2026-09-30"' monero/index.html
+ok "Recommendations records the current editorial review date" grep -q 'datetime="2026-11-24"' recommendations/index.html
+ok "Aave records the current documentation review date" grep -q 'datetime="2026-11-24"' aave/index.html
+ok "Plasma records the current documentation review date" grep -q 'datetime="2026-11-24"' plasma/index.html
+ok "Monero records the current documentation review date" grep -q 'datetime="2026-11-24"' monero/index.html
 ok "Aave page distinguishes V3 reserves from V4 Hubs and Spokes" sh -c 'grep -q "V3 reserves" aave/index.html && grep -q "V4 Hubs" aave/index.html && grep -q "Spokes" aave/index.html'
 ok "Aave page includes the attributed app account architecture" sh -c 'grep -q "id=\"account-architecture\"" aave/index.html && grep -q "not an independent cryptographic" aave/index.html'
 ok "Aave page includes unsigned assistant transaction boundaries" sh -c 'grep -q "id=\"assistant-authorization\"" aave/index.html && grep -q "wallet signs" aave/index.html'
@@ -196,6 +196,16 @@ ok "Capital Operating System page exists" test -f playbook/index.html
 ok "Capital Operating System has its canonical tag" grep -q 'https://www.encryptedguru.com/playbook/' playbook/index.html
 ok "Capital Operating System defines the boundary model" grep -q 'id="model"' playbook/index.html
 ok "Capital Operating System defines the decision record" grep -q 'id="record"' playbook/index.html
+# 2026-11 refresh: dated, attributed additions and link hygiene.
+ok "Monero records the v0.18.5.4 release with an official release-post link" sh -c 'grep -q "0.18.5.4" monero/index.html && grep -q "https://www.getmonero.org/2026/10/16/monero-0.18.5.4-released.html" monero/index.html && grep -q "not tested these releases" monero/index.html'
+ok "Aave records the dated V4 Base market and frames the next steps as intentions" sh -c 'grep -q "Base (7 Oct 2026)" aave/index.html && grep -q "stated intentions, not live features" aave/index.html'
+ok "Aave uses the current documentation reference paths" sh -c 'grep -q "aave.com/docs/reference/parameters" aave/index.html && grep -q "aave.com/docs/reference/addresses" aave/index.html && ! grep -q "aave.com/docs/resources/parameters" aave/index.html && ! grep -q "aave.com/docs/resources/addresses" aave/index.html'
+ok "Thesis scopes the XAU token audit away from USD-token reserves" sh -c 'grep -q "12 Nov 2026" thesis/index.html && grep -q "adds no evidence about USD₮ reserves" thesis/index.html'
+ok "Thesis attributes the Utila integration to Fluid without inferring adoption" sh -c 'grep -q "23 Nov 2026" thesis/index.html && grep -q "provider-announced access channel" thesis/index.html'
+ok "Plasma separates provider descriptions from verified availability" sh -c 'grep -q "not independently verified availability" plasma/index.html && grep -q "was not re-verified" plasma/index.html'
+ok "Plasma serves responsive WebP with its JPEG fallback" sh -c 'grep -q "plasma-hero-720.webp?v=20261124-slim" plasma/index.html && grep -q "src=\"/plasma-hero.jpg" plasma/index.html && test -f dist/plasma-hero.webp && test -f dist/plasma-hero-720.webp'
+ok "Recommendations no longer links the dead Fluid interface example" sh -c '! grep -q "fluid.io/lending/137/USDC" recommendations/index.html'
+ok "Fluid referral URL is preserved" grep -q 'href="https://fluid.io/9745/lending"' recommendations/index.html
 ok "Capital Operating System records its editorial review date" grep -q 'datetime="2026-09-07"' playbook/index.html
 ok "Capital Operating System links the current recommendations" grep -q 'href="/recommendations/"' playbook/index.html
 

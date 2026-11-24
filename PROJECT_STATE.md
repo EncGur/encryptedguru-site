@@ -1,6 +1,6 @@
 # EncryptedGuru current project state
 
-Updated: 2026-09-30
+Updated: 2026-11-24
 
 ## 2026-09-30 monthly evidence refresh
 
@@ -55,6 +55,52 @@ Updated: 2026-09-30
   Node 20 target is being forced to Node 24, and `ubuntu-latest` is scheduled
   to migrate to Ubuntu 26 on 19 Oct 2026. Reassess workflow compatibility in a
   future maintenance pass.
+
+## 2026-11-24 maintenance iteration (local, unpublished until authorised)
+
+- Scope was fixed by the owner: P0 repairs plus content-refresh and image work;
+  no DNS, HSTS, DMARC, Cloudflare, or other edge setting was touched, nothing
+  was pushed, and nothing was deployed. Work is on the local branch
+  `iteration/2026-11`.
+- Baseline before changes: `main` at `7cc2380`, all local tests green, and
+  `verify-live.sh --strict-post-deploy` passing against production.
+- CI: the workflow now pins `ubuntu-24.04` instead of `ubuntu-latest`, and
+  `actions/checkout` moved to the v6.1.0 commit (native Node 24). The Ubuntu 26
+  `ubuntu-latest` migration scheduled for 19 Oct 2026 is therefore no longer a
+  silent variable. The change cannot be proven in CI until it is pushed.
+- Verification: `verify-live.sh` now reports security.txt days remaining (warns
+  below 60, fails strict mode if expired), checks content types of `robots.txt`,
+  `sitemap.xml` and `security.txt`, fetches every sitemap URL, requires `lastmod`
+  on every entry, and checks the new Plasma WebP assets. New
+  `tests/test-sitemap.sh` (also in CI) requires canonical, dated, source-backed
+  sitemap entries and fails when security.txt has under 30 days left.
+- Sitemap: every entry now carries `lastmod`. The five refreshed pages are
+  `2026-11-24`; untouched pages keep `2026-09-30`.
+- robots.txt: the production file is a Cloudflare-managed block followed by the
+  repository file. This is documented in README.md and DEPLOYMENT.md as
+  accepted drift; the repository file is intentionally not overwritten.
+- Images (all lossless or additive; no quality was traded for size):
+  `monero-hero.png` 2,421,862 to 2,296,376 bytes and `aave-hero.png` 2,366,023 to
+  2,229,794 bytes (pixel-identical recompression, about 5% each). The existing
+  Monero and Aave WebP files were already quality 82 / method 6 and were not
+  re-encoded. Plasma gained `plasma-hero.webp` (88,548 bytes) and
+  `plasma-hero-720.webp` (38,526 bytes) in a `<picture>` with the unchanged
+  336,088-byte JPEG as fallback and social preview. Changed or new URLs use the
+  never-requested `?v=20261124-slim`. The PNG fallbacks stay large because they
+  are lossless; replacing them with JPEG would be a quality decision for the owner.
+- Content, using only official sources and the 24 Nov 2026 check date:
+  Monero v0.18.5.3 and v0.18.5.4 (getmonero.org release posts); Aave V4 Base
+  market (7 Oct 2026 changelog entry) and the stated, not live, roadmap items;
+  plasma.org's current Personal and Business presentation as provider
+  description only; Tether's 12 Nov KPMG audit of the XAU₮ issuer, explicitly
+  scoped away from USD₮ reserves; Fluid's 23 Nov Utila integration as an access
+  channel only. Aave docs links moved to `/docs/reference/`. The dead Fluid
+  "Lending interface example" link (404 on fluid.io) was removed; the Fluid
+  referral URL is unchanged. The Binance referral answers automated requests with
+  HTTP 202 (anti-bot), so it could not be machine-verified.
+- Not done and left for a decision: USDT0 and Rabby text were not re-read in full;
+  USAT and other newly visible Tether topics were not added (no new topics this
+  round); the Plasma community post was not re-verified.
 
 ## Goal
 
