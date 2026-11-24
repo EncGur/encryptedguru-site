@@ -23,6 +23,8 @@ for file in \
   monero-hero.webp \
   monero-hero-720.webp \
   plasma-hero.jpg \
+  plasma-hero.webp \
+  plasma-hero-720.webp \
   aave-hero.png \
   aave-hero.webp \
   aave-hero-720.webp \
