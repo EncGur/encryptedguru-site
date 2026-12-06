@@ -1,3 +1,13 @@
+// Keep these values aligned with the global block in _headers.
+const securityHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "Content-Security-Policy": "default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+};
+
 const retiredAssets = new Map([
   ["/logo.png", "/eg-mark.png"],
   ["/favicon-32x32.png", "/eg-mark-32.png"],
@@ -13,6 +23,7 @@ export function onRequest({ request }) {
     return new Response(null, {
       status: 302,
       headers: {
+        ...securityHeaders,
         "Cache-Control": "no-store",
         "Location": replacement,
         "X-Robots-Tag": "noindex",
@@ -23,6 +34,7 @@ export function onRequest({ request }) {
   return new Response("Not Found\n", {
     status: 404,
     headers: {
+      ...securityHeaders,
       "Cache-Control": "no-store",
       "Content-Type": "text/plain; charset=utf-8",
       "X-Robots-Tag": "noindex",

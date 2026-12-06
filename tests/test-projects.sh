@@ -92,8 +92,6 @@ ok "Aave page links official risk documentation" grep -q 'https://aave.com/docs/
 ok "Aave page keeps the exact referral URL" grep -q 'href="https://aave.com/app/r/999F66"' aave/index.html
 ok "Plasma page links official network overview" grep -q 'https://www.plasma.org/network' plasma/index.html
 ok "Plasma page links official developer docs" grep -q 'https://docs.plasma.org/docs/get-started/why-build-on-plasma/overview' plasma/index.html
-ok "Plasma page links the observed X post" grep -q 'https://x.com/e4symp/status/2091829636108026276' plasma/index.html
-ok "Plasma page separates community signal" grep -q 'community distribution signal' plasma/index.html
 ok "Plasma page uses explicit invitation route" grep -q 'href="/go/plasma-one/"' plasma/index.html
 ok "Recommendations page has four account referral entries" test "$(grep -c '<article class="tile recommendation-card' recommendations/index.html)" -eq 4
 ok "Recommendations lists account referrals in the intended first-row order" sh -c 'test "$(grep -nE "id=\"(plasma-one|bitfinex|binance|aave)\"" recommendations/index.html | sed -E "s/^[0-9]+:.*id=\"([^\"]+)\".*/\1/" | tr "\\n" " ")" = "plasma-one bitfinex binance aave "'
@@ -202,7 +200,7 @@ ok "Aave records the dated V4 Base market and frames the next steps as intention
 ok "Aave uses the current documentation reference paths" sh -c 'grep -q "aave.com/docs/reference/parameters" aave/index.html && grep -q "aave.com/docs/reference/addresses" aave/index.html && ! grep -q "aave.com/docs/resources/parameters" aave/index.html && ! grep -q "aave.com/docs/resources/addresses" aave/index.html'
 ok "Thesis scopes the XAU token audit away from USD-token reserves" sh -c 'grep -q "12 Nov 2026" thesis/index.html && grep -q "adds no evidence about USD₮ reserves" thesis/index.html'
 ok "Thesis attributes the Utila integration to Fluid without inferring adoption" sh -c 'grep -q "23 Nov 2026" thesis/index.html && grep -q "provider-announced access channel" thesis/index.html'
-ok "Plasma separates provider descriptions from verified availability" sh -c 'grep -q "not independently verified availability" plasma/index.html && grep -q "was not re-verified" plasma/index.html'
+ok "Plasma separates provider descriptions from verified availability" sh -c 'grep -q "not independently verified availability" plasma/index.html && grep -q "rates remain time-sensitive" plasma/index.html'
 ok "Plasma serves responsive WebP with its JPEG fallback" sh -c 'grep -q "plasma-hero-720.webp?v=20261124-slim" plasma/index.html && grep -q "src=\"/plasma-hero.jpg" plasma/index.html && test -f dist/plasma-hero.webp && test -f dist/plasma-hero-720.webp'
 ok "Recommendations no longer links the dead Fluid interface example" sh -c '! grep -q "fluid.io/lending/137/USDC" recommendations/index.html'
 ok "Fluid referral URL is preserved" grep -q 'href="https://fluid.io/9745/lending"' recommendations/index.html

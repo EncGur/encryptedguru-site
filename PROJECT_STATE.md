@@ -1,6 +1,6 @@
 # EncryptedGuru current project state
 
-Updated: 2026-11-24
+Updated: 2026-12-03
 
 ## 2026-09-30 monthly evidence refresh
 
@@ -60,14 +60,15 @@ Updated: 2026-11-24
 
 - Scope was fixed by the owner: P0 repairs plus content-refresh and image work;
   no DNS, HSTS, DMARC, Cloudflare, or other edge setting was touched, nothing
-  was pushed, and nothing was deployed. Work is on the local branch
-  `iteration/2026-11`.
+  was pushed, and nothing was deployed. The iteration was recorded on
+  `iteration/2026-11`; the current local checkout is `main` (2026-12-03).
 - Baseline before changes: `main` at `7cc2380`, all local tests green, and
   `verify-live.sh --strict-post-deploy` passing against production.
 - CI: the workflow now pins `ubuntu-24.04` instead of `ubuntu-latest`, and
   `actions/checkout` moved to the v6.1.0 commit (native Node 24). The Ubuntu 26
   `ubuntu-latest` migration scheduled for 19 Oct 2026 is therefore no longer a
-  silent variable. The change cannot be proven in CI until it is pushed.
+  silent variable. The historical iteration did not verify a remote CI run;
+  current CI status was not queried in the 2026-12-03 local hardening pass.
 - Verification: `verify-live.sh` now reports security.txt days remaining (warns
   below 60, fails strict mode if expired), checks content types of `robots.txt`,
   `sitemap.xml` and `security.txt`, fetches every sitemap URL, requires `lastmod`
@@ -474,16 +475,25 @@ clear separation from private operational control.
 
 ## Current verified state
 
-- Production source is the public `EncGur/encryptedguru-site` repository on the
-  `main` branch.
-- The deployed site-content release is commit `74468db` (feat: align research
-  pages with decision framework). Core live HTML, the decision-frame CSS
-  version, route boundaries, and security headers passed strict verification on
-  2026-09-08 after propagation, while Cloudflare edge transforms remain
-  observed on `contact` and `robots.txt`; the hosting deployment identifier has
-  not been independently recorded here.
-- Production is served at `https://www.encryptedguru.com/`.
-- The apex redirects to the canonical `www` host.
+- Local verification date: 2026-12-03. Checkout: `main`, baseline HEAD
+  `2a053dbf231c31ec58e6c7bb74f81575f096b103`, with the local hardening changes
+  described below left uncommitted for review.
+- Remote SHA, current deployment SHA/ID, and current production behavior were
+  not queried in this pass. The dated September release notes above are
+  historical evidence, not a claim about the current deployment.
+- The configured production URL is `https://www.encryptedguru.com/`, with the
+  apex-to-www redirect managed in source; live behavior remains unverified here.
+- The build copies only the exact paths in `scripts/public-files.txt`.
+  It checks public source directories before copying and the complete `dist/`
+  tree afterward, rejecting unlisted, hidden, sensitive, or symbolic-link paths.
+  Python 3 is required for this build boundary check.
+- Function-generated 302 and 404 responses explicitly carry all six global
+  security headers from `_headers`. Local response tests check value parity.
+- `eg-mark.ico` is a valid single-size 32×32 ICO container carrying the original
+  PNG bytes unchanged. No resampling or visual change was introduced.
+- Local build, isolated boundary negative tests, response-header checks, link
+  and structure checks, and release regressions passed in this working tree.
+  This pass did not push, deploy, or verify production.
 - The public source build is static and contains no forms, database, analytics,
   pixels, advertising network, or public admin surface. This is a source-level
   property; the browser-shaped production no-analytics check passed on
@@ -540,6 +550,8 @@ Run these before a production release:
 ./tests/test-plasma-redirect.sh
 ./tests/test-projects.sh
 ./tests/test-public-boundary.sh
+python3 -B tests/test-build-boundary.py
+node tests/test-function-headers.mjs
 ./tests/test-reproducible-package.sh
 python3 tests/test-site-structure.py
 ./scripts/verify-live.sh --strict-post-deploy
@@ -547,20 +559,21 @@ python3 tests/test-site-structure.py
 
 ## Open risks
 
-- Cloudflare Rocket Loader is still enabled at the zone. With `/main.js`
+- Historical observation (2026-09-05; current zone state unverified):
+  Cloudflare Rocket Loader was enabled at the zone. With `/main.js`
   opted out via `data-cfasync="false"`, the 2026-09-05 browser-shaped probe
   showed no Rocket Loader injection at all; the strict gate still warns if
   it reappears. Disable it in the zone speed settings if a source-matching
   response must be guaranteed.
-- Cloudflare Email Obfuscation rewrites live contact mail links and injects a
+- Historical observation (2026-09-06; current edge state unverified):
+  Cloudflare Email Obfuscation rewrote contact mail links and injected a
   decoder script; the source now includes an explicit no-JavaScript fallback.
   The 2026-09-06 strict live pass confirmed the fallback marker in the default
   live HTML; reopen `/contact/` after future deployments because edge
   variants can differ.
-- Cloudflare's managed `robots.txt` currently differs from the source file
-  because edge crawler policy is being added at runtime. Decide whether that
-  policy belongs in a documented hosting control or in the repository before
-  treating the source file as the complete crawler policy.
+- The managed `robots.txt` addition is accepted hosting drift, as documented
+  in README.md and DEPLOYMENT.md. This policy decision is closed; current edge
+  output was not rechecked in the 2026-12-03 local pass.
 - DMARC remains monitoring-only with `p=none`; change only after sender
   alignment is understood.
 - A real-device pass (iPhone and Android) for the More menu and the copy

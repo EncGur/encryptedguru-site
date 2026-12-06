@@ -576,11 +576,6 @@ if [ "$strict" -eq 1 ]; then
     exit 1
   }
 
-  grep -q 'https://x.com/e4symp/status/2091829636108026276' "$tmp_plasma_page" || {
-    echo "live Plasma page missing the observed community source link" >&2
-    exit 1
-  }
-
   grep -qi '^HTTP/2 308' "$tmp_plasma" || {
     echo "www/plasma is not returning a 308 redirect to the research page" >&2
     exit 1

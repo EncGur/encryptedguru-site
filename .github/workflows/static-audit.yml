@@ -22,6 +22,12 @@ jobs:
       - name: Build public site
         run: ./scripts/build-site.sh
 
+      - name: Build-boundary negative tests
+        run: python3 -B tests/test-build-boundary.py
+
+      - name: Function response headers
+        run: node tests/test-function-headers.mjs
+
       - name: Public-boundary regression tests
         run: ./tests/test-public-boundary.sh
 
