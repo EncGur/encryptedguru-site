@@ -36,13 +36,18 @@ with tempfile.TemporaryDirectory(prefix='build-boundary-', dir=ROOT / 'tmp') as 
 
     for name in ['contact/index.html', 'contact']:
         target = fixture / name
-        saved = target.with_name(target.name + '.saved')
+        # Keep the backup outside the scanned fixture tree.
+        stash = Path(temp) / 'stash'
+        stash.mkdir(exist_ok=True)
+        saved = stash / name.replace('/', '_')
         target.rename(saved)
-        target.symlink_to(saved.name, target_is_directory=saved.is_dir())
-        result = build()
-        assert result.returncode != 0 and 'symbolic link' in result.stderr, result
-        target.unlink()
-        saved.rename(target)
+        target.symlink_to(saved, target_is_directory=saved.is_dir())
+        try:
+            result = build()
+            assert result.returncode != 0 and 'symbolic link' in result.stderr, result
+        finally:
+            target.unlink()
+            saved.rename(target)
         print('ok: build rejected symlink ' + name)
 
     # Inject after copying to prove the build itself enforces its final assertion.
