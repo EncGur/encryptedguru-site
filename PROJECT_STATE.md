@@ -23,10 +23,14 @@ Updated: 2026-12-24
 - Portrait and line work are one picture, with depth. On the homepage the owner's
   portrait is a relief: `portrait-tone.webp` holds tone, outline, and height, so
   the shader's lines ride over the face and the head turns slightly with the
-  pointer. On Monero, Plasma, and Aave the surroundings of the photograph are
-  engraved (`*-hero.webp`) behind the person (`*-person.webp`); the lines follow
-  the outline, and recede a little on scroll. The pixels of the face are not
-  altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
+  pointer. On Monero, Plasma, and Aave the opening is alive in the same
+  way (`portrait.js`, owner's decision, 24 Dec 2026): the surroundings
+  (`*-world.webp`) are cut into travelling lines that follow the outline, and the
+  person (`*-figure.webp`, the photograph at its own resolution) is a relief the
+  lines ride over; `*-field.webp` holds distance, height, and light. The light
+  models the photograph, but its features are not repainted. The still layers (`*-hero.webp`,
+  `*-person.webp`) remain for reduced motion, no JavaScript, and no WebGL 2. On
+  those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
   and the height map in `scripts/portraits/`, which are not published.
 - The page is one material (`ripple.js`). A small wave simulation, in page
   coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
@@ -74,7 +78,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v12`.
+- The shared CSS version is `20261224-engraved-v16`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

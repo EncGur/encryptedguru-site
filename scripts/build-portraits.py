@@ -155,6 +155,46 @@ def engrave(spec, tall):
     save(f'{spec["name"]}-person{"-720" if tall else ""}.webp', person, body, size, 74 if tall else 80)
 
 
+def living(spec, tall):
+    """What the shader needs to cut the same opening again on every frame.
+
+    The backdrop in colour, and one field sheet: how close the person is, how
+    far (red, green), and the height of the person (blue); beside it, light. `portrait.js` holds
+    the line drawing itself, which repeats engrave() above.
+    """
+    photo = Image.open(ROOT / spec["source"]).convert("RGB")
+    mask = Image.open(GEOMETRY / f'{spec["name"]}-mask.png').convert("L")
+    relief = Image.open(GEOMETRY / f'{spec["name"]}-relief.png').convert("L").resize(photo.size, Image.BICUBIC)
+    pw, ph = photo.size
+    if not tall:  # The person, at the full resolution of the photograph.
+        Image.merge("RGBA", (*photo.split(), mask)).save(ROOT / f'{spec["name"]}-figure.webp', "WEBP", quality=88, alpha_quality=90, method=6)
+    left, top, crop = spec["tall"] if tall else spec["wide"]
+    ph -= crop
+    photo, mask, relief = (layer.crop((0, 0, pw, ph)) for layer in (photo, mask, relief))
+    below = 60 if tall else spec.get("below", 0)
+    right = left if tall else 0
+    world = extend(Image.fromarray(fill_behind(photo, mask).clip(0, 255).astype(np.uint8)), left, top, right, below)
+    outside = lambda layer: np.pad(np.pad(np.asarray(layer, np.float32) / 255, ((0, below), (0, 0)), "edge"), ((top, 0), (left, right)))
+    far, height = distance_from(Image.fromarray((outside(mask) * 255).astype(np.uint8))), outside(relief)
+    h, w = far.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    x, y = xx - left, yy - top
+    light = (world @ np.array([0.3, 0.55, 0.15], np.float32)) / 255
+    bright = float(np.percentile(light, 92))
+    tint = smooth(60, 520, np.maximum.reduce([-x, -y, x - pw])) if not tall else smooth(20, 200, -y)
+    world = world * (1 - tint)[..., None] + np.array(spec["ink"], np.float32) * tint[..., None]
+    end = "-720" if tall else ""
+    size = (840, round(840 * h / w)) if tall else (round(1200 * w / h), 1200)
+    image = lambda a: Image.fromarray((a * 255).clip(0, 255).astype(np.uint8))
+    Image.fromarray(world.clip(0, 255).astype(np.uint8)).resize(size, Image.LANCZOS).save(ROOT / f'{spec["name"]}-world{end}.webp', "WEBP", quality=82, method=6)
+    small = (size[0] // 2, size[1] // 2)
+    field = [image(a).resize(small, Image.BICUBIC) for a in (np.exp(-far / 90), np.clip(far / spec["reach"], 0, 1), height)]
+    # Beside it, how bright the backdrop is there: the width of its lines.
+    field = np.hstack([np.dstack([np.asarray(a) for a in field]), np.repeat(np.asarray(image(np.clip(light / bright, 0, 1.1) / 1.1).filter(ImageFilter.GaussianBlur(1)).resize(small, Image.BICUBIC))[..., None], 3, 2)])
+    Image.fromarray(field).save(ROOT / f'{spec["name"]}-field{end}.webp', "WEBP", lossless=True, method=6)
+    print(spec["name"], "tall" if tall else "wide", "frame", w, h, small)
+
+
 def tone_map():
     """Homepage: three panels the shader reads side by side.
 
@@ -188,4 +228,5 @@ PORTRAITS = [
 if __name__ == "__main__":
     with Pool(3) as pool:
         pool.starmap(engrave, [(portrait, tall) for portrait in PORTRAITS for tall in (False, True)])
+        pool.starmap(living, [(portrait, tall) for portrait in PORTRAITS for tall in (False, True)])
     tone_map()

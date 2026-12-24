@@ -477,7 +477,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .page-title-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 .page-title-visual { min-height: min(44rem, 80vh); }
 .page-title-visual { pointer-events: none; }
-img.is-drawn { visibility: hidden; }
+img.is-drawn, .page-title-visual.is-living img, .is-living .page-title-person { visibility: hidden; }
 .plate img.is-drawn { position: absolute; }
 .page-title-visual img, .page-title-visual canvas, .page-title-person { position: absolute; right: 0; bottom: -7.5vw; width: 88vw; height: calc(100% + 7.5vw); object-fit: contain; object-position: 100% 100%; background: 100% 100% / contain no-repeat; }
 .monero-page .page-title-person { background-image: url("/monero-person.webp?v=2"); }
@@ -783,10 +783,10 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 
 @media (prefers-reduced-motion: no-preference) {
   .button, .copy-control { transition: background-color 160ms, color 160ms; }
-  .engraving canvas { animation: settle 700ms ease-out; }
+  .engraving canvas, .page-title-visual canvas { animation: settle 700ms ease-out; }
   /* Scrolling moves the lines behind the person a little slower than the person. */
   @supports (animation-timeline: scroll()) {
-    .page-title-visual img, .page-title-visual canvas { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+    .page-title-visual img { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
   }
 }
 

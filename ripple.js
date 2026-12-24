@@ -841,7 +841,7 @@ void main() {
     document.fonts?.ready.then(settle);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", settle);
     new MutationObserver(settle).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    document.querySelectorAll(".page-title-visual img, .plate img, .path-card-featured > img").forEach((still) => {
+    document.querySelectorAll(".plate img, .path-card-featured > img").forEach((still) => {
       // Decode ahead of need, but only build the surface once the picture is near.
       const near = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
