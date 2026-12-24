@@ -231,7 +231,7 @@ ok "Thesis separates the Q3 attestation from the annual audit" grep -q "not a se
 ok "Thesis records the Tezos and Kava redemption deadline" grep -q "18 Dec 2027" thesis/index.html
 ok "Plasma does not present custom gas tokens as settled" grep -q "Treat it as unconfirmed until tested" plasma/index.html
 ok "Recommendations discloses the dated Binance incident with attribution" sh -c 'grep -q "compromised on 29 Oct 2026" recommendations/index.html && grep -q "own statements, not an independent review" recommendations/index.html'
-ok "Monero says that Binance is not a route to Monero" grep -q "ended XMR trading on 20 Feb 2024" monero/index.html
+ok "Monero separates closed spot trading from the XMR perpetual" sh -c 'grep -q "ended XMR trading on 20 Feb 2024" monero/index.html && grep -q "can liquidate the whole margin" monero/index.html && grep -q "leverage can liquidate the whole margin" recommendations/index.html'
 ok "Thesis states what the stack does not protect" sh -c 'grep -q "None of the five protects identity" thesis/index.html && grep -q "The layers work in series" thesis/index.html'
 ok "Research notes open with a conclusion" sh -c 'for p in monero plasma aave; do grep -q "<strong>In short:</strong>" $p/index.html || exit 1; done'
 ok "Referral cards are labelled as referrals and stay out of source lists" sh -c '! grep -qE "Recommended (exchange )?entry|user-provided" monero/index.html aave/index.html plasma/index.html'
