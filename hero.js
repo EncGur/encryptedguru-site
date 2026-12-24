@@ -25,6 +25,9 @@ uniform float scale;
 uniform float time;
 uniform vec4 form;
 uniform sampler2D portrait;
+uniform sampler2D level;
+uniform vec4 map;
+uniform vec3 pane;
 out vec4 colour;
 
 const float TAU = 6.2831853;
@@ -84,8 +87,14 @@ float engrave(float phase, float w) {
   return mix(smoothstep(aa, -aa, d - w), clamp(w, 0.0, 1.0), smoothstep(0.7, 1.6, aa));
 }
 
+float water(vec2 at) { return texture(level, at * map.xy + map.zw).r; }
+
 void main() {
   vec2 p = (gl_FragCoord.xy - centre * size) / scale;
+  // The wave passing here, shared with the rest of the page (ripple.js).
+  vec2 spot = pane.xy + vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / pane.z;
+  float wave = water(spot);
+  vec2 surge = vec2(water(spot + vec2(5, 0)) - water(spot - vec2(5, 0)), water(spot + vec2(0, 5)) - water(spot - vec2(0, 5)));
   vec4 f = vec4(0.0);
   if (form.x > 0.0) f += identity(p) * form.x;
   if (form.y > 0.0) f += capital(p) * form.y;
@@ -99,7 +108,7 @@ void main() {
 
   // The person is a solid, not a print: what is nearer moves further when the
   // view turns, and the lines ride over the brow, the nose, and the jaw.
-  vec2 at = vec2(0.53, 0.40) + p * vec2(1.0, -1.0) / 2.05;
+  vec2 at = vec2(0.53, 0.40) + p * vec2(1.0, -1.0) / 2.05 + surge * 0.026;
   vec2 view = turn * vec2(1.0, -1.0) * 0.042;
   float high = sheet(at + view * 0.5, 2.0);
   high = sheet(at + view * (high - 0.25), 2.0);
@@ -127,10 +136,13 @@ void main() {
   tone = clamp(tone * (1.0 + 0.40 * shape), 0.0, 1.0);
 
   f.xy -= high * RELIEF * hold;
+  f.xy += wave * 4.6 / LINES;
+  float crest = clamp(1.0 + 1.8 * (surge.x * 0.5 - surge.y), 0.35, 2.2);
   float skin = 0.07 + 0.66 * pow(tone, 0.80);
   w = mix(w, skin, person);
   lit = mix(lit, 0.12 + 0.98 * tone, person);
   f.w = max(f.w, person * 0.085);
+  w *= crest;
   // Past the lower edge the same lines run on, as ink on the page: what was
   // light becomes thin and what was dark becomes full.
   float below = 1.0 - smoothstep(spill - 0.5, spill + 0.5, gl_FragCoord.y);
@@ -171,10 +183,12 @@ function engrave(canvas, portrait) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
-  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "scale", "time", "form"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "scale", "time", "form", "map", "pane"].map((name) => [name, gl.getUniformLocation(program, name)]));
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, portrait);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+  const level = globalThis.water?.texture(gl);
+  gl.uniform1i(gl.getUniformLocation(program, "level"), 1);
   return (state) => {
     const { width } = canvas;
     const spill = state.spill, height = canvas.height - spill;
@@ -187,6 +201,8 @@ function engrave(canvas, portrait) {
     gl.uniform2f(at.turn, state.turn[0], state.turn[1]);
     gl.uniform1f(at.spill, spill);
     gl.uniform1f(at.time, state.time);
+    if (level) gl.uniform4fv(at.map, level());
+    gl.uniform3f(at.pane, 0, state.top, state.quality);
     gl.uniform4fv(at.form, state.form);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -209,7 +225,7 @@ async function start() {
   const toggle = controls.querySelector("[data-toggle]");
   const still = hero.querySelector("picture");
   const pointer = [0, 0];
-  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0 };
+  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0, top: 0, quality: 1 };
   let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
   let quality = Math.min(devicePixelRatio || 1, PACE > 20 ? 1.5 : 2), slow = 0, patient = false;
 
@@ -217,6 +233,7 @@ async function start() {
     const box = hero.querySelector(".engraving").getBoundingClientRect();
     canvas.width = Math.round(box.width * quality);
     canvas.height = Math.round(box.height * quality);
+    state.quality = quality;
     state.spill = Math.max(0, Math.round((box.height - hero.offsetHeight) * quality));
     draw(state);
   };
@@ -230,11 +247,12 @@ async function start() {
   const step = (now) => {
     frame = requestAnimationFrame(step);
     const gap = now - last;
-    if (gap < PACE) return;
+    const pace = globalThis.water?.awake ? 15 : PACE;
+    if (gap < pace) return;
     last = now;
     const dt = Math.min(gap, 50) / 1000;
     // Give up resolution, not smoothness, on slower devices.
-    slow = gap > PACE + 18 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
+    slow = gap > pace + 18 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 20 && quality > 0.8) { quality *= 0.8; slow = 0; resize(); }
     // Still too slow at the lowest resolution: hold the picture, unless asked to play.
     if (slow > 45 && !patient) { slow = 0; setPaused(true); return; }
@@ -248,8 +266,11 @@ async function start() {
     state.light[0] += (-0.45 + 0.25 * Math.sin(state.time * 0.13) + pointer[0] * 0.5 - state.light[0]) * 0.04;
     state.light[1] += (0.6 + pointer[1] * 0.4 - state.light[1]) * 0.04;
     // The head follows the pointer a little, and breathes when nobody is there.
+    // Scrolling away tips it back, as a card is tilted in the hand.
+    state.top = hero.getBoundingClientRect().top;
+    const leaving = Math.min(1, -state.top / hero.offsetHeight);
     state.turn[0] += (0.55 * Math.sin(state.time * 0.23) + pointer[0] * 0.9 - state.turn[0]) * 0.03;
-    state.turn[1] += (0.25 * Math.sin(state.time * 0.17) + pointer[1] * 0.6 - state.turn[1]) * 0.03;
+    state.turn[1] += (0.25 * Math.sin(state.time * 0.17) + pointer[1] * 0.6 + leaving * 1.9 - state.turn[1]) * 0.07;
     draw(state);
   };
   const run = () => {

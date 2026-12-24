@@ -3,6 +3,7 @@ index.html
 styles.css
 main.js
 hero.js
+ripple.js
 hero-engraving.webp
 hero-engraving-tall.webp
 engraving-rosette.webp
@@ -21,15 +22,18 @@ monero-hero.png
 monero-hero.webp
 monero-hero-720.webp
 monero-person.webp
+monero-person-720.webp
 plasma-hero.jpg
 plasma-hero.webp
 plasma-hero-720.webp
 plasma-person.webp
+plasma-person-720.webp
 plasma-invite.webp
 aave-hero.png
 aave-hero.webp
 aave-hero-720.webp
 aave-person.webp
+aave-person-720.webp
 site.webmanifest
 robots.txt
 sitemap.xml

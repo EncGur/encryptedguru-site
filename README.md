@@ -10,8 +10,10 @@ personal referral links and protocol claims.
 The interface is editorial: a light paper field, near-black ink, one serif for
 reading (Literata) and one sans for controls (Schibsted Grotesk), hairlines and
 flat tints instead of cards. A dark appearance follows the system or the More menu. The homepage carries
-the site's only animation, a banknote-style line engraving drawn by `hero.js`
-over a still image. Tokens are declared once in `styles.css`. Fonts are
+a banknote-style line engraving drawn by `hero.js` over a still image. Scrolling,
+touch, and the pointer move one shared water surface (`ripple.js`) that the lines
+and drawings ride on; it stops by itself, can be turned off in the More menu, and
+never runs with reduced motion. Tokens are declared once in `styles.css`. Fonts are
 self-hosted under the SIL Open Font License; `scripts/build-fonts.py` rebuilds
 the subsets and the licence texts ship in `fonts/`.
 

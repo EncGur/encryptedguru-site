@@ -144,14 +144,9 @@ def engrave(spec, tall):
         Image.fromarray(pixels, "RGBA").save(ROOT / name, "WEBP", quality=quality, alpha_quality=40, method=6)
         print(name, size, (ROOT / name).stat().st_size)
 
-    if tall:
-        both = body + alpha * (1 - body)
-        rgb = (person * body[..., None] + world * (alpha * (1 - body))[..., None]) / np.maximum(both, 1e-3)[..., None]
-        save(f'{spec["name"]}-hero-720.webp', rgb, both, (840, round(840 * h / w)), 70)
-    else:
-        size = (round(1200 * w / h), 1200)
-        save(f'{spec["name"]}-hero.webp', world, alpha, size, 45)
-        save(f'{spec["name"]}-person.webp', person, body, size, 80)
+    size = (840, round(840 * h / w)) if tall else (round(1200 * w / h), 1200)
+    save(f'{spec["name"]}-hero{"-720" if tall else ""}.webp', world, alpha, size, 45)
+    save(f'{spec["name"]}-person{"-720" if tall else ""}.webp', person, body, size, 74 if tall else 80)
 
 
 def tone_map():

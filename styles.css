@@ -236,6 +236,10 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .text-link:hover { color: var(--green); }
 .section:not(.source-note) > .text-link, .capital-map .text-link, .feature-intro .text-link, .proof-statement .text-link, .decision-frame-intro .text-link { font-family: var(--sans); font-size: 0.9375rem; font-weight: 500; }
 
+/* The page's water (ripple.js): behind every word, visible where a wave passes. */
+.water { position: fixed; inset: 0 0 auto; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.still-water .water { display: none; }
+
 /* ---------- Home: the engraving ---------- */
 
 .capital-hero {
@@ -323,9 +327,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .path-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1.15; letter-spacing: -0.02em; }
 .path-card p { max-width: 30rem; color: var(--ink-soft); }
 .path-card + .path-card + .path-card { border-top: 1px solid var(--rule); }
-.path-card-featured img, .lost-rosette { filter: var(--rosette, none); }
-.path-card-featured img { -webkit-mask-image: linear-gradient(205deg, #000 45%, transparent 76%); mask-image: linear-gradient(205deg, #000 45%, transparent 76%); position: absolute; top: -34%; right: -22%; width: 76%; }
-.path-card-featured > :not(img) { position: relative; }
+.path-card-featured :is(img, canvas), .lost-rosette { filter: var(--rosette, none); }
+.path-card-featured :is(img, canvas) { -webkit-mask-image: linear-gradient(205deg, #000 45%, transparent 76%); mask-image: linear-gradient(205deg, #000 45%, transparent 76%); position: absolute; top: -34%; right: -22%; width: 76%; }
+.path-card-featured > :not(img, canvas) { position: relative; }
 .path-card-featured { position: relative; overflow: hidden; grid-row: 1 / span 2; justify-content: flex-end; min-height: 34rem; padding: clamp(1.5rem, 3vw, 2.75rem); background: var(--tint); }
 .path-card-featured h3 { font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 0.98; letter-spacing: -0.036em; }
 .card-link {
@@ -429,12 +433,12 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .page-title-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 .page-title-visual { min-height: min(44rem, 80vh); }
 .page-title-visual { pointer-events: none; }
-.page-title-visual img, .page-title-person { position: absolute; right: 0; bottom: -7.5vw; width: 88vw; height: calc(100% + 7.5vw); object-fit: contain; object-position: 100% 100%; background: 100% 100% / contain no-repeat; }
-@media (min-width: 621px) {
-  .monero-page .page-title-person { background-image: url("/monero-person.webp?v=1"); }
-  .plasma-page .page-title-person { background-image: url("/plasma-person.webp?v=1"); }
-  .aave-page .page-title-person { background-image: url("/aave-person.webp?v=1"); }
-}
+img.is-drawn { visibility: hidden; }
+.plate img.is-drawn { position: absolute; }
+.page-title-visual img, .page-title-visual canvas, .page-title-person { position: absolute; right: 0; bottom: -7.5vw; width: 88vw; height: calc(100% + 7.5vw); object-fit: contain; object-position: 100% 100%; background: 100% 100% / contain no-repeat; }
+.monero-page .page-title-person { background-image: url("/monero-person.webp?v=1"); }
+.plasma-page .page-title-person { background-image: url("/plasma-person.webp?v=1"); }
+.aave-page .page-title-person { background-image: url("/aave-person.webp?v=1"); }
 .research-context { position: relative; width: var(--frame); margin: 1.5rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
 
 /* ---------- Reading layout: heading left, text right ---------- */
@@ -519,11 +523,11 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 .link-list a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
 /* Engraved plates: one pause in each long read, drawn from its subject. */
-.plate { margin: var(--space) 0 0; }
-.plate img { width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+.plate { position: relative; margin: var(--space) 0 0; }
+.plate :is(img, canvas) { display: block; width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
 .plate figcaption { width: var(--frame); margin: 1rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
 .thesis-content .plate { margin-block: 3.5rem; }
-.thesis-content .plate img { height: auto; -webkit-mask-image: none; mask-image: none; filter: var(--drawing, none); }
+.thesis-content .plate :is(img, canvas) { height: auto; -webkit-mask-image: none; mask-image: none; filter: var(--drawing, none); }
 .thesis-content .plate figcaption { width: auto; }
 
 /* Six questions, one tinted sheet. */
@@ -688,9 +692,12 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .engraving { bottom: 0; }
   .engraving img { inset: 0; height: 100%; object-position: 54% 27%; }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
-  .page-title-visual { order: -1; min-height: 0; }
-  .page-title-visual img { position: static; width: 100%; height: auto; }
-  .page-title-person { display: none; }
+  .page-title-visual { position: relative; order: -1; min-height: 0; }
+  .page-title-visual img { position: static; display: block; width: 100%; height: auto; }
+  .page-title-visual canvas, .page-title-person { inset: 0; width: 100%; height: 100%; }
+  .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=1"); }
+  .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=1"); }
+  .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=1"); }
   .page-title-content { margin-top: -9vw; padding: 0 5vw 3rem; }
   .page-title-content > p { max-width: none; }
 }
@@ -732,9 +739,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .engraving canvas { animation: settle 700ms ease-out; }
   /* Scrolling moves the lines behind the person a little slower than the person. */
   @supports (animation-timeline: scroll()) {
-    @media (min-width: 621px) {
-      .page-title-visual img { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
-    }
+    .page-title-visual img, .page-title-visual canvas { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
   }
 }
 
@@ -743,6 +748,6 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 }
 
 @media print {
-  .site-header, .site-footer, .engraving, .engraving-controls { display: none; }
+  .site-header, .site-footer, .engraving, .engraving-controls, .water { display: none; }
   .capital-hero, .opener .page-title { background: none; color: #000; min-height: 0; }
 }
