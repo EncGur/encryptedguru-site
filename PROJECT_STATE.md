@@ -44,6 +44,17 @@ Updated: 2026-12-24
   screen, so words never leave their ground while scrolling.
 - Visitors get no control to stop the motion (owner's decision, 24 Dec 2026). The
   system's reduced-motion setting is honored everywhere.
+- Moving between pages is one wave (cross-document view transition, `theme.js`): the
+  new page opens in thinning rings from the link that was pressed, the leaf and header
+  stay in place and change pigment, and the underline slides to the new title. The
+  next page is fetched on hover or touch. Browsers without it, and reduced motion,
+  change pages plainly.
+- The More menu has no panel: the page's words step back, the lines gather around the
+  menu's words instead (`menu-open`), in the page's own pigment. Without the surface
+  it is a flat sheet in the page tone.
+- The site mark is the character cut from `eg-mark.png` by `scripts/build-mark.py`
+  (`eg-head.webp`) before engraved rings in the page's pigment; the name is set in the
+  serif of the titles and starts on their left edge.
 - A change of appearance spreads from the button through a view transition; where
   that is missing, or motion is reduced, it changes at once.
 - The surface sleeps when calm, never draws more than about four million pixels,
@@ -61,7 +72,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v10`.
+- The shared CSS version is `20261224-engraved-v11`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

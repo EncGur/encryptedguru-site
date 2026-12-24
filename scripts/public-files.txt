@@ -5,6 +5,7 @@ main.js
 hero.js
 ripple.js
 leaf.bin
+eg-head.webp
 hero-engraving.webp
 hero-engraving-tall.webp
 engraving-rosette.webp

@@ -49,6 +49,7 @@
   --bone-soft: #b4b9b3;
   --green: #1c5a46;
   --tone: var(--night);
+  --pigment: #3d8f6a;
   --serif: "EG Arrows", "Literata", "Literata Fallback", Georgia, serif;
   --sans: "EG Arrows", "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --meta-size: 0.8125rem;
@@ -163,48 +164,61 @@ a:hover { color: var(--green); text-decoration-color: currentColor; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
   min-height: 44px;
-  font: 620 1.0625rem/1 var(--sans);
-  letter-spacing: -0.015em;
+  font: 400 1.5rem/1 var(--serif);
+  letter-spacing: -0.035em;
   text-decoration: none;
 }
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: url("/eg-mark-180.png?v=4") center / cover no-repeat;
+.brand:hover { color: inherit; }
+/* The character stands before engraved rings, as the person does in each opening. */
+.brand-mark { position: relative; flex: none; width: 40px; height: 40px; margin-left: 4px; color: var(--pigment); }
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  background: repeating-radial-gradient(circle at 50% 54%, currentColor 0 1px, transparent 1.6px 2.6px, currentColor 3.2px);
+  -webkit-mask-image: radial-gradient(circle at 50% 54%, #000 52%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 54%, #000 52%, transparent 70%);
 }
+.brand-mark::after { content: ""; position: absolute; inset: 0; background: url("/eg-head.webp?v=1") center / contain no-repeat; }
+/* Where there is a margin the character hangs in it, and the name starts on the
+   same line as every title below. */
+@media (min-width: 1200px) { .site-header .brand-mark { margin-left: -3.35rem; } }
 .nav { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 1.75rem); font-size: 0.9375rem; }
 .nav a, .nav summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.nav > a[aria-current="page"], .nav-more-menu a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45em; text-decoration-color: currentColor; }
-.nav a:hover, .nav summary:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
-.nav-more { position: relative; }
-.nav-more summary { list-style: none; gap: 0.3rem; }
+.nav > a { position: relative; }
+.nav > a[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 0.5rem; height: 2px; background: currentColor; view-transition-name: here; }
+.nav-more-menu a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-decoration-color: currentColor; }
+.nav summary:hover { color: inherit; text-decoration: none; }
+.nav a:not([aria-current]):hover { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
+.nav-more summary { list-style: none; gap: 0.3rem; cursor: pointer; }
 .nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary span { transition: transform 300ms ease; }
 .nav-more[open] summary span { transform: rotate(45deg); }
+/* The menu is a page of its own: large words in the frame of the site, no panel.
+   Without the living surface it is a plain sheet of the page's own paper. */
 .nav-more-menu {
   position: absolute;
-  right: -1.25rem;
-  top: calc(100% + 0.25rem);
+  inset: 100% 0 auto;
   display: grid;
-  min-width: 14rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--ink);
-  color: var(--bg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.25rem, 1.4vw, 1.25rem) var(--gap);
+  padding: clamp(1.5rem, 7vw, 6.5rem) 0 2.5rem;
+  background: var(--bg);
+  color: var(--ink);
 }
-.nav-more-menu a { min-height: 44px; }
-.nav-more-menu :focus-visible { outline-color: var(--bg); outline-offset: -2px; }
-.theme-toggle { min-height: 44px; margin-top: 0.5rem; padding: 0.5rem 0 0; border: 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: none; color: inherit; font: inherit; text-align: left; }
-.theme-toggle:hover { text-decoration: underline; text-underline-offset: 0.45em; }
+.nav-more-menu a { min-height: 44px; width: fit-content; font: 400 clamp(2rem, 4.4vw, 4rem)/1.1 var(--serif); letter-spacing: -0.04em; }
+.nav-more-menu a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+.theme-toggle { grid-column: 1 / -1; justify-self: start; min-height: 44px; margin-top: 1.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
+.theme-toggle:hover { text-decoration-thickness: 2px; }
 .nav .mobile-research { display: none; }
 
 /* Pages that open on ink carry the header inside the opening. */
 .opener .site-header { width: 100%; padding-inline: max(5vw, calc((100vw - 1280px) / 2)); background: none; color: var(--bone); }
 .home-page .site-header { position: absolute; inset: 0 0 auto; }
 .opener .site-header :focus-visible { outline-color: var(--bone); }
-.opener .nav-more-menu { background: var(--tint); color: var(--ink); }
-.opener .nav-more-menu :focus-visible { outline-color: var(--green); }
+.opener .nav-more-menu { padding-inline: max(5vw, calc((100vw - 1280px) / 2)); background: var(--tone); color: var(--bone); }
 
 /* ---------- Actions ---------- */
 
@@ -243,21 +257,31 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .water canvas { display: block; width: 100%; }
 .has-water :is(.decision-frame, .referral-card-action, .layer-question, .path-card-featured) { background: none; }
 .has-water .path-card-featured > img { display: none; }
+.has-water .nav-more-menu { background: none; }
+.has-water body > :is(main, footer) { transition: opacity 380ms ease, visibility 0s; }
+.has-water.menu-open body > :is(main, footer) { opacity: 0; visibility: hidden; transition: opacity 380ms ease, visibility 0s 380ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .has-water .nav-more[open] .nav-more-menu > * { animation: surface 520ms 140ms cubic-bezier(0.2, 0, 0, 1) both; }
+}
+@keyframes surface { from { opacity: 0; transform: translateY(0.75rem); } }
 
 /* A phone has no margins to speak of, so the material shows between sections. */
 @media (max-width: 620px) { html.has-water { --space: 9rem; } }
 .has-water .hero-signal-row { margin-top: clamp(11rem, 19vw, 18rem); }
 .has-water .opener .research-context { margin-top: clamp(10rem, 16vw, 15rem); }
 
-/* A change of appearance spreads from the control like a wave over the page
-   (theme.js): the new page lies on top and its soft-edged opening grows. */
+/* A new page or a new appearance spreads like a wave from where it was asked for
+   (theme.js): it lies on top, and its opening grows with an edge of thinning rings. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition { pointer-events: none; }
+::view-transition-group(here) { animation-duration: 700ms; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
 ::view-transition-group(root) { animation-duration: 900ms; }
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent) no-repeat 0 0 / 0 0;
-  mask: radial-gradient(closest-side, #000 62%, transparent) no-repeat 0 0 / 0 0;
+  -webkit-mask: radial-gradient(closest-side, #000 68%, transparent 68.12% 68.32%, #000 68.44% 69.80%, transparent 69.92% 70.18%, #000 70.30% 71.59%, transparent 71.71% 72.03%, #000 72.15% 73.37%, transparent 73.49% 73.86%, #000 73.98% 75.14%, transparent 75.26% 75.68%, #000 75.80% 76.89%, transparent 77.01% 77.49%, #000 77.61% 78.62%, transparent 78.74% 79.28%, #000 79.40% 80.34%, transparent 80.46% 81.05%, #000 81.17% 82.04%, transparent 82.16% 82.81%, #000 82.93% 83.73%, transparent 83.85% 84.55%, #000 84.67% 85.40%, transparent 85.52% 86.28%, #000 86.40% 87.05%, transparent 87.17% 87.99%, #000 88.11% 88.68%, transparent 88.80% 89.68%, #000 89.80% 90.30%, transparent 90.42% 91.35%, #000 91.47% 91.89%, transparent 92.01% 92.99%, #000 93.11% 93.46%, transparent 93.58% 94.62%, #000 94.74% 95.00%, transparent 95.12% 96.22%, #000 96.34% 96.52%, transparent 96.64% 97.79%, #000 97.91% 98.00%, transparent 98.2%) no-repeat 0 0 / 0 0;
+  mask: radial-gradient(closest-side, #000 68%, transparent 68.12% 68.32%, #000 68.44% 69.80%, transparent 69.92% 70.18%, #000 70.30% 71.59%, transparent 71.71% 72.03%, #000 72.15% 73.37%, transparent 73.49% 73.86%, #000 73.98% 75.14%, transparent 75.26% 75.68%, #000 75.80% 76.89%, transparent 77.01% 77.49%, #000 77.61% 78.62%, transparent 78.74% 79.28%, #000 79.40% 80.34%, transparent 80.46% 81.05%, #000 81.17% 82.04%, transparent 82.16% 82.81%, #000 82.93% 83.73%, transparent 83.85% 84.55%, #000 84.67% 85.40%, transparent 85.52% 86.28%, #000 86.40% 87.05%, transparent 87.17% 87.99%, #000 88.11% 88.68%, transparent 88.80% 89.68%, #000 89.80% 90.30%, transparent 90.42% 91.35%, #000 91.47% 91.89%, transparent 92.01% 92.99%, #000 93.11% 93.46%, transparent 93.58% 94.62%, #000 94.74% 95.00%, transparent 95.12% 96.22%, #000 96.34% 96.52%, transparent 96.64% 97.79%, #000 97.91% 98.00%, transparent 98.2%) no-repeat 0 0 / 0 0;
 }
 
 /* ---------- Home: the engraving ---------- */
@@ -429,9 +453,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .page-title p.review-note { margin-top: 1.5rem; }
 
 /* Field notes open on their own ink, taken from the portrait beside the title. */
-.monero-page { --tone: #160c08; }
-.plasma-page { --tone: #04121f; }
-.aave-page { --tone: #120e1f; }
+.monero-page { --tone: #160c08; --pigment: #e2671c; }
+.plasma-page { --tone: #04121f; --pigment: #3fa2dc; }
+.aave-page { --tone: #120e1f; --pigment: #8d6cf0; }
 /* The portrait has no frame and two depths. Behind, the photograph's surroundings
    are cut into lines that follow the person's outline; in front stands the person.
    Both run past the lower edge, where the coat goes over into ink on the page. */
@@ -669,6 +693,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 @media (max-width: 860px) {
   .nav > a[href="/monero/"], .nav > a[href="/plasma/"], .nav > a[href="/aave/"] { display: none; }
   .nav-more-menu .mobile-research { display: inline-flex; }
+  .nav-more-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav-more-menu .mobile-research[href="/thesis/"] { display: none; }
 
   .split, .section.article, .referral-card, .proof-section, .feature-section, .capital-map,
@@ -724,12 +749,15 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 @media (max-width: 520px) {
   body { font-size: 1.0625rem; }
   .site-header { padding-block: 0.75rem; }
-  .brand { font-size: 1rem; gap: 0.5rem; }
-  .nav { gap: 0.85rem; font-size: 0.875rem; }
+  .brand { font-size: 1.125rem; gap: 0.6rem; }
+  .brand-mark { width: 32px; height: 32px; margin-left: 0; }
+  .brand-mark::before { inset: -7px; }
+  .nav { gap: 0.8rem; font-size: 0.875rem; letter-spacing: -0.01em; }
   .capital-hero h1 { font-size: 11.6vw; }
   .nav > a[href="/thesis/"] { display: none; }
   .nav-more-menu .mobile-research[href="/thesis/"] { display: inline-flex; }
-  .nav-more-menu { right: 0; }
+  .nav-more-menu { grid-template-columns: 4fr 5fr; column-gap: 1rem; padding-top: 2.5rem; }
+  .nav-more-menu a { font-size: min(1.875rem, 7.4vw); }
   .hero-actions, .page-title-actions { flex-direction: column; align-items: stretch; }
   .hero-signal-row, .boundary-grid, .grid.four, .decision-frame-grid { grid-template-columns: 1fr; }
   .hero-signal-row { gap: 1.25rem; }
