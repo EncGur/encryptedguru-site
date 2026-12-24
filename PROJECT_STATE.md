@@ -20,8 +20,10 @@ Updated: 2026-12-24
   discontinuation (18 Dec).
 - Layout: narrow-phone overflows (the Monero referral code up to 360px, and the
   GMCP repository link at 320px) are fixed. The shared CSS version is `20261224-refresh-v14`.
-- Open for the owner: whether the Binance entry should mention the 29 Oct 2026
-  security incident; whether the framework's USDT0 layer should be relabelled
+- Recommendations: at the owner's direction, the Binance card now states the
+  29 Oct 2026 security incident, attributed to Binance. The notices were seen
+  only as search excerpts because the pages return an anti-bot response.
+- Open for the owner: whether the framework's USDT0 layer should be relabelled
   TENET; the Aave V4 Base launch date, which the changelog gives as 7 Oct while
   Aave governance posts put it in late September.
 - Not verified: Binance pages (anti-bot response), the app-store page behind the
