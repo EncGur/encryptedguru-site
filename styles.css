@@ -385,6 +385,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .recommendations-page .page-title > h1 + p { grid-row: 2 / span 2; }
 .page-title > p:not(.review-note, .page-title-meta, .eyebrow) { max-width: 34rem; margin-top: 1.5rem; font-size: clamp(1.1875rem, 1.8vw, 1.4375rem); line-height: 1.45; }
 .page-title > .recommendation-intro:not(.review-note) { font-size: 1.125rem; line-height: 1.6; max-width: var(--measure); }
+.invite-page .page-title { display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto auto auto 1fr; column-gap: var(--gap); padding-top: clamp(2rem, 4vw, 3.5rem); }
+.invite-page .page-title > * { grid-column: 1; }
+.invite-page .page-title > img { grid-column: 2; grid-row: 1 / span 4; width: 100%; }
 .page-title-meta { margin-bottom: 1.25rem; font: 500 0.9375rem/1.5 var(--sans); color: var(--ink-soft); }
 .page-title-meta a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
 .page-title .hero-actions { margin-top: 2rem; }
@@ -649,6 +652,8 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .entry-feature strong { grid-row: auto; margin-bottom: 0.5rem; }
   .entry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+  .invite-page .page-title { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .invite-page .page-title > img { grid-column: 1; grid-row: 1; width: min(9rem, 40vw); margin-bottom: 1rem; }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .page-title-visual { order: -1; min-height: 0; height: min(110vw, 62vh); }
   .page-title-content { padding: 2.25rem 5vw 3rem; }

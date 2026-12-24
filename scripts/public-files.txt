@@ -23,6 +23,7 @@ monero-hero-720.webp
 plasma-hero.jpg
 plasma-hero.webp
 plasma-hero-720.webp
+plasma-invite.webp
 aave-hero.png
 aave-hero.webp
 aave-hero-720.webp

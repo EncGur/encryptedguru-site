@@ -151,7 +151,7 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-engraved-v2' "$page"; then
+  if grep -q 'styles.css?v=20261224-engraved-v3' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done
