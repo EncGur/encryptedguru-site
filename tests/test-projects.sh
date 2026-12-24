@@ -104,6 +104,8 @@ ok "Recommendations distinguishes Fluid Lend from Fluid Lite" grep -q 'Fluid Lit
 ok "Recommendations page links the official Rabby control entry" grep -q 'href="https://rabby.io/"' recommendations/index.html
 ok "Homepage features the Fluid stablecoin-lending entry" grep -q 'href="/recommendations/#fluid"' index.html
 ok "Homepage labels Fluid as stablecoin lending" grep -q '>Stablecoin lending<' index.html
+ok "Homepage opens with a dated, sourced check" sh -c 'grep -q "Latest check, <time datetime=" index.html && grep -q "href=\"https://www.plasma.org/network\"" index.html'
+ok "Whole-row homepage links carry a visible arrow" grep -Fq '.map-row small::after, :is(.entry-strip, .feature-list) strong::after' styles.css
 ok "Homepage exposes the compact operating-principles rail" grep -q 'class="hero-signal-row"' index.html
 ok "Homepage keeps the source-first principle visible" grep -q 'Source first' index.html
 ok "Recommendations entries read as rows: name, terms, action" sh -c "sed -n '/^\\.recommendation-card {/,/^}/p' styles.css | grep -q 'grid-template-columns: 4fr 5fr 3fr;'"
@@ -151,7 +153,7 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-engraved-v17' "$page"; then
+  if grep -q 'styles.css?v=20261224-engraved-v18' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done

@@ -269,7 +269,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 /* A phone has no margins to speak of, so the material shows between sections. */
 @media (max-width: 620px) { html.has-water { --space: 9rem; } }
-.has-water .hero-signal-row { margin-top: clamp(11rem, 19vw, 18rem); }
+.has-water .latest-check { margin-top: clamp(11rem, 19vw, 18rem); }
 .has-water .opener .research-context { margin-top: clamp(10rem, 16vw, 15rem); }
 
 /* A new page or a new appearance spreads like a wave from where it was asked for
@@ -335,13 +335,17 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving-controls [aria-pressed="true"] { color: var(--bone); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; }
 .capital-hero-copy:has(+ [hidden]) { padding-bottom: 4rem; }
 
+.latest-check { position: relative; width: var(--frame); margin: max(2.5rem, 7.5vw) auto 0; }
+.latest-check h2 { font: 620 1.0625rem/1.35 var(--sans); }
+.latest-check > p { max-width: 46rem; text-wrap: balance; margin-top: 0.75rem; font-size: clamp(1.375rem, 2.2vw, 1.875rem); line-height: 1.35; letter-spacing: -0.015em; }
+.latest-check > .latest-check-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.25rem; font: 500 0.9375rem/1.6 var(--sans); letter-spacing: 0; }
 .hero-signal-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap);
   width: var(--frame);
   position: relative;
-  margin: max(2.5rem, 7.5vw) auto 0;
+  margin: clamp(3.5rem, 7vw, 6rem) auto 0;
   list-style: none;
 }
 .hero-signal-row strong { display: block; font: 620 1.0625rem/1.35 var(--sans); }
@@ -364,6 +368,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .map-row strong { font-weight: 400; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; }
 .map-row span { font-size: 1.0625rem; color: var(--ink-soft); }
 .map-row small { font: 500 0.875rem/1.4 var(--sans); text-align: right; color: var(--ink-soft); }
+/* A whole row or card is the link; the arrow says so without hover. */
+.map-row small::after, :is(.entry-strip, .feature-list) strong::after { content: "\00a0→"; content: "\00a0→" / ""; font: 500 0.9375rem/1 var(--sans); letter-spacing: 0; color: var(--ink); }
 .map-row:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
 
 .path-grid { display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto auto; gap: 0 var(--gap); margin-top: clamp(2rem, 4vw, 3.5rem); }
@@ -695,6 +701,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-row { grid-template-columns: 1fr 1fr; }
   .map-row small { display: none; }
+  .map-row strong::after { content: "\00a0→"; content: "\00a0→" / ""; font: 500 1.125rem/1 var(--sans); letter-spacing: 0; }
 }
 
 @media (max-width: 860px) {
