@@ -21,6 +21,12 @@ Updated: 2026-12-24
   suggestion for the owner because deployment configuration was out of scope.
 - Includes the Monero page's Binance incident pointer, which was not yet
   deployed when this work started.
+- Portrait and line work are one picture. On the homepage the owner's portrait is
+  cut into the shader's lines (`portrait-tone.webp` holds its tone and outline)
+  and stays while the four forms change around it. On Monero, Plasma, and Aave
+  the photograph dissolves into lines that take their colour and width from it
+  (`scripts/build-portraits.py`); the pixels of the face are not altered. The
+  still image and the shader share one geometry, so the handover is unseen.
 - Dark appearance: follows the system, or is chosen in the More menu
   (`theme.js`; the choice stays in the browser's own storage and is removed when
   it matches the system). Without JavaScript the system setting still applies.
@@ -31,7 +37,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v3`.
+- The shared CSS version is `20261224-engraved-v4`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

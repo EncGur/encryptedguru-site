@@ -200,8 +200,8 @@ a:hover { color: var(--green); text-decoration-color: currentColor; }
 .nav .mobile-research { display: none; }
 
 /* Pages that open on ink carry the header inside the opening. */
-.opener .site-header { width: 100%; padding-inline: max(5vw, calc((100vw - 1280px) / 2)); background: var(--tone); color: var(--bone); }
-.home-page .site-header { position: absolute; inset: 0 0 auto; background: none; }
+.opener .site-header { width: 100%; padding-inline: max(5vw, calc((100vw - 1280px) / 2)); background: none; color: var(--bone); }
+.home-page .site-header { position: absolute; inset: 0 0 auto; }
 .opener .site-header :focus-visible { outline-color: var(--bone); }
 .opener .nav-more-menu { background: var(--tint); color: var(--ink); }
 .opener .nav-more-menu :focus-visible { outline-color: var(--green); }
@@ -252,12 +252,14 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 45%, #000 76%), linear-gradient(0deg, transparent, #000 24%, #000 80%, rgb(0 0 0 / 0.1) 94%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 45%, #000 76%), linear-gradient(0deg, transparent, #000 24%, #000 80%, rgb(0 0 0 / 0.1) 94%);
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 44%, #000 68%), linear-gradient(0deg, transparent, #000 24%, #000 80%, rgb(0 0 0 / 0.1) 94%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 44%, #000 68%), linear-gradient(0deg, transparent, #000 24%, #000 80%, rgb(0 0 0 / 0.1) 94%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
 .engraving img, .engraving canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The still image and the shader share one geometry, so the change is unseen. */
+.engraving img { object-position: 78% 50%; }
 .engraving canvas { background: var(--night); }
 .capital-hero-copy { position: relative; }
 .capital-hero h1 { font-size: clamp(3.25rem, 9vw, 8.75rem); line-height: 0.95; letter-spacing: -0.042em; }
@@ -321,7 +323,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .path-card p { max-width: 30rem; color: var(--ink-soft); }
 .path-card + .path-card + .path-card { border-top: 1px solid var(--rule); }
 .path-card-featured img, .lost-rosette { filter: var(--rosette, none); }
-.path-card-featured img { position: absolute; top: -34%; right: -22%; width: 76%; }
+.path-card-featured img { -webkit-mask-image: linear-gradient(205deg, #000 45%, transparent 76%); mask-image: linear-gradient(205deg, #000 45%, transparent 76%); position: absolute; top: -34%; right: -22%; width: 76%; }
 .path-card-featured > :not(img) { position: relative; }
 .path-card-featured { position: relative; overflow: hidden; grid-row: 1 / span 2; justify-content: flex-end; min-height: 34rem; padding: clamp(1.5rem, 3vw, 2.75rem); background: var(--tint); }
 .path-card-featured h3 { font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 0.98; letter-spacing: -0.036em; }
@@ -407,20 +409,25 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .monero-page { --tone: #160c08; }
 .plasma-page { --tone: #161b1a; }
 .aave-page { --tone: #120e1f; }
+/* The portrait has no frame. Its file dissolves into engraved lines on every side
+   that meets the ground, so it runs under the header and behind the title. */
 .opener .page-title {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   width: 100%;
-  padding: 0 0 0 max(5vw, calc((100vw - 1280px) / 2));
+  margin-top: -84px;
+  padding: 84px max(5vw, calc((100vw - 1280px) / 2)) 0;
+  overflow: hidden;
   background: var(--tone);
   color: var(--bone);
 }
-.page-title-content { align-self: end; padding: 3rem var(--gap) clamp(2.5rem, 5vw, 4.5rem) 0; }
+.page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
-.page-title-content > p { max-width: 32rem; margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
+.page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
 .page-title-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.page-title-visual { min-height: min(44rem, 80vh); position: relative; }
-.page-title-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.page-title-visual { min-height: min(44rem, 80vh); }
+.page-title-visual img { position: absolute; right: 0; bottom: 0; width: 88vw; height: 100%; object-fit: contain; object-position: 100% 100%; }
 .research-context { width: var(--frame); margin: 1.5rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
 
 /* ---------- Reading layout: heading left, text right ---------- */
@@ -506,10 +513,10 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 
 /* Engraved plates: one pause in each long read, drawn from its subject. */
 .plate { margin: var(--space) 0 0; }
-.plate img { width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; background: var(--tone); }
+.plate img { width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
 .plate figcaption { width: var(--frame); margin: 1rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
 .thesis-content .plate { margin-block: 3.5rem; }
-.thesis-content .plate img { height: auto; background: none; filter: var(--drawing, none); }
+.thesis-content .plate img { height: auto; -webkit-mask-image: none; mask-image: none; filter: var(--drawing, none); }
 .thesis-content .plate figcaption { width: auto; }
 
 /* Six questions, one tinted sheet. */
@@ -615,6 +622,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 /* ---------- Narrower screens ---------- */
 
 @media (max-width: 1080px) {
+  .page-title-actions { flex-direction: column; align-items: flex-start; }
   .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-row { grid-template-columns: 1fr 1fr; }
@@ -639,13 +647,6 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .recommendations-page .page-title > *, .recommendations-page .page-title > .review-note, .recommendations-page .page-title > .recommendation-intro { grid-column: 1; }
   .recommendations-page .page-title > h1 + p { grid-row: auto; }
 
-  .capital-hero { align-content: end; }
-  .engraving {
-    -webkit-mask-image: linear-gradient(0deg, transparent 4%, rgb(0 0 0 / 0.1) 46%, #000 68%, #000 86%, rgb(0 0 0 / 0.08) 96%);
-    mask-image: linear-gradient(0deg, transparent 4%, rgb(0 0 0 / 0.1) 46%, #000 68%, #000 86%, rgb(0 0 0 / 0.08) 96%);
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
-  }
   .path-grid { grid-template-columns: minmax(0, 1fr); }
   .path-card-featured { min-height: 30rem; }
   .entry-feature { grid-template-columns: minmax(0, 1fr); }
@@ -654,15 +655,29 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 
   .invite-page .page-title { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .invite-page .page-title > img { grid-column: 1; grid-row: 1; width: min(9rem, 40vw); margin-bottom: 1rem; }
-  .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
-  .page-title-visual { order: -1; min-height: 0; height: min(110vw, 62vh); }
-  .page-title-content { padding: 2.25rem 5vw 3rem; }
   .thesis-toc { position: static; }
   .recommendation-card { grid-template-columns: 1fr 1fr; }
   .recommendation-card > * { grid-column: 1 / -1; grid-row: auto; }
   .recommendation-card > .tile-kicker, .recommendation-card > h3, .recommendation-card > .recommendation-text,
   .recommendation-card > .referral-value, .recommendation-card > .button, .recommendation-card > small { grid-column: 1 / -1; grid-row: auto; }
   .recommendation-card > .recommendation-text { margin-block: 0.75rem 1.25rem; }
+}
+
+/* Portrait phones: the person above, the words below, one picture. */
+@media (max-width: 620px) {
+  .capital-hero { align-content: end; }
+  .engraving {
+    -webkit-mask-image: linear-gradient(0deg, transparent 4%, rgb(0 0 0 / 0.1) 46%, #000 68%, #000 86%, rgb(0 0 0 / 0.08) 96%);
+    mask-image: linear-gradient(0deg, transparent 4%, rgb(0 0 0 / 0.1) 46%, #000 68%, #000 86%, rgb(0 0 0 / 0.08) 96%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+  .engraving img { object-position: 54% 27%; }
+  .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .page-title-visual { order: -1; min-height: 0; }
+  .page-title-visual img { position: static; width: 100%; height: auto; }
+  .page-title-content { margin-top: -9vw; padding: 0 5vw 3rem; }
+  .page-title-content > p { max-width: none; }
 }
 
 @media (max-width: 520px) {

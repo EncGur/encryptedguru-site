@@ -4,7 +4,7 @@
     <linearGradient id="fade"><stop offset="0.42" stop-color="#0f1416"/><stop offset="0.74" stop-color="#0f1416" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="1200" height="630" fill="#0f1416"/>
-  <image href="../hero-engraving.webp" x="0" y="-60" width="1200" height="750"/>
+  <image href="../hero-engraving.webp" x="-312" y="0" width="1512" height="630"/>
   <rect width="1200" height="630" fill="url(#fade)"/>
   <g fill="#ebeae1">
     <text x="64" y="88" font-family="Schibsted Grotesk, Arial, sans-serif" font-size="26" font-weight="620">EncryptedGuru</text>

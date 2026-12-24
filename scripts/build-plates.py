@@ -61,7 +61,7 @@ def units():
                 r = base + swell * sin(9 * a)
                 ring.append((r * cos(a), r * sin(a)))
             rings.append(path(ring))
-    coin = f'<g id="c" fill="none" stroke="#e2a06c" stroke-width="1.15"><path d="{"".join(rings)}"/><circle r="93.5"/><circle r="97" stroke-width="1.8"/></g>'
+    coin = f'<g id="c" fill="none" stroke="#b06a35" stroke-width="1.15"><path d="{"".join(rings)}"/><circle r="93.5"/><circle r="97" stroke-width="1.8"/></g>'
     uses = []
     for row in range(-1, 5):
         for col in range(-1, 9):
@@ -73,7 +73,7 @@ def units():
 def strands():
     """Plasma: three bundles that cross and never merge."""
     body = []
-    for k, colour in enumerate(("#ebeae1", "#8fb3a4", "#a3a4c8")):
+    for k, colour in enumerate(("#87908c", "#4f8f78", "#7c7fc0")):
         lines = []
         for j in range(21):
             t = j / 20 * 2 - 1
@@ -114,7 +114,7 @@ def pool():
             light = max(0, min(1, 0.42 + slope / (34 * scale)))
             widths.append((0.6 + 6.4 * light ** 1.6) * (0.25 + 0.85 * depth))
         lines.append(ribbon(points, widths))
-    save("pool.svg", f'<path fill="#b9aef0" d="{"".join(lines)}"/>')
+    save("pool.svg", f'<path fill="#7c6bd2" d="{"".join(lines)}"/>')
 
 
 def turns():

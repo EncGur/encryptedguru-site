@@ -53,3 +53,4 @@ plates/units.svg
 plates/strands.svg
 plates/pool.svg
 plates/turns.svg
+portrait-tone.webp
