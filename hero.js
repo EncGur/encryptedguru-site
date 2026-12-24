@@ -21,6 +21,7 @@ uniform vec2 centre;
 uniform vec2 light;
 uniform vec2 turn;
 uniform float spill;
+uniform float LINES;
 uniform float scale;
 uniform float time;
 uniform vec4 form;
@@ -31,7 +32,6 @@ uniform vec3 pane;
 out vec4 colour;
 
 const float TAU = 6.2831853;
-const float LINES = 64.0;
 const float RELIEF = 0.14;
 
 float hash(vec2 p) {
@@ -53,14 +53,14 @@ vec4 identity(vec2 p) {
   q.y *= 0.86;
   float r = length(q + vec2(-0.03, 0.50));
   float finger = length(p * vec2(1.24, 0.86));
-  return vec4(vec2(r * 0.92 - 0.70), 0.62 * exp(-1.3 * dot(p, p)) + 0.10 * noise(p * 2.0 + 3.0), smoothstep(1.06, 0.80, finger));
+  return vec4(vec2(r * 0.92 - 0.70), 0.62 * exp(-1.3 * dot(p, p)) + 0.10 * noise(p * 2.0 + 3.0), 0.62 + 0.38 * smoothstep(1.30, 0.80, finger));
 }
 vec4 capital(vec2 p) {
   float r = length(p), a = atan(p.y, p.x) + time * 0.02;
   float swell = smoothstep(0.02, 0.34, r) * smoothstep(0.90, 0.66, r);
   float petals = swell * (0.055 * sin(a * 9.0) + 0.030 * sin(a * 18.0 + time * 0.12));
   float dome = 1.0 - 0.55 * r * r - 0.18 * r * r * r * r;
-  return vec4(r * 0.62 + petals, r * 0.62 - petals, 0.62 * dome, smoothstep(0.99, 0.97, r));
+  return vec4(r * 0.62 + petals, r * 0.62 - petals, 0.62 * dome, max(0.5, smoothstep(0.99, 0.97, r)));
 }
 vec4 control(vec2 p) {
   float w = sqrt(0.012 + p.x * p.x * 0.55);
@@ -125,7 +125,7 @@ void main() {
   float lit = clamp(dot(n, l), 0.0, 1.0);
 
   // Engraving: tone comes from the swelling of each line, not from its colour.
-  float w = (0.05 + 0.66 * pow(lit, 2.2) + 0.20 * noise(p * 9.0) * form.x) * f.w * 0.8;
+  float w = (0.16 + 0.62 * pow(lit, 2.0) + 0.20 * noise(p * 9.0) * form.x) * f.w * 0.8;
   // The field falls into the person's shadow just behind the shoulder and hair.
   w *= 1.0 - 0.62 * smoothstep(0.10, 0.46, outline) * hold;
 
@@ -136,7 +136,9 @@ void main() {
   tone = clamp(tone * (1.0 + 0.40 * shape), 0.0, 1.0);
 
   f.xy -= high * RELIEF * hold;
-  f.xy += wave * 4.6 / LINES;
+  // The rings never stop leaving the centre; the face stays, the lines run through it.
+  f.xy -= time * 0.0062;
+  f.xy += wave * 0.075;
   float crest = clamp(1.0 + 1.8 * (surge.x * 0.5 - surge.y), 0.35, 2.2);
   float skin = 0.07 + 0.66 * pow(tone, 0.80);
   w = mix(w, skin, person);
@@ -150,7 +152,7 @@ void main() {
   float ink = max(engrave(f.x * LINES, w), engrave(f.y * LINES, w * (1.0 - person)));
   // Light calls a second, finer cut in between the first, as an engraver would.
   float room = length(vec2(dFdx(f.x), dFdy(f.x))) * LINES;
-  float fine = person * smoothstep(0.26, 0.80, tone) * smoothstep(0.30, 0.20, room) * (1.0 - below);
+  float fine = person * smoothstep(0.26, 0.80, tone) * smoothstep(0.26, 0.17, room) * (1.0 - below);
   ink = max(ink, engrave(f.x * LINES + 0.5, fine * (skin - 0.28) * 0.95));
   ink *= smoothstep(0.0, 0.08, f.w);
 
@@ -183,7 +185,7 @@ function engrave(canvas, portrait) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
-  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "scale", "time", "form", "map", "pane"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "LINES", "scale", "time", "form", "map", "pane"].map((name) => [name, gl.getUniformLocation(program, name)]));
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, portrait);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
@@ -196,7 +198,10 @@ function engrave(canvas, portrait) {
     gl.viewport(0, 0, width, canvas.height);
     gl.uniform2f(at.size, width, canvas.height);
     gl.uniform2f(at.centre, wide ? 0.78 : 0.54, (spill + height * (wide ? 0.51 : 0.73)) / canvas.height);
-    gl.uniform1f(at.scale, wide ? height * 0.50 : Math.min(width * 0.62, height * 0.30));
+    const scale = wide ? height * 0.50 : Math.min(width * 0.62, height * 0.30);
+    gl.uniform1f(at.scale, scale);
+    // Lines about four pixels apart, however large the opening is.
+    gl.uniform1f(at.LINES, Math.min(150, scale / state.quality / (wide ? 4.6 : 3.3)));
     gl.uniform2f(at.light, state.light[0], state.light[1]);
     gl.uniform2f(at.turn, state.turn[0], state.turn[1]);
     gl.uniform1f(at.spill, spill);
@@ -227,7 +232,7 @@ async function start() {
   const pointer = [0, 0];
   const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0, top: 0, quality: 1 };
   let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
-  let quality = Math.min(devicePixelRatio || 1, PACE > 20 ? 1.5 : 2), slow = 0, patient = false;
+  let quality = Math.min(devicePixelRatio || 1, 2), slow = 0, patient = false;
 
   const resize = () => {
     const box = hero.querySelector(".engraving").getBoundingClientRect();

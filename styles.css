@@ -252,17 +252,16 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   background: var(--night);
   color: var(--bone);
 }
-/* The lines do not stop where the dark ends; they run on across the page. */
 .engraving {
   position: absolute;
-  inset: 0 0 -7vw;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 44%, #000 68%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.08) 44%, #000 68%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  inset: 0;
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 36%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 36%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
 .engraving canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.engraving img { position: absolute; inset: 0 0 7vw; width: 100%; height: calc(100% - 7vw); object-fit: cover; }
+.engraving img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* The still image and the shader share one geometry, so the change is unseen. */
 .engraving img { object-position: 78% 50%; }
 .capital-hero-copy { position: relative; }
@@ -436,9 +435,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 img.is-drawn { visibility: hidden; }
 .plate img.is-drawn { position: absolute; }
 .page-title-visual img, .page-title-visual canvas, .page-title-person { position: absolute; right: 0; bottom: -7.5vw; width: 88vw; height: calc(100% + 7.5vw); object-fit: contain; object-position: 100% 100%; background: 100% 100% / contain no-repeat; }
-.monero-page .page-title-person { background-image: url("/monero-person.webp?v=1"); }
-.plasma-page .page-title-person { background-image: url("/plasma-person.webp?v=1"); }
-.aave-page .page-title-person { background-image: url("/aave-person.webp?v=1"); }
+.monero-page .page-title-person { background-image: url("/monero-person.webp?v=2"); }
+.plasma-page .page-title-person { background-image: url("/plasma-person.webp?v=2"); }
+.aave-page .page-title-person { background-image: url("/aave-person.webp?v=2"); }
 .research-context { position: relative; width: var(--frame); margin: 1.5rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
 
 /* ---------- Reading layout: heading left, text right ---------- */
@@ -689,15 +688,14 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
     -webkit-mask-composite: source-over;
     mask-composite: add;
   }
-  .engraving { bottom: 0; }
-  .engraving img { inset: 0; height: 100%; object-position: 54% 27%; }
+  .engraving img { object-position: 54% 27%; }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .page-title-visual { position: relative; order: -1; min-height: 0; }
   .page-title-visual img { position: static; display: block; width: 100%; height: auto; }
   .page-title-visual canvas, .page-title-person { inset: 0; width: 100%; height: 100%; }
-  .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=1"); }
-  .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=1"); }
-  .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=1"); }
+  .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=2"); }
+  .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=2"); }
+  .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=2"); }
   .page-title-content { margin-top: -9vw; padding: 0 5vw 3rem; }
   .page-title-content > p { max-width: none; }
 }

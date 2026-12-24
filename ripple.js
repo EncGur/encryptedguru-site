@@ -11,7 +11,8 @@ globalThis.water = (() => {
   try { off = localStorage.getItem("ripples") === "off"; } catch { /* storage blocked: ripples stay on */ }
 
   let width = 1, height = 1, cell = 12, cols = 1, rows = 1, level, speed, stir, sheet, shift = 0;
-  let words = [], glow = 1;
+  let words = [], glow = false;
+  const pinned = document.querySelector(".thesis-toc");
   let awake = false, frame = 0, last = 0, spare = 0, quiet = 0, scrolled = scrollY, travelled = 120, clock = 0;
   let finger = null;
   const layers = [];
@@ -29,22 +30,53 @@ globalThis.water = (() => {
     layers.forEach((layer) => layer.resize?.());
   };
 
+  // Where the portrait's own lines run out over the page, these give way.
+  const spill = () => {
+    const box = document.querySelector(".capital-hero, .opener .page-title")?.getBoundingClientRect();
+    if (!box || width <= 620 || document.body.classList.contains("home-page")) return [];
+    const end = box.bottom + scrollY;
+    return [[width * 0.60, end - 40, width + 40, end + width * 0.035]];
+  };
   // Where the words are, so that the lines keep clear of them.
   const read = () => {
-    words = [...document.querySelectorAll("main :is(h1, h2, h3, h4, p, li, dt, dd, summary, figcaption, small, .map-row, .button), .site-footer :is(p, a)")]
-      .map((node) => { const box = node.getBoundingClientRect(); return [box.left - 10, box.top + scrollY - 6, box.right + 10, box.bottom + scrollY + 6]; })
-      .filter(([left, top, right, bottom]) => right > left + 20 && bottom > top + 12)
+    // Line by line, so the clearing has the shape of the words and not of a box.
+    // Every visible piece of text counts: prose, links, codes, menus, and buttons.
+    const range = document.createRange(), boxes = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const inside = walk.currentNode.parentElement;
+      // The menu has its own ground, and a pinned list is measured as it moves.
+      if (!walk.currentNode.data.trim() || inside.closest(".nav-more-menu") || pinned?.contains(inside)) continue;
+      range.selectNodeContents(walk.currentNode);
+      boxes.push(...range.getClientRects());
+    }
+    words = boxes
+      .filter((box) => box.width > 3 && box.height > 6)
+      .map((box) => [box.left - 20, box.top + scrollY - 9, box.right + 20, box.bottom + scrollY + 9])
+      .concat(spill())
       .sort((a, b) => a[1] - b[1]);
   };
   // Four numbers a cell: height, how stirred it is, and how much text covers it.
   const compose = () => {
     for (let k = 0, m = 0; k < level.length; k++, m += 4) { sheet[m] = level[k]; sheet[m + 1] = stir[k]; sheet[m + 2] = 0; }
-    for (const [left, top, right, bottom] of words) {
+    const moving = [...pinned?.children ?? []].map((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.left - 20, box.top + scrollY - 9, box.right + 20, box.bottom + scrollY + 9];
+    });
+    for (const [left, top, right, bottom] of [...moving, ...words]) {
       const from = (top - scrollY + shift) / cell, to = (bottom - scrollY + shift) / cell;
-      if (to < 0) continue;
-      if (from > rows) break;
+      if (to < 0 || from > rows) continue;
       for (let j = Math.max(0, Math.floor(from)); j < Math.min(rows, Math.ceil(to)); j++) {
         for (let i = Math.max(0, Math.floor(left / cell)); i < Math.min(cols, Math.ceil(right / cell)); i++) sheet[(j * cols + i) * 4 + 2] = 1;
+      }
+    }
+    // Soften the outline of the clearing over a few cells.
+    for (const by of [4, cols * 4, 4, cols * 4, 4, cols * 4, 4, cols * 4]) {
+      let before = 0;
+      for (let m = 2 + by; m < sheet.length - by; m += 4) {
+        const now = sheet[m];
+        sheet[m] = now * 0.5 + (by === 4 ? before : sheet[m - by]) * 0.25 + sheet[m + by] * 0.25;
+        before = now;
       }
     }
   };
@@ -128,10 +160,22 @@ globalThis.water = (() => {
     level.fill(0); speed.fill(0); stir.fill(0); compose();
     for (const layer of layers) layer.draw?.(0);
   };
+  const rest = () => {
+    if (awake || off) return;
+    scrolled = scrollY;
+    compose();
+    // With reduced motion only the pattern is drawn, fixed to the page like print.
+    for (const layer of reduced.matches ? layers.slice(0, 1) : layers) layer.draw(0);
+  };
+  // The still picture, drawn again when the words, the fonts, or the appearance change.
+  const settle = () => {
+    read();
+    // On a dark page the ink has to be a little lighter to read as the same ink.
+    glow = Number(getComputedStyle(document.body).backgroundColor.match(/\d+/)?.[0] ?? 255) < 90;
+    rest();
+  };
   const wake = () => {
     if (awake || off || reduced.matches || document.hidden) return;
-    // On a dark page the ink has to be a little lighter to read as the same ink.
-    glow = Number(getComputedStyle(document.body).backgroundColor.match(/\d+/)?.[0] ?? 255) < 90 ? 1.35 : 1;
     awake = true; last = performance.now(); spare = 0;
     frame = requestAnimationFrame(tick);
   };
@@ -167,30 +211,52 @@ globalThis.water = (() => {
     return (name) => gl.getUniformLocation(made, name);
   };
 
-  // ---------- The page: the outer rings of the engraving, seen only as waves pass
+  // ---------- The page: the outer rings of the engraving, drawn close enough to shimmer
 
   const RINGS = `
 uniform vec2 size, centre;
 uniform vec4 map;
-uniform float dpr, pitch, rest, peak;
+uniform float dpr, pitch, rest, peak, flow, top;
 uniform vec3 ink;
 uniform sampler2D level;
 out vec4 colour;
 float at(vec2 p) { return texture(level, p * map.xy + map.zw).r; }
+// Lines of one spacing everywhere: where the pattern opens up, a new line grows
+// between each two, so the density never lets go.
+float weave(float calm, float phase, float w) {
+  // Spacing is judged on calm water, so a wave squeezes the lines and never tears them.
+  float g = max(length(vec2(dFdx(calm), dFdy(calm))) * dpr, 1e-5);
+  float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = open_ - step_;
+  more = smoothstep(0.0, 1.0, more);
+  float scale = exp2(step_), aa = max(length(vec2(dFdx(phase), dFdy(phase))) * scale * 2.0, 1e-4);
+  float even = abs(fract(phase * scale + 0.5) - 0.5) * 2.0, odd = 1.0 - even;
+  float a = w * (1.0 - 0.5 * more), b = w * 0.5 * more;
+  return max(smoothstep(aa, -aa, even - a), smoothstep(aa, -aa, odd - b) * smoothstep(0.0, 0.08, b));
+}
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dpr;
   float h = at(p);
   vec2 slope = vec2(at(p + vec2(6, 0)) - at(p - vec2(6, 0)), at(p + vec2(0, 6)) - at(p - vec2(0, 6)));
   vec2 q = p - centre;
-  float r = length(q * vec2(1.0, 0.86)), a = atan(q.y, q.x);
-  float phase = r / pitch + 0.9 * sin(a * 3.0 + r / 420.0) + 0.6 * sin(p.x / 170.0 + q.y / 260.0) + h * 2.2;
+  float r = length(q * vec2(1.0, 0.86));
   vec4 here = texture(level, p * map.xy + map.zw);
-  float moved = smoothstep(0.02, 0.42, here.g), clear = 1.0 - smoothstep(0.15, 0.85, here.b);
-  float w = 0.09 + moved * clamp(0.26 + 1.1 * (slope.x * 0.5 - slope.y), 0.05, 0.72);
-  float d = abs(fract(phase) - 0.5) * 2.0;
-  float aa = max(length(vec2(dFdx(phase), dFdy(phase))) * 2.0, 1e-4);
-  float line = mix(smoothstep(aa, -aa, d - w), w, smoothstep(0.7, 1.6, aa));
-  float alpha = line * mix(rest * 0.5 + 0.09 * moved, rest + peak * moved, clear);
+  float moved = smoothstep(0.02, 0.36, here.g), clear = 1.0 - smoothstep(0.02, 0.50, here.b);
+  // Whorls stand along the page, left and right in turn, as in a fingerprint:
+  // the lines close around each of them and squeeze through between.
+  float bow = 26.0 * sin(p.x / 210.0 + q.y / 330.0);
+  float turn = floor((p.y + top) / 620.0);
+  for (float k = turn - 1.0; k < turn + 2.0; k++) {
+    float side = mod(k, 2.0) * 2.0 - 1.0;
+    vec2 d = p - vec2(size.x / dpr * (0.5 + side * (0.30 + 0.12 * sin(k * 2.7))), (k + 0.5 + 0.25 * sin(k * 4.1)) * 620.0 - top);
+    d.x /= 1.0 + 0.35 * sin(k * 1.9);
+    bow += (170.0 + 60.0 * sin(k * 3.3)) * exp(-dot(d, d) / 52000.0);
+  }
+  float under = 1.0 - clear;
+  float w = 0.44 + 0.10 * sin(r / 90.0 + p.y / 140.0) + moved * clamp(1.5 * (slope.x * 0.5 - slope.y), -0.30, 0.34);
+  // Under the words a line thins to a hair, but it never breaks.
+  w = mix(w, 0.13, under);
+  float line = weave((r * 0.55 + bow) / 24.0, (r * 0.55 + bow + h * 34.0) / 24.0 - flow, w);
+  float alpha = line * mix(rest + peak * moved, 0.11, smoothstep(0.45, 1.0, under));
   colour = vec4(ink * alpha, alpha);
 }`;
 
@@ -204,15 +270,15 @@ void main() {
     document.body.prepend(pool);
     const level = texture(gl);
     gl.uniform1i(at("level"), 1);
-    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "rest", "peak", "ink"].map((n) => [n, at(n)]));
+    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "rest", "peak", "flow", "top", "ink"].map((n) => [n, at(n)]));
     const opening = document.querySelector(".capital-hero, .opener .page-title");
     const home = document.body.classList.contains("home-page");
-    const inks = { "monero-page": [0.74, 0.36, 0.12], "aave-page": [0.45, 0.36, 0.78], "plasma-page": [0.36, 0.46, 0.42] };
-    const ink = Object.entries(inks).find(([name]) => document.body.classList.contains(name))?.[1] ?? [0.27, 0.46, 0.38];
+    const inks = { "monero-page": [0.72, 0.27, 0.04], "aave-page": [0.36, 0.25, 0.72], "plasma-page": [0.16, 0.24, 0.22] };
+    const ink = Object.entries(inks).find(([name]) => document.body.classList.contains(name))?.[1] ?? [0.05, 0.27, 0.20];
     let dpr = 1, slow = 0;
     const layer = {
       resize() {
-        dpr = Math.min(devicePixelRatio || 1, 1.5) * layer.quality;
+        dpr = Math.min(devicePixelRatio || 1, 2) * layer.quality;
         pool.width = Math.round(width * dpr); pool.height = Math.round(height * dpr);
         gl.viewport(0, 0, pool.width, pool.height);
         layer.draw(0);
@@ -234,10 +300,13 @@ void main() {
         gl.uniform2f(names.centre, width * (box ? home && width > 620 ? 0.79 : 0.62 : 0.86), box ? box.top + box.height * (width > 620 ? 0.72 : 0.4) : -scrollY - 120);
         gl.uniform4fv(names.map, map);
         gl.uniform1f(names.dpr, dpr);
-        gl.uniform1f(names.pitch, width > 620 ? 13 : 10);
-        gl.uniform1f(names.rest, 0.07);
-        gl.uniform1f(names.peak, 0.72);
-        gl.uniform3fv(names.ink, ink.map((part) => Math.min(1, part * glow)));
+        gl.uniform1f(names.pitch, width > 620 ? 6.4 : 5.4);
+        gl.uniform1f(names.rest, reduced.matches ? 0.40 : 0.70);
+        gl.uniform1f(names.peak, 0.28);
+        // Scrolling pumps the rings outward, faster than the page itself moves.
+        gl.uniform1f(names.top, scrollY);
+        gl.uniform1f(names.flow, reduced.matches ? 0 : (scrollY * 0.004) % 1000);
+        gl.uniform3fv(names.ink, glow ? ink.map((part) => part * 0.75 + 0.22) : ink);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
     };
@@ -313,7 +382,11 @@ void main() {
   // ---------- What moves the water
 
   const listen = () => {
-    addEventListener("scroll", wake, { passive: true });
+    let due = 0;
+    addEventListener("scroll", () => {
+      if (!reduced.matches) wake();
+      else due ||= requestAnimationFrame(() => { due = 0; rest(); });
+    }, { passive: true });
     addEventListener("resize", measure, { passive: true });
     addEventListener("touchstart", (event) => {
       const touch = event.touches[0];
@@ -336,7 +409,7 @@ void main() {
       wake(); drop(event.clientX, event.clientY, 46, 1.5);
     }, { passive: true });
     document.addEventListener("visibilitychange", () => { if (document.hidden && awake) sleep(); });
-    reduced.addEventListener("change", () => { if (awake) sleep(); document.documentElement.classList.toggle("still-water", off || reduced.matches); });
+    reduced.addEventListener("change", () => { if (awake) sleep(); settle(); });
     // Each new heading lands like a stone.
     const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting || !awake) return;
@@ -353,13 +426,14 @@ void main() {
     button.className = "theme-toggle";
     const show = () => {
       button.textContent = off ? "Turn ripples on" : "Turn ripples off";
-      document.documentElement.classList.toggle("still-water", off || reduced.matches);
+      document.documentElement.classList.toggle("still-water", off);
     };
     button.addEventListener("click", () => {
       off = !off;
       try { off ? localStorage.setItem("ripples", "off") : localStorage.removeItem("ripples"); } catch { /* this page only */ }
       if (off && awake) sleep();
       show();
+      settle();
     });
     menu.append(button);
     show();
@@ -369,8 +443,11 @@ void main() {
   if (page()) {
     height = 0; measure();
     listen(); control();
-    addEventListener("load", read);
-    document.fonts?.ready.then(read);
+    settle();
+    new ResizeObserver(settle).observe(document.body);
+    document.fonts?.ready.then(settle);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", settle);
+    new MutationObserver(settle).observe(document.documentElement, { attributeFilter: ["data-theme"] });
     document.querySelectorAll(".page-title-visual img, .plate img, .path-card-featured > img").forEach((still) => {
       // Decode ahead of need, but only build the surface once the picture is near.
       const near = new IntersectionObserver(([entry]) => {

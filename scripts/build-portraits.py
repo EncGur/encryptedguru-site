@@ -109,7 +109,8 @@ def engrave(spec, tall):
 
     # Close to the person the lines gather along the outline; further out they
     # open into the rings or the current of the subject.
-    phase = spec["lines"](x, y, spec) - 3.2 * np.exp(-far / 90)
+    spec = {**spec, "pitch": spec["pitch"] * (1.45 if tall else 1)}
+    phase = spec["lines"](x, y, spec) - 5.5 * np.exp(-far / 90)
     gy, gx = np.gradient(phase)
     aa = np.maximum(np.hypot(gx, gy) * 1.1, 1e-4)
     distance = np.abs(phase - np.floor(phase) - 0.5)
@@ -120,11 +121,16 @@ def engrave(spec, tall):
     light = (world @ np.array([0.3, 0.55, 0.15], np.float32)) / 255
     light = np.clip(light / np.percentile(light, 92), 0, 1.1)
     open_ = 1 - smooth(spec["reach"] * 0.10, spec["reach"], far)
-    open_ = open_ * smooth(0.27, 0.50, xx / w) if not tall else open_ * smooth(-0.02, 0.05, np.minimum(xx, w - xx) / w)
+    open_ = open_ * (0.55 + 0.45 * smooth(0.27, 0.52, xx / w)) * smooth(0, 0.10, xx / w) if not tall else open_ * smooth(-0.02, 0.05, np.minimum(xx, w - xx) / w)
     foot = 1 - (smooth(0.66, 0.99, yy / h) if tall else smooth(0.86, 1.0, yy / h))
-    width = open_ * (0.22 + 0.66 * light) * smooth(0, 0.10, yy / h) * (0.12 + 0.88 * foot)
+    width = open_ * (0.24 + 0.46 * light) * smooth(0, 0.10, yy / h) * (0.12 + 0.88 * foot)
     end = smooth(0.0, 0.22, foot)  # lines taper to a hair before they stop
-    alpha = ink(width) * smooth(0.0, 0.10, open_) * quiet * end
+    alpha = ink(width) * smooth(0.0, 0.10, open_) * quiet * end * (1 if tall else 0.66 + 0.34 * smooth(0.27, 0.52, xx / w))
+    if not tall:  # Small print sits under the opening on the left; the lines leave it alone.
+        alpha = alpha * (1 - smooth(0.80, 0.87, yy / h) * (1 - smooth(0.30, 0.56, xx / w)))
+    # Away from the photograph the lines take one ink, so they carry to the far edge.
+    tint = smooth(60, 520, np.maximum.reduce([-x, -y, x - pw])) if not tall else smooth(20, 200, -y)
+    world = world * (1 - tint)[..., None] + np.array(spec["ink"], np.float32) * tint[..., None]
     # The person throws a soft shade on the lines right behind.
     world = world * (1 - 0.45 * np.exp(-far / 26))[..., None]
 
@@ -171,12 +177,12 @@ def tone_map():
 
 
 PORTRAITS = [
-    dict(name="monero", source="monero-hero.png", lines=rings, centre=(632, 612), disc=578, pitch=17.0,
-         reach=820, below=130, wide=(900, 170, 0), tall=(0, 250, 40)),
-    dict(name="plasma", source="plasma-hero.jpg", lines=current, pitch=15.0,
-         reach=620, below=0, wide=(820, 190, 100), tall=(0, 250, 330)),
-    dict(name="aave", source="aave-hero.png", lines=rings, centre=(543, 560), disc=440, pitch=15.0,
-         reach=760, below=0, wide=(900, 110, 90), tall=(0, 190, 350)),
+    dict(name="monero", source="monero-hero.png", lines=rings, centre=(632, 612), disc=578, pitch=10.0, ink=(196, 74, 14),
+         reach=1500, below=130, wide=(900, 170, 0), tall=(0, 250, 40)),
+    dict(name="plasma", source="plasma-hero.jpg", lines=current, pitch=9.4, ink=(150, 160, 154),
+         reach=1300, below=0, wide=(820, 190, 100), tall=(0, 250, 330)),
+    dict(name="aave", source="aave-hero.png", lines=rings, centre=(543, 560), disc=440, pitch=9.4, ink=(112, 82, 214),
+         reach=1400, below=0, wide=(900, 110, 90), tall=(0, 190, 350)),
 ]
 
 if __name__ == "__main__":

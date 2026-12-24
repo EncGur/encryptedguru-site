@@ -27,14 +27,16 @@ Updated: 2026-12-24
   pointer. On Monero, Plasma, and Aave the surroundings of the photograph are
   engraved (`*-hero.webp`) behind the person (`*-person.webp`); the lines follow
   the outline, and recede a little on scroll. The pixels of the face are not
-  altered. Lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
+  altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
   and the height map in `scripts/portraits/`, which are not published.
 - The page is still water (`ripple.js`). One small wave simulation, in page
   coordinates, is fed by scroll speed, touch, and the pointer. It bends the
-  homepage engraving, the engraved openings, the plates, and a field of rings
-  behind the text. The rings stay faint under words (text boxes are read from the
-  layout). It sleeps when the surface is calm, steps down on slow devices, can be
-  turned off in the More menu, and does not run with reduced motion. Phones load
+  homepage engraving, the engraved openings, the plates, and a dense field
+  of lines behind the text: one spacing everywhere (about 6 px), whorls down the
+  page, always visible. The field thins to a hair under every piece of text (boxes
+  are read from the layout); measured text contrast on it stays above 5.9:1. It sleeps when the surface is calm, steps down on slow devices, can be
+  turned off in the More menu (which removes the field), and is a paler still
+  pattern with reduced motion. Phones load
   the opening in two layers as well (`*-hero-720.webp`, `*-person-720.webp`).
 - Dark appearance: follows the system, or is chosen in the More menu
   (`theme.js`; the choice stays in the browser's own storage and is removed when
@@ -46,7 +48,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v6`.
+- The shared CSS version is `20261224-engraved-v7`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)
