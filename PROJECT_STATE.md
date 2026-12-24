@@ -6,7 +6,7 @@ Updated: 2026-12-24
 
 - Replaced the dark field, neon green, outlined cards, uppercase labels, and
   numbering with a light editorial system on all 16 pages. Field notes open on a
-  dark tone taken from their portrait; the portrait files are unchanged.
+  dark tone taken from their portrait.
 - Homepage: `hero.js` draws one WebGL 2 line field that settles into a
   fingerprint, a coin rosette, an aperture, and a current (identity, capital,
   control, flow). It has a pause control, stops offscreen and in hidden tabs,
@@ -16,12 +16,21 @@ Updated: 2026-12-24
   from `scripts/social-preview.svg`.
 - Content: a text, link, anchor, date, and copy-code comparison against the
   previous build found only labels, numerals, and duplicate "Overview" links
-  removed. Security headers, CSP, and deployment files are unchanged.
+  removed, and four plate captions added. Security headers, CSP, and deployment files are unchanged.
 - `_headers` has no cache rule for `/fonts/*` or `/hero.js`; adding one is a
   suggestion for the owner because deployment configuration was out of scope.
 - Includes the Monero page's Binance incident pointer, which was not yet
   deployed when this work started.
-- The shared CSS version is `20261224-engraved-v1`.
+- Dark appearance: follows the system, or is chosen in the More menu
+  (`theme.js`; the choice stays in the browser's own storage and is removed when
+  it matches the system). Without JavaScript the system setting still applies.
+- Monero, Plasma, Aave, and Thesis each carry one still engraved plate, drawn by
+  `scripts/build-plates.py`. Captions describe the drawing and add no claims.
+- The homepage animation pauses itself when a device cannot keep up at the
+  lowest resolution; pressing Play overrides that.
+- The site mark and icons use the illustrated avatar supplied by the owner. The
+  Plasma portrait was replaced by the owner; Monero and Aave are unchanged.
+- The shared CSS version is `20261224-engraved-v2`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

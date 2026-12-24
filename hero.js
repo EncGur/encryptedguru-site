@@ -145,7 +145,7 @@ function start() {
   const pointer = [0, 0];
   const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6] };
   let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
-  let quality = Math.min(devicePixelRatio || 1, 2), slow = 0;
+  let quality = Math.min(devicePixelRatio || 1, PACE > 20 ? 1.5 : 2), slow = 0, patient = false;
 
   const resize = () => {
     const box = hero.getBoundingClientRect();
@@ -169,6 +169,8 @@ function start() {
     // Give up resolution, not smoothness, on slower devices.
     slow = gap > PACE + 18 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 20 && quality > 0.8) { quality *= 0.8; slow = 0; resize(); }
+    // Still too slow at the lowest resolution: hold the picture, unless asked to play.
+    if (slow > 45 && !patient) { slow = 0; setPaused(true); return; }
     state.time += dt;
     if (change < 1) change = Math.min(1, change + dt / CHANGE);
     else if ((held += dt) > HOLD) go((to + 1) % FORMS);
@@ -186,14 +188,14 @@ function start() {
     if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
   };
 
-  choices.forEach((button, index) => button.addEventListener("click", () => { go(index); setPaused(false); }));
+  choices.forEach((button, index) => button.addEventListener("click", () => { patient = true; go(index); setPaused(false); }));
   const setPaused = (value) => {
     paused = value;
     toggle.textContent = paused ? "Play" : "Pause";
     toggle.setAttribute("aria-label", paused ? "Play the background animation" : "Pause the background animation");
     run();
   };
-  toggle.addEventListener("click", () => setPaused(!paused));
+  toggle.addEventListener("click", () => { patient = true; setPaused(!paused); });
   hero.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
     pointer[0] = event.clientX / innerWidth * 2 - 1;

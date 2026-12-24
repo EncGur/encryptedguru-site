@@ -58,6 +58,25 @@
   --space: clamp(4.5rem, 10vw, 9rem);
 }
 
+/* Dark appearance: the same ink and paper, exchanged. Browsers without
+   light-dark() keep the light one. */
+@supports (color: light-dark(#000, #fff)) {
+  html:root {
+    color-scheme: light dark;
+    --bg: light-dark(#f2f3ef, #131819);
+    --tint: light-dark(#e6e9e2, #1d2425);
+    --ink: light-dark(#14191b, #e9e8df);
+    --ink-soft: light-dark(#4a5355, #a9b0ab);
+    --rule: light-dark(#c9cec5, #353e3f);
+    --green: light-dark(#1c5a46, #8fc4af);
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; --rosette: brightness(1.7) saturate(0.45); --drawing: invert(0.9); }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) { --rosette: brightness(1.7) saturate(0.45); --drawing: invert(0.9); }
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -154,7 +173,7 @@ a:hover { color: var(--green); text-decoration-color: currentColor; }
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: url("/eg-mark-180.png?v=3") center / cover no-repeat;
+  background: url("/eg-mark-180.png?v=4") center / cover no-repeat;
 }
 .nav { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 1.75rem); font-size: 0.9375rem; }
 .nav a, .nav summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -172,18 +191,20 @@ a:hover { color: var(--green); text-decoration-color: currentColor; }
   min-width: 14rem;
   padding: 0.75rem 1.25rem;
   background: var(--ink);
-  color: var(--bone);
+  color: var(--bg);
 }
 .nav-more-menu a { min-height: 44px; }
-.nav-more-menu a:focus-visible { outline-color: var(--bone); outline-offset: -2px; }
+.nav-more-menu :focus-visible { outline-color: var(--bg); outline-offset: -2px; }
+.theme-toggle { min-height: 44px; margin-top: 0.5rem; padding: 0.5rem 0 0; border: 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: none; color: inherit; font: inherit; text-align: left; }
+.theme-toggle:hover { text-decoration: underline; text-underline-offset: 0.45em; }
 .nav .mobile-research { display: none; }
 
 /* Pages that open on ink carry the header inside the opening. */
 .opener .site-header { width: 100%; padding-inline: max(5vw, calc((100vw - 1280px) / 2)); background: var(--tone); color: var(--bone); }
 .home-page .site-header { position: absolute; inset: 0 0 auto; background: none; }
 .opener .site-header :focus-visible { outline-color: var(--bone); }
-.opener .nav-more-menu { background: var(--bg); color: var(--ink); }
-.opener .nav-more-menu a:focus-visible { outline-color: var(--green); }
+.opener .nav-more-menu { background: var(--tint); color: var(--ink); }
+.opener .nav-more-menu :focus-visible { outline-color: var(--green); }
 
 /* ---------- Actions ---------- */
 
@@ -299,6 +320,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .path-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1.15; letter-spacing: -0.02em; }
 .path-card p { max-width: 30rem; color: var(--ink-soft); }
 .path-card + .path-card + .path-card { border-top: 1px solid var(--rule); }
+.path-card-featured img, .lost-rosette { filter: var(--rosette, none); }
 .path-card-featured img { position: absolute; top: -34%; right: -22%; width: 76%; }
 .path-card-featured > :not(img) { position: relative; }
 .path-card-featured { position: relative; overflow: hidden; grid-row: 1 / span 2; justify-content: flex-end; min-height: 34rem; padding: clamp(1.5rem, 3vw, 2.75rem); background: var(--tint); }
@@ -478,6 +500,14 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 .link-list span { font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.3; letter-spacing: -0.012em; overflow-wrap: anywhere; }
 .link-list small { font: 400 0.9375rem/1.5 var(--sans); color: var(--ink-soft); }
 .link-list a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* Engraved plates: one pause in each long read, drawn from its subject. */
+.plate { margin: var(--space) 0 0; }
+.plate img { width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; background: var(--tone); }
+.plate figcaption { width: var(--frame); margin: 1rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
+.thesis-content .plate { margin-block: 3.5rem; }
+.thesis-content .plate img { height: auto; background: none; filter: var(--drawing, none); }
+.thesis-content .plate figcaption { width: auto; }
 
 /* Six questions, one tinted sheet. */
 .decision-frame {

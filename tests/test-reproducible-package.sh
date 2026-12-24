@@ -42,8 +42,9 @@ else
   failures=$((failures + 1))
 fi
 
-# The unpacked tree must contain only public allowlist content.
-leaks="$(cd "$tmp/ua" && find . -type f \( -name '*.md' -o -name '*.sh' -o -name '*.zip' -o -name '*.log' -o -name '.env*' -o -name '*.key' -o -name '*.pem' -o -name '*.svg' -o -name '*.py' \) )"
+# The unpacked tree must contain only public allowlist content. The engraved
+# plates are the only SVG files the site serves; any other SVG is a source file.
+leaks="$(cd "$tmp/ua" && find . -type f \( -name '*.md' -o -name '*.sh' -o -name '*.zip' -o -name '*.log' -o -name '.env*' -o -name '*.key' -o -name '*.pem' -o -name '*.svg' ! -path './plates/*' -o -name '*.py' \) )"
 if [ -n "$leaks" ]; then
   echo "FAIL: source-only artifacts in release archive:" >&2
   echo "$leaks" >&2

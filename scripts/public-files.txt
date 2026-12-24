@@ -47,3 +47,8 @@ projects/gmcp/index.html
 projects/index.html
 recommendations/index.html
 thesis/index.html
+theme.js
+plates/units.svg
+plates/strands.svg
+plates/pool.svg
+plates/turns.svg
