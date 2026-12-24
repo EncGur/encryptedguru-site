@@ -151,7 +151,7 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-engraved-v16' "$page"; then
+  if grep -q 'styles.css?v=20261224-engraved-v17' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done
@@ -234,7 +234,7 @@ ok "Recommendations discloses the dated Binance incident with attribution" sh -c
 ok "Monero separates closed spot trading from the XMR perpetual" sh -c 'grep -q "ended XMR trading on 20 Feb 2024" monero/index.html && grep -q "can liquidate the whole margin" monero/index.html && grep -q "leverage can liquidate the whole margin" recommendations/index.html'
 ok "Thesis states what the stack does not protect" sh -c 'grep -q "None of the five protects identity" thesis/index.html && grep -q "The layers work in series" thesis/index.html'
 ok "Plasma states card collateral, token unlocks, and availability from official pages" sh -c 'grep -q "that balance is collateral" plasma/index.html && grep -q "25 Sep 2028" plasma/index.html && grep -q "https://www.plasma.org/legal/availability" plasma/index.html && grep -q "The supply and demand reading is ours" plasma/index.html'
-ok "Bitfinex entry states spot XMR and withdrawal to an own wallet" sh -c 'grep -q "Buy real XMR with zero trading fees" monero/index.html && grep -q "Zero trading fees on spot XMR you can withdraw to your own wallet" recommendations/index.html && grep -q "https://www.bitfinex.com/fees/" monero/index.html'
+ok "Bitfinex entry states spot XMR and withdrawal to an own wallet" sh -c 'grep -q "Buy real XMR with zero trading fees" monero/index.html && grep -q "Zero trading fees on spot XMR you can withdraw to your own wallet" recommendations/index.html && grep -q "https://www.bitfinex.com/fees/" monero/index.html && grep -q "Zero trading fees. Real XMR you can withdraw" index.html'
 ok "Research notes open with a conclusion" sh -c 'for p in monero plasma aave; do grep -q "<strong>In short:</strong>" $p/index.html || exit 1; done'
 ok "Referral cards are labelled as referrals and stay out of source lists" sh -c '! grep -qE "Recommended (exchange )?entry|user-provided" monero/index.html aave/index.html plasma/index.html'
 ok "Monero Binance entry points to the incident note" sh -c 'grep -q "hot-wallet compromise on 29 Oct 2026" monero/index.html && grep -q "href=\"/recommendations/#binance\"" monero/index.html'
