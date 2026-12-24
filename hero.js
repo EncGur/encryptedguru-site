@@ -78,7 +78,7 @@ vec4 flow(vec2 p) {
 // The portrait sheet: tone, outline, and relief side by side.
 float sheet(vec2 at, float panel) {
   at = clamp(at, 0.004, 0.996);
-  return texture(portrait, vec2((at.x + panel) / 3.0, at.y)).r;
+  return textureLod(portrait, vec2((at.x + panel) / 3.0, at.y), 0.0).r;
 }
 
 float engrave(float phase, float w) {
@@ -110,14 +110,19 @@ void main() {
   // view turns, and the lines ride over the brow, the nose, and the jaw.
   vec2 at = vec2(0.53, 0.40) + p * vec2(1.0, -1.0) / 2.05 + surge * 0.026;
   vec2 view = turn * vec2(1.0, -1.0) * 0.042;
-  float high = sheet(at + view * 0.5, 2.0);
-  high = sheet(at + view * (high - 0.25), 2.0);
-  vec2 seen = at + view * (high - 0.25);
-  high = sheet(seen, 2.0);
   vec2 inside = smoothstep(vec2(0.0), vec2(0.34, 0.06), at) * smoothstep(vec2(1.0), vec2(0.80, 0.94), at);
-  float outline = sheet(seen, 1.0), hold = inside.x * inside.y;
+  float hold = inside.x * inside.y, high = 0.0, outline = 0.0;
+  vec2 seen = at;
+  // Beside the picture there is no person to look up.
+  if (hold > 0.0) {
+    high = sheet(at + view * 0.5, 2.0);
+    high = sheet(at + view * (high - 0.25), 2.0);
+    seen = at + view * (high - 0.25);
+    high = sheet(seen, 2.0);
+    outline = sheet(seen, 1.0);
+  }
   float person = smoothstep(0.56, 0.94, outline) * hold;
-  float tone = sheet(seen, 0.0);
+  float tone = 0.0;
 
   vec2 slope = vec2(dFdx(f.z), dFdy(f.z)) * scale;
   vec3 n = normalize(vec3(-slope, 0.9));
@@ -129,11 +134,13 @@ void main() {
   // The field falls into the person's shadow just behind the shoulder and hair.
   w *= 1.0 - 0.62 * smoothstep(0.10, 0.46, outline) * hold;
 
+  if (person > 0.0) {
   float e = 0.006;
   vec2 rise = vec2(sheet(seen + vec2(e, 0.0), 2.0) - sheet(seen - vec2(e, 0.0), 2.0),
                    sheet(seen - vec2(0.0, e), 2.0) - sheet(seen + vec2(0.0, e), 2.0)) / (2.0 * e);
   float shape = dot(normalize(vec3(-rise * 0.35, 1.0)), l) - l.z;
-  tone = clamp(tone * (1.0 + 0.40 * shape), 0.0, 1.0);
+  tone = clamp(sheet(seen, 0.0) * (1.0 + 0.40 * shape), 0.0, 1.0);
+  }
 
   f.xy -= high * RELIEF * hold;
   // The rings never stop leaving the centre; the face stays, the lines run through it.
@@ -209,7 +216,12 @@ function engrave(canvas, portrait) {
     if (level) gl.uniform4fv(at.map, level());
     gl.uniform3f(at.pane, 0, state.top, state.quality);
     gl.uniform4fv(at.form, state.form);
+    // What has long left the top of the screen is not drawn.
+    const gone = Math.max(0, Math.floor((-state.top - 400) * state.quality));
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, width, Math.max(0, canvas.height - gone));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
   };
 }
 
@@ -223,17 +235,15 @@ async function start() {
   if (!draw) return;
 
   const HOLD = 9, CHANGE = 4.5, FORMS = 4;
-  // The motion is slow, so phones draw every other frame and save the battery.
-  const PACE = matchMedia("(pointer: coarse)").matches ? 30 : 15;
   const controls = hero.querySelector("[data-engraving-controls]");
   const choices = [...controls.querySelectorAll("[data-form]")];
   const still = hero.querySelector("picture");
   const pointer = [0, 0];
   const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0, top: 0, quality: 1 };
-  let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
-  let quality = Math.min(devicePixelRatio || 1, 2), slow = 0, patient = false;
+  let from = 0, to = 0, held = 0, change = 1, visible = false, frame = 0, last = 0;
 
   const resize = () => {
+    const quality = Math.min(devicePixelRatio || 1, 2);
     const box = hero.querySelector(".engraving").getBoundingClientRect();
     canvas.width = Math.round(box.width * quality);
     canvas.height = Math.round(box.height * quality);
@@ -250,16 +260,8 @@ async function start() {
   };
   const step = (now) => {
     frame = requestAnimationFrame(step);
-    const gap = now - last;
-    const pace = globalThis.water?.awake ? 15 : PACE;
-    if (gap < pace) return;
+    const dt = Math.min(now - last, 50) / 1000;
     last = now;
-    const dt = Math.min(gap, 50) / 1000;
-    // Give up resolution, not smoothness, on slower devices.
-    slow = gap > pace + 18 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 20 && quality > 0.8) { quality *= 0.8; slow = 0; resize(); }
-    // Still too slow at the lowest resolution: hold the picture until a form is chosen.
-    if (slow > 45 && !patient) { slow = 0; setPaused(true); return; }
     state.time += dt;
     if (change < 1) change = Math.min(1, change + dt / CHANGE);
     else if ((held += dt) > HOLD) go((to + 1) % FORMS);
@@ -267,27 +269,24 @@ async function start() {
     state.form.fill(0);
     state.form[from] += 1 - ease;
     state.form[to] += ease;
-    state.light[0] += (-0.45 + 0.25 * Math.sin(state.time * 0.13) + pointer[0] * 0.5 - state.light[0]) * 0.04;
-    state.light[1] += (0.6 + pointer[1] * 0.4 - state.light[1]) * 0.04;
+    const follow = (rate) => 1 - Math.exp(-dt * rate);
+    state.light[0] += (-0.45 + 0.25 * Math.sin(state.time * 0.13) + pointer[0] * 0.5 - state.light[0]) * follow(2.45);
+    state.light[1] += (0.6 + pointer[1] * 0.4 - state.light[1]) * follow(2.45);
     // The head follows the pointer a little, and breathes when nobody is there.
     // Scrolling away tips it back, as a card is tilted in the hand.
     state.top = hero.getBoundingClientRect().top;
     const leaving = Math.min(1, -state.top / hero.offsetHeight);
-    state.turn[0] += (0.55 * Math.sin(state.time * 0.23) + pointer[0] * 0.9 - state.turn[0]) * 0.03;
-    state.turn[1] += (0.25 * Math.sin(state.time * 0.17) + pointer[1] * 0.6 + leaving * 1.9 - state.turn[1]) * 0.07;
+    state.turn[0] += (0.55 * Math.sin(state.time * 0.23) + pointer[0] * 0.9 - state.turn[0]) * follow(1.83);
+    state.turn[1] += (0.25 * Math.sin(state.time * 0.17) + pointer[1] * 0.6 + leaving * 1.9 - state.turn[1]) * follow(4.35);
     draw(state);
   };
   const run = () => {
-    const go = !paused && visible && !document.hidden && !reduced.matches;
+    const go = visible && !document.hidden && !reduced.matches;
     if (go && !frame) { last = performance.now(); frame = requestAnimationFrame(step); }
     if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
   };
 
-  choices.forEach((button, index) => button.addEventListener("click", () => { patient = true; go(index); setPaused(false); }));
-  const setPaused = (value) => {
-    paused = value;
-    run();
-  };
+  choices.forEach((button, index) => button.addEventListener("click", () => go(index)));
   hero.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
     pointer[0] = event.clientX / innerWidth * 2 - 1;

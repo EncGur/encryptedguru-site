@@ -9,7 +9,8 @@ globalThis.water = (() => {
   const SPEED = 0.23, KEEP = 0.991, RATE = 1 / 120;
   // The surface reaches this far past the screen above and below, in CSS pixels.
   const OVER = 140;
-  const surface = document.createElement("div"), pool = document.createElement("canvas");
+  const surface = document.createElement("div");
+  let pool = document.createElement("canvas");
 
   let width = 1, height = 1, cell = 12, cols = 1, rows = 1, level, speed, stir, sheet, shift = 0;
   let awake = false, frame = 0, last = 0, spare = 0, quiet = 0, scrolled = scrollY, travelled = 120, clock = 0;
@@ -399,6 +400,8 @@ uniform vec4 list, figure;
 uniform vec3 fall, night;
 uniform vec4 stage;
 uniform vec2 area, leaf;
+uniform vec4 whorls[8];
+uniform float base;
 uniform sampler2D level, tile, words, veins, blade;
 out vec4 colour;
 const vec3 SUN = normalize(vec3(-0.52, -0.66, 0.62));
@@ -406,9 +409,9 @@ ${POND}
 // Lines of one spacing everywhere: where the pattern opens up, a new line grows
 // between each two, so the density never lets go.
 // Returns how much of the ridge covers this point, and where across it we are.
-vec2 weave(float g, float phase, float w) {
+vec2 weave(float g, float phase, float run, float w) {
   float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = smoothstep(0.0, 1.0, open_ - step_);
-  float scale = exp2(step_), aa = max(length(vec2(dFdx(phase), dFdy(phase))) * scale * 2.0, 1e-4);
+  float scale = exp2(step_), aa = max(run * scale * 2.0, 1e-4);
   float side = (fract(phase * scale + 0.5) - 0.5) * 2.0, other = (fract(phase * scale) - 0.5) * 2.0;
   float a = w * (1.0 - 0.5 * more), b = w * 0.5 * more;
   float one = smoothstep(aa, -aa, abs(side) - a), two = smoothstep(aa, -aa, abs(other) - b) * smoothstep(0.0, 0.08, b);
@@ -416,9 +419,9 @@ vec2 weave(float g, float phase, float w) {
 }
 // Pigment comes in line by line: each has its own reach, so the ends lie loose like
 // the tips of brush hair and never on one contour.
-float pigment(float g, float phase, float d, float loose, float gain) {
+float pigment(float g, float phase, float run, float d, float loose, float gain) {
   float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = smoothstep(0.0, 1.0, open_ - step_);
-  float scale = exp2(step_), aa = max(length(vec2(dFdx(phase), dFdy(phase))) * scale * 2.0, 1e-4), whole = 0.0;
+  float scale = exp2(step_), aa = max(run * scale * 2.0, 1e-4), whole = 0.0;
   for (int k = 0; k < 2; k++) {
     float turn = phase * scale + (k == 0 ? 0.5 : 0.0), side = (fract(turn) - 0.5) * 2.0;
     // This line and the nearer neighbour: a wide one laps over into the next lane.
@@ -431,7 +434,7 @@ float pigment(float g, float phase, float d, float loose, float gain) {
   }
   return whole;
 }
-float sunk(vec2 g) { return texture(blade, g).r; }
+float sunk(vec2 g) { return textureLod(blade, g, 0.0).r; }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dpr - vec2(0.0, over);
   vec4 water = pond(p);
@@ -442,20 +445,25 @@ void main() {
   // the lines close around each of them and squeeze through between.
   float bow = 26.0 * sin(p.x / 210.0 + q.y / 330.0);
   float turn = floor((p.y + top) / 620.0);
-  for (float k = turn - 1.0; k < turn + 2.0; k++) {
-    float side = mod(k, 2.0) * 2.0 - 1.0;
-    vec2 d = p - vec2(size.x / dpr * (0.5 + side * (0.30 + 0.12 * sin(k * 2.7))), (k + 0.5 + 0.25 * sin(k * 4.1)) * 620.0 - top);
-    d.x /= 1.0 + 0.35 * sin(k * 1.9);
-    bow += (170.0 + 60.0 * sin(k * 3.3)) * exp(-dot(d, d) / 52000.0);
+  int first = clamp(int(turn - base), 0, 5);
+  for (int k = first; k < first + 3; k++) {
+    vec4 whorl = whorls[k];
+    vec2 d = p - whorl.xy;
+    d.x /= whorl.z;
+    bow += whorl.w * exp(-dot(d, d) / 52000.0);
   }
   float calm = (r * 0.55 + bow) / 24.0, phase = calm + wave.r * heave / 24.0 - flow;
   // Spacing is judged on calm water, so a wave squeezes the lines and never tears them.
   float g = max(length(vec2(dFdx(calm), dFdy(calm))) * dpr, 1e-5);
+  vec2 climb = vec2(dFdx(phase), dFdy(phase));
+  float run_ = length(climb);
 
   // The surface belongs to the page and is pushed about by the wave.
   vec2 ground = vec2(p.x, p.y + top) - slope * 26.0;
-  vec4 pits = texture(tile, ground / 500.0);
-  float patches = texture(tile, ground / 1300.0).a, fibre = texture(tile, ground * vec2(1.0, 0.27) / 140.0).a;
+  // Every pixel works out only what it shows: the material where there is material,
+  // the slope of a vein where there is a vein. The result is the same to the eye.
+  vec2 gx = dFdx(ground) * 1024.0, gy = dFdy(ground) * 1024.0, thin = vec2(1.0, 0.27);
+  float patches = texture(tile, ground / 1300.0).a;
   // Behind a portrait the veins sink away, so none of them crosses the person.
   float below = p.y + top - fall.z, loose = 2.0 * (patches - 0.5);
   float apart = smoothstep(stage.z > 0.5 ? 0.0 : 80.0, stage.z > 0.5 ? 150.0 : 330.0, length(max(abs(p - figure.xy) - figure.zw, 0.0)));
@@ -464,10 +472,10 @@ void main() {
   float grown = growth;
   vec2 lobe = (ground * leaf.y + vec2(leaf.x, 0.0)) / vec2(${LEAF.wide}.0, ${LEAF.tall}.0);
   vec2 dx = vec2(1.2 / ${LEAF.wide}.0, 0.0) * leaf.y, dy = vec2(0.0, 1.2 / ${LEAF.tall}.0) * leaf.y;
-  vec2 rib = texture(veins, lobe).rg;
+  vec2 rib = textureLod(veins, lobe, 0.0).rg;
   float thick = rib.g * 8.0 / leaf.y, edge = (rib.r - 0.5) * 20.0 / leaf.y;
-  vec2 tube = vec2(texture(veins, lobe + dx).r - texture(veins, lobe - dx).r, texture(veins, lobe + dy).r - texture(veins, lobe - dy).r) * 8.0;
-  float low = sunk(lobe);
+  vec2 tube = vec2(0.0);
+  if (edge > -9.0) tube = vec2(textureLod(veins, lobe + dx, 0.0).r - textureLod(veins, lobe - dx, 0.0).r, textureLod(veins, lobe + dy, 0.0).r - textureLod(veins, lobe - dy, 0.0).r) * 8.0;
   vec2 sink = vec2(sunk(lobe + dx * 4.0) - sunk(lobe - dx * 4.0), sunk(lobe + dy * 4.0) - sunk(lobe - dy * 4.0));
 
   // Near words the ridges are a blind emboss in the paper. Further out each one takes
@@ -484,8 +492,8 @@ void main() {
   vivid = max(vivid, under);
 
   float w = 0.60 + 0.08 * sin(r / 90.0 + p.y / 140.0) + moved * clamp(1.5 * (slope.x * 0.5 - slope.y), -0.30, 0.34);
-  vec2 line = weave(g, phase, w);
-  float ink = vivid <= 0.0 ? 0.0 : pigment(g, phase, max(d, mix(fall.x, fall.y * 1.25, under)), (fall.y - fall.x) * 0.55 * smoothstep(8.0, 80.0, bare), 0.25 * moved * clamp(slope.x * 0.5 - slope.y, -1.0, 1.0));
+  vec2 line = weave(g, phase, run_, w);
+  float ink = vivid <= 0.0 ? 0.0 : vivid >= 1.0 ? 1.0 : pigment(g, phase, run_, max(d, mix(fall.x, fall.y * 1.25, under)), (fall.y - fall.x) * 0.55 * smoothstep(8.0, 80.0, bare), 0.25 * moved * clamp(slope.x * 0.5 - slope.y, -1.0, 1.0));
   ink = max(ink, smoothstep(0.80, 1.0, vivid));
 
   // A vein tapers towards the words and goes on under them as relief alone.
@@ -495,15 +503,22 @@ void main() {
 
   // The lie of the surface: ridge, puncture, the blade swelling between its veins,
   // the vein as a cord on top, and the wave under it all.
-  vec2 across = normalize(vec2(dFdx(phase), -dFdy(phase)) + 1e-6);
+  vec2 across = normalize(vec2(climb.x, -climb.y) + 1e-6);
   float round_ = clamp(line.y, -1.0, 1.0) * line.x;
-  vec2 lean = across * round_ * 0.62 * (1.0 - 0.94 * vein);
-  lean += (pits.rg - 0.5) * 2.4 * grain.y * (1.0 - vein) * (0.45 + 0.55 * line.x);
   vec2 swell = sink * 3.4 * grown * grain.x;
   // Round, not folded: level along the crown and steep at the sides.
   float crown = clamp(1.0 - edge / max(thick, 0.6), 0.0, 1.0);
   vec2 cord = -normalize(tube + 1e-5) * crown * smoothstep(-1.6, 0.2, edge) * min(1.1, 0.35 + thick * 0.3) * grown * apart;
   vec2 surge = -slope * 2.6;
+  float shown = mix(ink, smoothstep(0.03, 0.62, vivid), vein);
+  vec3 skin = vec3(0.0);
+  if (shown > 0.0) {
+  float wide = log2(max(max(length(gx), length(gy)), 1e-6));
+  vec4 pits = textureLod(tile, ground / 500.0, wide - log2(500.0));
+  float fibre = textureLod(tile, ground * thin / 140.0, log2(max(max(length(gx * thin), length(gy * thin)), 1e-6) / 140.0)).a;
+  float low = sunk(lobe);
+  vec2 lean = across * round_ * 0.62 * (1.0 - 0.94 * vein);
+  lean += (pits.rg - 0.5) * 2.4 * grain.y * (1.0 - vein) * (0.45 + 0.55 * line.x);
   vec3 n = normalize(vec3(lean + swell + cord + surge, 1.0));
   // The eye is close, so the angle changes over the screen and as the page moves by.
   vec3 eye = normalize(vec3((vec2(0.5, 0.45) * vec2(size.x / dpr, size.y / dpr - 2.0 * over) - p) / 1500.0, 1.0));
@@ -515,8 +530,8 @@ void main() {
   float film = 0.5 + 1.9 * (patches - 0.5) + 0.55 * dot(n.xy, vec2(0.75, -0.65)) + 0.85 * (eye.y - 0.4 * eye.x) + 0.25 * (pits.b - 0.3);
   vec3 hue = mix(cool, body, smoothstep(0.08, 0.42, film));
   hue = mix(hue, glint, smoothstep(0.50, 0.92, film) * grain.z);
-  float pool = smoothstep(0.18, 0.78, 0.5 + 1.5 * (texture(tile, ground / 2100.0 + 0.3).a - 0.5) + 0.5 * dot(swell, SUN.xy));
-  vec3 skin = deep * (0.7 + 1.0 * day) + hue * cover * (0.14 + 0.55 * day * day + (0.55 * sheen + 0.34 * spark * (0.3 + line.x)) * (0.35 + 1.3 * pool));
+  float pool = smoothstep(0.18, 0.78, 0.5 + 1.5 * (textureLod(tile, ground / 2100.0 + 0.3, wide - log2(2100.0)).a - 0.5) + 0.5 * dot(swell, SUN.xy));
+  skin = deep * (0.7 + 1.0 * day) + hue * cover * (0.14 + 0.55 * day * day + (0.55 * sheen + 0.34 * spark * (0.3 + line.x)) * (0.35 + 1.3 * pool));
   vec3 cordlight = bone * (0.20 + 0.66 * day + 0.40 * sheen);
   // Under the light side of a cord lies its shadow.
   float shade = smoothstep(-9.0, 0.0, edge) * (1.0 - vein) * clamp(dot(normalize(tube + 1e-5), SUN.xy), 0.0, 1.0) * min(1.0, thick * 0.4) * grown * apart;
@@ -533,8 +548,9 @@ void main() {
       cover_ = 1.0 - (1.0 - head) * (1.0 - side);
     }
     float run = smoothstep(stage.z > 0.5 ? 150.0 : 250.0, stage.w > 1.5 ? -50.0 : -30.0, below + 70.0 * loose);
-    float cut = max(weave(g, phase, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
+    float cut = max(weave(g, phase, run_, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
     skin = mix(skin, night, (1.0 - menu) * cover_ * mix(cut, run, vein));
+  }
   }
 
   // Under words the sheet lies almost flat: the ridges and the cords are felt, no more.
@@ -542,18 +558,12 @@ void main() {
   float relief = dot(normalize(vec3(press, 1.0)), SUN) / SUN.z - 1.0;
   vec3 quiet = mix(paper, body, faint.x + faint.y * line.x * 0.8 + faint.z * blind * min(1.0, 0.3 + thick * 0.3) + 0.10 * faint.y * moved);
   quiet *= 1.0 + 0.085 * clamp(relief, -1.0, 1.0);
-  colour = vec4(mix(quiet, skin, mix(ink, smoothstep(0.03, 0.62, vivid), vein)), 1.0);
+  colour = vec4(mix(quiet, skin, shown), 1.0);
 }`;
 
   let turn = () => {};
-  // What a slow device settled on is kept for the visit, so the next page starts there
-  // instead of stuttering, or losing its surface, all over again.
-  const kept = (value) => {
-    try { if (value === undefined) return Number(sessionStorage.getItem("quality") ?? 1); sessionStorage.setItem("quality", value); } catch { /* measured on each page */ }
-    return 1;
-  };
+  let revived = 0;
   const page = () => {
-    if (!kept()) return false;
     surface.className = "water";
     surface.setAttribute("aria-hidden", "true");
     const gl = pool.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "low-power" });
@@ -589,7 +599,7 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       tone();
     };
-    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "flow", "top", "over", "growth", "deep", "body", "glint", "cool", "bone", "grain", "paper", "faint", "menu", "heave", "night", "stage", "list", "figure", "fall", "area", "leaf"].map((n) => [n, at(n)]));
+    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "flow", "top", "over", "growth", "deep", "body", "glint", "cool", "bone", "grain", "paper", "faint", "menu", "heave", "night", "stage", "list", "figure", "fall", "area", "leaf", "whorls", "base"].map((n) => [n, at(n)]));
     const opening = document.querySelector(".capital-hero, .opener .page-title");
     const home = document.body.classList.contains("home-page");
     // Each subject is one material: shadow, body, highlight, the colour it turns away
@@ -601,32 +611,31 @@ void main() {
     };
     const material = Object.entries(materials).find(([name]) => document.body.classList.contains(name))?.[1]
       ?? { deep: [0.006, 0.050, 0.030], body: [0.03, 0.50, 0.27], glint: [0.98, 0.80, 0.24], cool: [0.00, 0.30, 0.34], bone: [0.66, 0.74, 0.36], grain: [1.0, 1.0, 1.0] };
-    let open = 0, aim = 0;
-    let dpr = 1, slow = 0, grown = 0, flow = 0, passed = scrollY;
-    // Without the surface the page is plain paper again.
-    const leave = () => {
-      layers.splice(layers.indexOf(layer), 1); surface.remove();
-      document.documentElement.classList.remove("has-water");
+    let open = document.documentElement.classList.contains("menu-open") ? 1 : 0, aim = open;
+    let dpr = 1, grown = 0, flow = 0, passed = scrollY;
+    // Phones take the drawing away from pages in the background. It is laid again.
+    const lost = () => {
+      layers.splice(layers.indexOf(layer), 1);
+      pool.remove(); pool = document.createElement("canvas");
+      const again = () => {
+        if (document.hidden) { document.addEventListener("visibilitychange", again, { once: true }); return; }
+        if (++revived < 6 && page()) { height = 0; measure(); rest(); return; }
+        // Without the surface the page is plain paper.
+        surface.remove(); document.documentElement.classList.remove("has-water");
+      };
+      setTimeout(again, 300);
     };
     const layer = {
       resize() {
-        // Never more than about four million pixels, whatever the screen.
-        dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (width * (height + 2 * OVER)))) * layer.quality;
+        // One picture for every device, as fine as its screen shows it.
+        dpr = Math.min(devicePixelRatio || 1, 2);
         pool.width = Math.round(width * dpr); pool.height = Math.round((height + 2 * OVER) * dpr);
         pool.style.height = `${height + 2 * OVER}px`;
         gl.viewport(0, 0, pool.width, pool.height);
         layer.draw(0);
       },
-      quality: kept(),
+      // dt is the time since the last frame, or 0 for the picture at rest.
       draw(dt = 0) {
-        // Slower devices get a coarser pool first, and none at all if that is not enough.
-        // Thirty frames a second, as in a phone's power saving, is not slow.
-        slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 24) {
-          slow = 0;
-          if (layer.quality < 0.5) { kept(0); leave(); return; }
-          kept(layer.quality *= 0.7); layer.resize(); return;
-        }
         const box = opening?.getBoundingClientRect();
         if (home && !open && box.bottom > height + 40) { if (!layer.blank) { gl.clear(gl.COLOR_BUFFER_BIT); layer.blank = true; } return; }
         layer.blank = false;
@@ -661,6 +670,13 @@ void main() {
         gl.uniform2f(names.size, pool.width, pool.height);
         gl.uniform2f(names.centre, width * (box ? home && width > 620 ? 0.79 : 0.62 : 0.86), box ? box.top + box.height * (width > 620 ? 0.72 : 0.4) : -scrollY - 120);
         gl.uniform4fv(names.map, map);
+        // Whorls stand along the page, left and right in turn.
+        const base = Math.floor((top - OVER) / 620) - 1;
+        gl.uniform1f(names.base, base + 1);
+        gl.uniform4fv(names.whorls, Array.from({ length: 8 }, (_, n) => {
+          const k = base + n, side = (((k % 2) + 2) % 2) * 2 - 1;
+          return [width * (0.5 + side * (0.30 + 0.12 * Math.sin(k * 2.7))), (k + 0.5 + 0.25 * Math.sin(k * 4.1)) * 620 - top, 1 + 0.35 * Math.sin(k * 1.9), 170 + 60 * Math.sin(k * 3.3)];
+        }).flat());
         gl.uniform1f(names.dpr, dpr);
         gl.uniform1f(names.pitch, width > 620 ? 7.6 : 6.2);
         // Scrolling pumps the rings outward, but never by more than a quarter of a
@@ -669,7 +685,12 @@ void main() {
         gl.uniform1f(names.top, top);
         gl.uniform1f(names.flow, reduced.matches ? 0 : flow);
         for (const name of ["deep", "body", "glint", "cool", "bone", "grain"]) gl.uniform3fv(names[name], material[name]);
+        // The homepage opening is opaque: what lies behind it is not drawn.
+        const hidden = home && !open ? Math.max(0, Math.floor((box.bottom + OVER) * dpr)) : 0;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0, 0, pool.width, Math.max(0, pool.height - hidden));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disable(gl.SCISSOR_TEST);
       },
     };
     // The lines withdraw from the page's words and gather around the menu's.
@@ -687,8 +708,8 @@ void main() {
       };
       requestAnimationFrame(move);
     };
-    pool.addEventListener("webglcontextlost", leave);
-    layers.push(layer);
+    pool.addEventListener("webglcontextlost", lost);
+    layers.unshift(layer);
     // The veins arrive a moment later and grow in; everything else is there at once.
     chart().then((pieces) => {
       lay(gl, pieces);
