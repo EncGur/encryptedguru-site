@@ -20,17 +20,16 @@ uniform vec2 size;
 uniform vec2 centre;
 uniform vec2 light;
 uniform vec2 turn;
+uniform float spill;
 uniform float LINES;
 uniform float scale;
 uniform float time;
 uniform vec4 form;
 uniform sampler2D portrait;
 uniform sampler2D level;
-uniform sampler2D tile;
 uniform vec4 map;
 uniform vec3 pane;
 out vec4 colour;
-${globalThis.water?.VEINS ?? ""}
 
 const float TAU = 6.2831853;
 const float RELIEF = 0.14;
@@ -146,47 +145,36 @@ void main() {
   lit = mix(lit, 0.12 + 0.98 * tone, person);
   f.w = max(f.w, person * 0.085);
   w *= crest;
+  // Past the lower edge the same lines run on, as ink on the page: what was
+  // light becomes thin and what was dark becomes full.
+  float below = 1.0 - smoothstep(spill - 0.5, spill + 0.5, gl_FragCoord.y);
+  w = mix(w, mix(w * 0.8, 0.12 + 0.50 * (1.0 - tone), person), below);
   float ink = max(engrave(f.x * LINES, w), engrave(f.y * LINES, w * (1.0 - person)));
   // Light calls a second, finer cut in between the first, as an engraver would.
   float room = length(vec2(dFdx(f.x), dFdy(f.x))) * LINES;
-  float fine = person * smoothstep(0.26, 0.80, tone) * smoothstep(0.26, 0.17, room);
+  float fine = person * smoothstep(0.26, 0.80, tone) * smoothstep(0.26, 0.17, room) * (1.0 - below);
   ink = max(ink, engrave(f.x * LINES + 0.5, fine * (skin - 0.28) * 0.95));
   ink *= smoothstep(0.0, 0.08, f.w);
 
-  // The material of the page (ripple.js) continues here: ridges with a lit and a
-  // shaded flank, pores, and a colour that turns with the angle.
-  vec3 deep = vec3(0.012, 0.085, 0.05), body = vec3(0.035, 0.40, 0.24), glint = vec3(0.93, 0.78, 0.27), bone = vec3(0.95, 0.93, 0.84);
-  vec2 ground = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / pane.z - surge * 26.0;
-  vec4 leaf = texture(tile, ground / 1180.0);
-  float pore = texture(tile, ground / 430.0).r;
-  vec2 across = normalize(vec2(dFdx(f.x), dFdy(f.x)) + 1e-7), sun = normalize(light);
-  float flank = clamp((fract(f.x * LINES) - 0.5) * 2.0 / max(w, 0.08), -1.0, 1.0) * dot(across, sun);
-  float bump = (pore - texture(tile, (ground + sun * vec2(1.3, -1.3)) / 430.0).r) * 1.7;
-  float film = clamp(0.44 + 2.1 * (leaf.a - 0.5) + 0.55 * dot(n.xy, vec2(0.8, 0.6)) + 0.22 * dot(across, vec2(0.8, 0.6)), 0.0, 1.0);
-  float shine = 0.26 + 0.74 * lit + 0.34 * flank + bump;
-  vec3 shell = mix(deep, body, smoothstep(0.10, 0.80, shine));
-  shell = mix(shell, glint, smoothstep(0.50, 1.10, shine) * smoothstep(0.24, 0.84, film));
-  shell += glint * 0.55 * pow(pore, 3.0) * smoothstep(0.62, 1.0, shine);
-  float vein = veins(ground, size.x / pane.z, leaf).x;
-  vec3 furrow = mix(deep * 0.6, body * 0.42, 0.7 * lit * film) * (1.0 - 0.4 * pore);
-  vec3 field = mix(mix(furrow, shell, ink), vec3(0.80, 0.74, 0.38), vein * (0.16 + 0.46 * lit));
-  field *= 1.0 - 0.75 * smoothstep(0.10, 0.46, outline) * hold;
-  // The person is cut from the same light: green in the shade, gold, then bone.
-  vec3 tint = mix(vec3(0.10, 0.36, 0.25), vec3(0.80, 0.68, 0.34), smoothstep(0.16, 0.52, lit));
-  tint = mix(tint, bone, smoothstep(0.46, 0.82, lit));
-  vec3 figure = mix(deep * 0.34, tint * (0.35 + 0.75 * lit), ink);
-  vec3 cut = mix(field, figure, smoothstep(0.42, 0.72, outline) * hold);
-  // Where the head turns away from us its edge catches the light, like a wing case.
-  vec2 edge = vec2(sheet(seen + vec2(0.008, 0.0), 1.0) - sheet(seen - vec2(0.008, 0.0), 1.0), sheet(seen - vec2(0.0, 0.008), 1.0) - sheet(seen + vec2(0.0, 0.008), 1.0));
-  float rim = smoothstep(0.52, 0.74, outline) * smoothstep(1.0, 0.80, outline) * hold * smoothstep(0.15, 0.9, dot(normalize(-edge + 1e-5), sun));
-  cut += mix(glint, bone, 0.25) * rim * (0.75 + 0.6 * ink);
-  cut *= 0.92 + 0.16 * texture(tile, ground * vec2(1.0, 0.31) / 150.0).r;
-  colour = vec4(cut, 1.0);
+  // Colour-shifting ink: bronze where the relief faces the light, green, then
+  // violet as it turns away.
+  vec3 bone = vec3(0.92, 0.91, 0.86), bronze = vec3(0.80, 0.63, 0.45);
+  vec3 green = vec3(0.45, 0.63, 0.57), violet = vec3(0.45, 0.46, 0.62);
+  float facing = n.x * 0.75 + n.y * 0.55 + 0.25 * noise(p * 0.9 + 11.0);
+  vec3 tint = mix(violet, green, smoothstep(-0.65, -0.05, facing));
+  tint = mix(tint, bronze, smoothstep(0.0, 0.5, facing));
+  tint = mix(tint, bone, smoothstep(0.62, 0.96, lit) * 0.85);
+
+  vec3 cut = tint * (0.35 + 0.75 * lit);
+  float fade = spill > 0.0 ? smoothstep(0.0, 1.0, gl_FragCoord.y / spill) : 1.0;
+  cut = mix(cut, vec3(0.42, 0.47, 0.44), below);
+  ink *= mix(1.0, 0.85 * fade, below);
+  colour = vec4(cut * ink, ink);
 }`;
 
 function engrave(canvas, portrait) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" });
-  if (!gl || !globalThis.water) return null;
+  if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
     const shader = gl.createShader(type);
@@ -197,27 +185,26 @@ function engrave(canvas, portrait) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
-  const at = Object.fromEntries(["size", "centre", "light", "turn", "LINES", "scale", "time", "form", "map", "pane"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "LINES", "scale", "time", "form", "map", "pane"].map((name) => [name, gl.getUniformLocation(program, name)]));
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, portrait);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
-  const level = globalThis.water.texture(gl);
-  globalThis.water.matter(gl);
-  gl.uniform1i(gl.getUniformLocation(program, "tile"), 2);
+  const level = globalThis.water?.texture(gl);
   gl.uniform1i(gl.getUniformLocation(program, "level"), 1);
   return (state) => {
     const { width } = canvas;
-    const { height } = canvas;
+    const spill = state.spill, height = canvas.height - spill;
     const wide = width > height * 0.72;
-    gl.viewport(0, 0, width, height);
-    gl.uniform2f(at.size, width, height);
-    gl.uniform2f(at.centre, wide ? 0.78 : 0.54, wide ? 0.51 : 0.73);
+    gl.viewport(0, 0, width, canvas.height);
+    gl.uniform2f(at.size, width, canvas.height);
+    gl.uniform2f(at.centre, wide ? 0.78 : 0.54, (spill + height * (wide ? 0.51 : 0.73)) / canvas.height);
     const scale = wide ? height * 0.50 : Math.min(width * 0.62, height * 0.30);
     gl.uniform1f(at.scale, scale);
     // Lines about four pixels apart, however large the opening is.
-    gl.uniform1f(at.LINES, Math.min(150, scale / state.quality / (wide ? 5.2 : 3.6)));
+    gl.uniform1f(at.LINES, Math.min(150, scale / state.quality / (wide ? 4.6 : 3.3)));
     gl.uniform2f(at.light, state.light[0], state.light[1]);
     gl.uniform2f(at.turn, state.turn[0], state.turn[1]);
+    gl.uniform1f(at.spill, spill);
     gl.uniform1f(at.time, state.time);
     if (level) gl.uniform4fv(at.map, level());
     gl.uniform3f(at.pane, 0, state.top, state.quality);
@@ -240,10 +227,9 @@ async function start() {
   const PACE = matchMedia("(pointer: coarse)").matches ? 30 : 15;
   const controls = hero.querySelector("[data-engraving-controls]");
   const choices = [...controls.querySelectorAll("[data-form]")];
-  const toggle = controls.querySelector("[data-toggle]");
   const still = hero.querySelector("picture");
   const pointer = [0, 0];
-  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], top: 0, quality: 1 };
+  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0, top: 0, quality: 1 };
   let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
   let quality = Math.min(devicePixelRatio || 1, 2), slow = 0, patient = false;
 
@@ -252,6 +238,7 @@ async function start() {
     canvas.width = Math.round(box.width * quality);
     canvas.height = Math.round(box.height * quality);
     state.quality = quality;
+    state.spill = Math.max(0, Math.round((box.height - hero.offsetHeight) * quality));
     draw(state);
   };
   const mark = () => choices.forEach((button, index) => button.setAttribute("aria-pressed", String(index === to)));
@@ -271,7 +258,7 @@ async function start() {
     // Give up resolution, not smoothness, on slower devices.
     slow = gap > pace + 18 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 20 && quality > 0.8) { quality *= 0.8; slow = 0; resize(); }
-    // Still too slow at the lowest resolution: hold the picture, unless asked to play.
+    // Still too slow at the lowest resolution: hold the picture until a form is chosen.
     if (slow > 45 && !patient) { slow = 0; setPaused(true); return; }
     state.time += dt;
     if (change < 1) change = Math.min(1, change + dt / CHANGE);
@@ -299,11 +286,8 @@ async function start() {
   choices.forEach((button, index) => button.addEventListener("click", () => { patient = true; go(index); setPaused(false); }));
   const setPaused = (value) => {
     paused = value;
-    toggle.textContent = paused ? "Play" : "Pause";
-    toggle.setAttribute("aria-label", paused ? "Play the background animation" : "Pause the background animation");
     run();
   };
-  toggle.addEventListener("click", () => { patient = true; setPaused(!paused); });
   hero.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
     pointer[0] = event.clientX / innerWidth * 2 - 1;

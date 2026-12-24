@@ -21,13 +21,29 @@
       const canvas = getComputedStyle(document.body).backgroundColor;
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = canvas; });
     };
-    button.addEventListener("click", () => {
+    const change = () => {
       const next = dark() ? "light" : "dark";
       // Choosing what the system already shows returns to following the system.
       const follow = (next === "dark") === system.matches;
       if (follow) delete root.dataset.theme; else root.dataset.theme = next;
       try { follow ? localStorage.removeItem("appearance") : localStorage.setItem("appearance", next); } catch { /* this page only */ }
       show();
+    };
+    // The new appearance spreads from the button like a ring on water. Where the
+    // browser cannot do that, or motion is not wanted, it simply changes.
+    button.addEventListener("click", (event) => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || calm) { change(); return; }
+      const box = button.getBoundingClientRect();
+      const x = event.clientX || box.left + box.width / 2, y = event.clientY || box.top + box.height / 2;
+      const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.6;
+      const wave = document.startViewTransition(change);
+      wave.ready.then(() => {
+        globalThis.water?.touch(x, y);
+        const from = { maskSize: "0px 0px", maskPosition: `${x}px ${y}px` };
+        const to = { maskSize: `${far * 2}px ${far * 2}px`, maskPosition: `${x - far}px ${y - far}px` };
+        root.animate([from, to], { duration: 900, easing: "cubic-bezier(0.45, 0, 0.25, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+      }).catch(() => { /* interrupted: the appearance has changed all the same */ });
     });
     system.addEventListener("change", show);
     menu.append(button);

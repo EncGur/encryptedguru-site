@@ -14,9 +14,9 @@ a banknote-style line engraving drawn by `hero.js` over a still image. Scrolling
 touch, and the pointer move one shared water surface (`ripple.js`) that the lines
 and drawings ride on. The page behind the text is one living material, drawn on
 the device: fine ridges with a lit and a shaded flank, pores, and leaf veins, in a
-pigment per subject. Text lies on straight-edged paper labels. The surface rests by
-itself, stands still with reduced motion, and can be turned off in the More menu,
-which leaves plain paper. Tokens are declared once in `styles.css`. Fonts are
+pigment per subject. Text is printed on it: near words the ridges fall back to a blind
+emboss, further out they widen into the full material. The surface rests by itself
+and stands still with reduced motion. Tokens are declared once in `styles.css`. Fonts are
 self-hosted under the SIL Open Font License; `scripts/build-fonts.py` rebuilds
 the subsets and the licence texts ship in `fonts/`.
 

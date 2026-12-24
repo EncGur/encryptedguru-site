@@ -151,7 +151,7 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-engraved-v8' "$page"; then
+  if grep -q 'styles.css?v=20261224-engraved-v9' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done
@@ -189,8 +189,8 @@ ok "Recommendations entries stay one list, not side-by-side cards" grep -q '^\.r
 ok "Homepage caps the ultrawide hero frame" sh -c "sed -n '/^\\.capital-hero {/,/^}/p' styles.css | grep -q 'calc((100vw - 1280px) / 2)'"
 ok "The ambient animation runs only on the homepage" sh -c '! grep -rq "<canvas" dist && ! grep -q "canvas" main.js && test "$(grep -rl "/hero.js" dist --include=*.html)" = "dist/index.html"'
 ok "Every page shares one water surface, loaded before the homepage engraving" sh -c 'for f in $(find dist -name "*.html"); do grep -q "<script data-cfasync=\"false\" defer src=\"/ripple.js" "$f" || exit 1; done; awk "/ripple.js/{r=NR} /hero.js/{h=NR} END{exit !(r && h && r<h)}" dist/index.html'
-ok "Ripples stop at rest, can be turned off, and honor reduced motion" sh -c 'grep -q "cancelAnimationFrame" ripple.js && grep -q "Turn ripples off" ripple.js && grep -q "prefers-reduced-motion: reduce" ripple.js && grep -q "visibilitychange" ripple.js && ! grep -q "preventDefault" ripple.js'
-ok "The engraving pauses, stops offscreen, and honors reduced motion" sh -c 'grep -q "data-toggle" index.html && grep -q "IntersectionObserver" hero.js && grep -q "visibilitychange" hero.js && grep -q "prefers-reduced-motion: reduce" hero.js'
+ok "Ripples stop at rest and honor reduced motion" sh -c 'grep -q "cancelAnimationFrame" ripple.js && grep -q "prefers-reduced-motion: reduce" ripple.js && grep -q "visibilitychange" ripple.js && ! grep -q "preventDefault" ripple.js'
+ok "The engraving stops offscreen, holds on slow devices, and honors reduced motion" sh -c 'grep -q "setPaused(true)" hero.js && grep -q "IntersectionObserver" hero.js && grep -q "visibilitychange" hero.js && grep -q "prefers-reduced-motion: reduce" hero.js'
 ok "The engraving has a still image and hidden controls without JavaScript" sh -c 'grep -q "<img src=\"/hero-engraving.webp" index.html && grep -q "data-engraving-controls.* hidden>" index.html'
 ok "Every page loads the appearance script before the stylesheet" sh -c 'for f in $(find dist -name "*.html"); do awk "/theme.js/{t=NR} /rel=.stylesheet/{s=NR} END{exit !(t && s && t<s)}" "$f" || exit 1; done'
 ok "Dark appearance follows the system and can be chosen" sh -c 'grep -q "color-scheme: light dark;" styles.css && grep -q "html\[data-theme=\"dark\"\]" styles.css && grep -q "prefers-color-scheme: dark" theme.js'

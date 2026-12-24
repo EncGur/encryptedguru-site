@@ -236,11 +236,29 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .text-link:hover { color: var(--green); }
 .section:not(.source-note) > .text-link, .capital-map .text-link, .feature-intro .text-link, .proof-statement .text-link, .decision-frame-intro .text-link { font-family: var(--sans); font-size: 0.9375rem; font-weight: 500; }
 
-/* The page's water (ripple.js): behind every word, visible where a wave passes. */
-.water { position: fixed; inset: 0 0 auto; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
-.still-water :is(.water, .labels) { display: none; }
-.labels { position: absolute; inset: 0 0 auto; z-index: -1; pointer-events: none; }
-.labels div { position: absolute; background: var(--bg); }
+/* The living surface (ripple.js). The words are printed on it: it carries its own
+   paper tone under them, so nothing that lies on it needs a ground of its own. */
+.has-water body { position: relative; }
+.water { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.water canvas { display: block; width: 100%; }
+.has-water :is(.decision-frame, .referral-card-action, .layer-question, .path-card-featured) { background: none; }
+.has-water .path-card-featured > img { display: none; }
+
+/* A phone has no margins to speak of, so the material shows between sections. */
+@media (max-width: 620px) { html.has-water { --space: 9rem; } }
+.has-water .hero-signal-row { margin-top: max(7rem, 7.5vw); }
+.has-water .opener .research-context { margin-top: 7.5rem; }
+
+/* A change of appearance spreads from the control like a wave over the page
+   (theme.js): the new page lies on top and its soft-edged opening grows. */
+::view-transition-group(root) { animation-duration: 900ms; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent) no-repeat 0 0 / 0 0;
+  mask: radial-gradient(closest-side, #000 62%, transparent) no-repeat 0 0 / 0 0;
+}
 
 /* ---------- Home: the engraving ---------- */
 
@@ -251,14 +269,14 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   min-height: max(640px, min(100vh, 1000px));
   min-height: max(640px, min(100svh, 1000px));
   padding: 8rem max(5vw, calc((100vw - 1280px) / 2)) 0;
-  background: #05120c;
+  background: var(--night);
   color: var(--bone);
 }
 .engraving {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.42) 34%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.42) 34%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.48) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.48) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -266,8 +284,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* The still image and the shader share one geometry, so the change is unseen. */
 .engraving img { object-position: 78% 50%; }
+.has-water .capital-hero::after { content: ""; position: absolute; inset: 100% 0 auto; height: 3rem; pointer-events: none; background: linear-gradient(var(--night), transparent); }
 .capital-hero-copy { position: relative; }
-.capital-hero h1 { font-size: clamp(3.25rem, 9vw, 8.75rem); line-height: 0.95; letter-spacing: -0.042em; }
+.capital-hero h1 { font-size: clamp(3.25rem, 8.2vw, 8rem); line-height: 0.95; letter-spacing: -0.042em; }
 .capital-hero-lede { display: grid; gap: 1.75rem; max-width: 34rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 .capital-intro { font-size: 1.1875rem; line-height: 1.5; }
 .engraving-controls {
@@ -289,7 +308,6 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 }
 .engraving-controls button:hover { color: var(--bone); }
 .engraving-controls [aria-pressed="true"] { color: var(--bone); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; }
-.engraving-controls .engraving-toggle { margin-left: auto; background: var(--night); box-shadow: 0 0 0.75rem 0.5rem var(--night); }
 .capital-hero-copy:has(+ [hidden]) { padding-bottom: 4rem; }
 
 .hero-signal-row {
@@ -429,8 +447,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   color: var(--bone);
 }
 /* With the living surface on, it passes behind the title and the person as well. */
-.has-water:not(.still-water) .opener .page-title { background: none; }
-.has-water:not(.still-water) .opener .page-title::before { content: ""; position: absolute; inset: 0; z-index: -1; -webkit-mask-image: linear-gradient(0deg, transparent, #000 5.5rem); mask-image: linear-gradient(0deg, transparent, #000 5.5rem); background: linear-gradient(180deg, var(--tone), transparent 26%), linear-gradient(88deg, var(--tone) 14%, color-mix(in srgb, var(--tone) 78%, transparent) 40%, transparent 72%); }
+.has-water .opener .page-title { background: none; }
+.has-water .opener .page-title::before { content: ""; position: absolute; inset: 0; z-index: -1; -webkit-mask-image: linear-gradient(0deg, transparent, #000 5.5rem); mask-image: linear-gradient(0deg, transparent, #000 5.5rem); background: linear-gradient(180deg, var(--tone), transparent 26%), linear-gradient(88deg, var(--tone) 14%, color-mix(in srgb, var(--tone) 78%, transparent) 40%, transparent 72%); }
 .page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
 .page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
@@ -590,7 +608,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 /* ---------- Thesis and playbook ---------- */
 
 .thesis-layout { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--gap); width: var(--frame); margin: clamp(1rem, 3vw, 2.5rem) auto 0; }
-.thesis-toc { position: sticky; top: 2rem; background: var(--bg); box-shadow: 0 0 0 1.75rem var(--bg); align-self: start; justify-self: start; display: grid; justify-items: start; }
+.thesis-toc { position: sticky; top: 2rem; align-self: start; justify-self: start; display: grid; justify-items: start; }
 .thesis-toc a { display: inline-flex; align-items: center; min-height: 40px; font-size: 1.125rem; text-decoration: none; }
 .thesis-toc a:hover { text-decoration: underline; }
 .thesis-content { max-width: 42rem; }
@@ -694,7 +712,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
     mask-composite: add;
   }
   .engraving img { object-position: 54% 27%; }
-  .has-water:not(.still-water) .opener .page-title::before { background: linear-gradient(180deg, var(--tone), transparent 16%, transparent 34%, var(--tone) 62%); }
+  .has-water .opener .page-title::before { background: linear-gradient(180deg, var(--tone), transparent 16%, transparent 34%, var(--tone) 62%); }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .page-title-visual { position: relative; order: -1; min-height: 0; }
   .page-title-visual img { position: static; display: block; width: 100%; height: auto; }
@@ -752,6 +770,6 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 }
 
 @media print {
-  .site-header, .site-footer, .engraving, .engraving-controls, .water, .labels { display: none; }
+  .site-header, .site-footer, .engraving, .engraving-controls, .water { display: none; }
   .capital-hero, .opener .page-title { background: none; color: #000; min-height: 0; }
 }

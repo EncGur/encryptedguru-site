@@ -9,7 +9,7 @@ Updated: 2026-12-24
   dark tone taken from their portrait.
 - Homepage: `hero.js` draws one WebGL 2 line field that settles into a
   fingerprint, a coin rosette, an aperture, and a current (identity, capital,
-  control, flow). It has a pause control, stops offscreen and in hidden tabs,
+  control, flow). It stops offscreen and in hidden tabs,
   halves its frame rate on touch devices, and lowers resolution when slow.
   Reduced motion, no JavaScript, or no WebGL 2 leaves the still image.
 - The still images and `og-home.png` were captured from the same shader and
@@ -33,16 +33,20 @@ Updated: 2026-12-24
   coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
   field of ridges behind the text. Each ridge is lit from the upper left and turns
   colour with its angle; pores and leaf veins come from a 1024 px tile that every
-  WebGL context grows once at start, so nothing is downloaded. `hero.js` uses the
-  same vein function in the same coordinates, so veins run from the homepage
-  opening into the page. Monero is ember, Plasma cyanotype blue, Aave violet, the
+  WebGL context grows once at start, so nothing is downloaded. Monero is ember, Plasma cyanotype blue, Aave violet, the
   rest green and gold.
-- Text lies on paper labels (`.labels`), built from the layout by `ripple.js` as
-  part of the document, so they never lag while scrolling. A new block of text gets
-  one by itself; blocks with their own ground do not.
+- Text has no ground of its own. `ripple.js` keeps a map of the distance to the
+  nearest words; under them the ridges are a pale emboss, further out they take
+  pigment as hairlines and widen until they merge. Tone comes from line width, so
+  there is no blur and no box. The canvas lies in the document and reaches past the
+  screen, so words never leave their ground while scrolling.
+- Visitors get no control to stop the motion (owner's decision, 24 Dec 2026). The
+  system's reduced-motion setting is honored everywhere.
+- A change of appearance spreads from the button through a view transition; where
+  that is missing, or motion is reduced, it changes at once.
 - The surface sleeps when calm, never draws more than about four million pixels,
-  steps down on slow devices, and leaves plain paper when it is removed, turned
-  off in the More menu, or without JavaScript. With reduced motion it is still.
+  steps down on slow devices, and leaves plain paper when it is removed or without
+  JavaScript. With reduced motion it is still.
   Phones load the opening in two layers as well (`*-hero-720.webp`,
   `*-person-720.webp`).
 - Dark appearance: follows the system, or is chosen in the More menu
@@ -50,12 +54,12 @@ Updated: 2026-12-24
   it matches the system). Without JavaScript the system setting still applies.
 - Monero, Plasma, Aave, and Thesis each carry one still engraved plate, drawn by
   `scripts/build-plates.py`. Captions describe the drawing and add no claims.
-- The homepage animation pauses itself when a device cannot keep up at the
-  lowest resolution; pressing Play overrides that.
+- The homepage animation holds still by itself when a device cannot keep up at the
+  lowest resolution; choosing one of the four forms overrides that.
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v8`.
+- The shared CSS version is `20261224-engraved-v9`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)
