@@ -5,9 +5,7 @@ Requires Pillow (`python3 -m venv .cache/venv && .cache/venv/bin/pip install pil
 
 - PNG fallbacks (also used for social previews) are recompressed LOSSLESSLY and
   only replaced when the decoded pixels are byte-identical and the file shrinks.
-- Plasma gets responsive WebP derivatives (quality 82, method 6 -- the same
-  settings that produced the existing Monero/Aave WebP files) next to its JPEG,
-  which stays untouched as the fallback and social-preview asset.
+- The WebP openings are drawn separately by scripts/build-portraits.py.
 """
 import io
 from pathlib import Path
@@ -29,16 +27,7 @@ def lossless_png(path):
     print(f"{path.name}: {len(original)} -> {min(len(data), len(original)) if same else len(original)} bytes (pixel-identical: {same})")
 
 
-def webp(source, target, width=None):
-    image = Image.open(source).convert("RGB")
-    if width:
-        image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
-    image.save(target, "WEBP", quality=82, method=6)
-    print(f"{target.name}: {target.stat().st_size} bytes ({image.width}x{image.height})")
-
-
 if __name__ == "__main__":
     for name in ("monero-hero.png", "aave-hero.png"):
         lossless_png(ROOT / name)
-    webp(ROOT / "plasma-hero.jpg", ROOT / "plasma-hero.webp")
-    webp(ROOT / "plasma-hero.jpg", ROOT / "plasma-hero-720.webp", width=720)
+    # The served WebP openings are drawn by scripts/build-portraits.py.

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Projects - EncryptedGuru</title>
     <meta name="description" content="EncryptedGuru engineering projects documented in the open: control-plane orchestration, financial privacy notes, and network simulation.">
-    <meta name="theme-color" content="#0b100d">
+    <meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131819" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://www.encryptedguru.com/projects/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -13,11 +14,14 @@
     <meta property="og:description" content="EncryptedGuru engineering projects documented in the open: control-plane orchestration, financial privacy notes, and network simulation.">
     <meta property="og:url" content="https://www.encryptedguru.com/projects/">
     <meta name="twitter:card" content="summary">
-    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=3" sizes="32x32">
-    <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
-    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
+    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=4" sizes="32x32">
+    <link rel="icon" href="/eg-mark.ico?v=4" sizes="any">
+    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=4">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js?v=20261224-engraved-v12"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v12">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,21 +35,18 @@
         <a href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects" aria-current="page">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects" aria-current="page">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
 
     <main class="page" id="main">
       <section class="page-title">
-        <div class="page-title-meta"><span>EG / 05 — SYSTEMS</span><a href="/">Overview <span aria-hidden="true">↗</span></a></div>
-        <p class="eyebrow">Engineering</p>
         <h1>Projects</h1>
         <p>Meaningful engineering work from the EncryptedGuru lab, documented publicly at an architectural level.</p>
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Featured</p>
         <h2>GOD MODE Control Plane</h2>
         <p>
           Durable, local-first orchestration for long-running autonomous engineering missions: versioned
@@ -60,30 +61,25 @@
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">Project index</p>
           <h2>Documented in the open.</h2>
         </div>
         <div class="grid three">
           <article class="tile">
-            <span class="tile-kicker">01</span>
             <h3><a href="/projects/gmcp/">GOD MODE Control Plane</a></h3>
             <p>Durable orchestration for long-running autonomous missions: state machines, workspace leases, machine evidence, read-only review, and human-authorized risk boundaries.</p>
             <p><strong>Status:</strong> active</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">02</span>
             <h3><a href="/monero/">Monero Knowledge Base</a></h3>
             <p>First-principles notes on financial privacy, self-custody, and fungibility, corrected against current official documentation with a 2026 correction layer.</p>
             <p><strong>Status:</strong> published</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">03</span>
             <h3><a href="/plasma/">Plasma Research Note</a></h3>
             <p>Stablecoin payment rails, Plasma One product disclosures, community signals, and the separate XPL value-capture question.</p>
             <p><strong>Status:</strong> published</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">04</span>
             <h3><a href="/labs/dsx-air/">DSX Air Network Lab</a></h3>
             <p>Data center network simulation: topology discipline, segmentation thinking, and rollback learning before real-world deployment.</p>
             <p><strong>Status:</strong> ongoing</p>
@@ -93,7 +89,6 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Public boundary</p>
           <h2>Architecture in the open, operations in private.</h2>
         </div>
         <div class="stack-list">
@@ -126,6 +121,7 @@
       </nav>
       <p class="footer-note"><span>Personal referral links are disclosed where they appear.</span><span>No EncryptedGuru analytics. No forms. No first-party profiling.</span></p>
     </footer>
-    <script data-cfasync="false" defer src="/main.js?v=20260906-sovereign-v3"></script>
+    <script data-cfasync="false" defer src="/ripple.js?v=20261224-engraved-v12" blocking="render"></script>
+    <script data-cfasync="false" defer src="/main.js?v=20261224-engraved-v12"></script>
   </body>
 </html>

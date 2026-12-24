@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Labs - EncryptedGuru</title>
     <meta name="description" content="EncryptedGuru lab notes and experiments.">
-    <meta name="theme-color" content="#0b100d">
+    <meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131819" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://www.encryptedguru.com/labs/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -13,11 +14,14 @@
     <meta property="og:description" content="EncryptedGuru lab notes and experiments.">
     <meta property="og:url" content="https://www.encryptedguru.com/labs/">
     <meta name="twitter:card" content="summary">
-    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=3" sizes="32x32">
-    <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
-    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
+    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=4" sizes="32x32">
+    <link rel="icon" href="/eg-mark.ico?v=4" sizes="any">
+    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=4">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js?v=20261224-engraved-v12"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v12">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,21 +35,18 @@
         <a href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs" aria-current="page">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs" aria-current="page">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
 
     <main class="page" id="main">
       <section class="page-title">
-        <div class="page-title-meta"><span>EG / 06 — LABS</span><a href="/">Overview <span aria-hidden="true">↗</span></a></div>
-        <p class="eyebrow">Experiments</p>
         <h1>Labs</h1>
         <p>Controlled environments for learning before deployment.</p>
       </section>
 
       <section class="section article" id="dsx-air">
-        <p class="eyebrow">Active lab</p>
         <h2>NVIDIA DSX Air Trial Log</h2>
         <p>
           DSX Air is used as a simulation environment for network topology, routing, segmentation,
@@ -75,7 +76,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Lab queue</p>
         <h2>Next experiments</h2>
         <div class="stack-list">
           <div>
@@ -107,6 +107,7 @@
       </nav>
       <p class="footer-note"><span>Personal referral links are disclosed where they appear.</span><span>No EncryptedGuru analytics. No forms. No first-party profiling.</span></p>
     </footer>
-    <script data-cfasync="false" defer src="/main.js?v=20260906-sovereign-v3"></script>
+    <script data-cfasync="false" defer src="/ripple.js?v=20261224-engraved-v12" blocking="render"></script>
+    <script data-cfasync="false" defer src="/main.js?v=20261224-engraved-v12"></script>
   </body>
 </html>

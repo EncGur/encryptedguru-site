@@ -2,7 +2,83 @@
 
 Updated: 2026-12-24
 
-## 2026-12-24 evidence refresh (pull request, not deployed)
+## 2026-12-24 editorial redesign (pull request, not deployed)
+
+- Replaced the dark field, neon green, outlined cards, uppercase labels, and
+  numbering with a light editorial system on all 16 pages. Field notes open on a
+  dark tone taken from their portrait.
+- Homepage: `hero.js` draws one WebGL 2 line field that settles into a
+  fingerprint, a coin rosette, an aperture, and a current (identity, capital,
+  control, flow). It stops offscreen and in hidden tabs,
+  halves its frame rate on touch devices, and lowers resolution when slow.
+  Reduced motion, no JavaScript, or no WebGL 2 leaves the still image.
+- The still images and `og-home.png` were captured from the same shader and
+  from `scripts/social-preview.svg`.
+- Content: a text, link, anchor, date, and copy-code comparison against the
+  previous build found only labels, numerals, and duplicate "Overview" links
+  removed, and four plate captions added. Security headers, CSP, and deployment files are unchanged.
+- `_headers` has no cache rule for `/fonts/*` or `/hero.js`; adding one is a
+  suggestion for the owner because deployment configuration was out of scope.
+- Includes the Monero page's Binance incident pointer, which was not yet
+  deployed when this work started.
+- Portrait and line work are one picture, with depth. On the homepage the owner's
+  portrait is a relief: `portrait-tone.webp` holds tone, outline, and height, so
+  the shader's lines ride over the face and the head turns slightly with the
+  pointer. On Monero, Plasma, and Aave the surroundings of the photograph are
+  engraved (`*-hero.webp`) behind the person (`*-person.webp`); the lines follow
+  the outline, and recede a little on scroll. The pixels of the face are not
+  altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
+  and the height map in `scripts/portraits/`, which are not published.
+- The page is one material (`ripple.js`). A small wave simulation, in page
+  coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
+  field of ridges behind the text. Each ridge is lit from the upper left and turns
+  colour with its angle; pores come from a 1024 px tile grown on the device. The
+  veins are real geometry: `scripts/build-veins.py` grows one leaf by simulated flow
+  and writes `leaf.bin` (77 KB), and the blade bulges between them. Monero is ember, Plasma cyanotype blue, Aave violet, the
+  rest green and gold.
+- Text has no ground of its own. `ripple.js` keeps a map of the distance to the
+  nearest words; under them the ridges are a pale emboss, further out they take
+  pigment as hairlines and widen until they merge. Tone comes from line width, so
+  there is no blur and no box. Each line has its own reach, so the ends lie loose.
+  Below a dark opening the dark runs out into the leaf as lines in the same way. The canvas lies in the document and reaches past the
+  screen, so words never leave their ground while scrolling.
+- Visitors get no control to stop the motion (owner's decision, 24 Dec 2026). The
+  system's reduced-motion setting is honored everywhere.
+- Moving between pages is one wave (cross-document view transition, `theme.js`): the
+  new page opens in thinning rings from the link that was pressed, the leaf and header
+  stay in place and change pigment, and the underline slides to the new title. The
+  next page is fetched on hover or touch. Browsers without it, and reduced motion,
+  change pages plainly.
+- A slow device gets a coarser surface, then none; the outcome is kept for the visit
+  (`sessionStorage`), so it is not measured again on every page. Thirty frames a second
+  does not count as slow.
+- The More menu has no panel: the page's words step back, the lines gather around the
+  menu's words instead (`menu-open`), in the page's own pigment. Without the surface
+  it is a flat sheet in the page tone.
+- The site mark is the character cut from `eg-mark.png` by `scripts/build-mark.py`
+  (`eg-head.webp`) before engraved rings in the page's pigment; the name is set in the
+  serif of the titles and starts on their left edge.
+- A change of appearance spreads from the button through a view transition; where
+  that is missing, or motion is reduced, it changes at once.
+- The surface sleeps when calm, never draws more than about four million pixels,
+  steps down on slow devices, and leaves plain paper when it is removed or without
+  JavaScript. With reduced motion it is still.
+  Phones load the opening in two layers as well (`*-hero-720.webp`,
+  `*-person-720.webp`).
+- Dark appearance: follows the system, or is chosen in the More menu
+  (`theme.js`; the choice stays in the browser's own storage and is removed when
+  it matches the system). Without JavaScript the system setting still applies.
+- Monero, Plasma, Aave, and Thesis each carry one still engraved plate, drawn by
+  `scripts/build-plates.py`. Captions describe the drawing and add no claims.
+- The homepage animation holds still by itself when a device cannot keep up at the
+  lowest resolution; choosing one of the four forms overrides that.
+- The site mark and icons use the illustrated avatar supplied by the owner. The
+  Plasma portrait was replaced by the owner, whose matching illustration sits on
+  the Plasma One invitation page; Monero and Aave are unchanged.
+- The shared CSS version is `20261224-engraved-v12`.
+- Not verified: real phones, battery use, and browsers other than Chromium.
+
+## 2026-12-24 evidence refresh (deployed 2026-12-24)
 
 - Baseline: production HTML matched `main` at `98c5741` on 12 of 13 sampled
   routes; `/contact/` differed only as expected from edge email obfuscation.
@@ -20,7 +96,8 @@ Updated: 2026-12-24
   discontinuation (18 Dec).
 - Layout: narrow-phone overflows (the Monero referral code up to 360px, and the
   GMCP repository link at 320px) are fixed. The shared CSS version is `20261224-refresh-v14`.
-- Recommendations: at the owner's direction, the Binance card now states the
+- Recommendations: at the owner's direction, the Binance card (with a short
+  pointer from the Monero page's Binance entry) now states the
   29 Oct 2026 security incident, attributed to Binance. The notices were seen
   only as search excerpts because the pages return an anti-bot response.
 - Open for the owner: whether the framework's USDT0 layer should be relabelled

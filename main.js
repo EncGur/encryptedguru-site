@@ -40,6 +40,19 @@ if (menus.length) {
     });
   });
   menus.forEach((menu) => {
+    // On the living surface the page steps back and the menu is printed in its place.
+    let opened = 0;
+    menu.addEventListener("toggle", () => {
+      opened = scrollY;
+      document.documentElement.classList.toggle("menu-open", menu.open);
+      globalThis.water?.menu(menu.open);
+    });
+    addEventListener("scroll", () => {
+      if (!menu.open) return;
+      const hidden = Math.max(0, menu.querySelector(".nav-more-menu").getBoundingClientRect().bottom - innerHeight);
+      if (Math.abs(scrollY - opened) > 90 + hidden) menu.open = false;
+    }, { passive: true });
+    addEventListener("pageshow", (event) => { if (event.persisted) menu.open = false; });
     menu.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && menu.open) {
         menu.open = false;

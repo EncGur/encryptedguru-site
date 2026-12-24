@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GOD MODE Control Plane - EncryptedGuru</title>
     <meta name="description" content="The GOD MODE Control Plane (GMCP): durable orchestration for long-running autonomous engineering missions, machine-checked evidence, and human-authorized risk boundaries.">
-    <meta name="theme-color" content="#0b100d">
+    <meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131819" media="(prefers-color-scheme: dark)">
     <link rel="canonical" href="https://www.encryptedguru.com/projects/gmcp/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -13,11 +14,14 @@
     <meta property="og:description" content="Durable orchestration for long-running autonomous engineering missions, with machine-checked evidence and human control at risk boundaries.">
     <meta property="og:url" content="https://www.encryptedguru.com/projects/gmcp/">
     <meta name="twitter:card" content="summary">
-    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=3" sizes="32x32">
-    <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
-    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
+    <link rel="icon" type="image/png" href="/eg-mark-32.png?v=4" sizes="32x32">
+    <link rel="icon" href="/eg-mark.ico?v=4" sizes="any">
+    <link rel="apple-touch-icon" href="/eg-mark-180.png?v=4">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js?v=20261224-engraved-v12"></script>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v12">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,22 +35,20 @@
         <a href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects" aria-current="page">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects" aria-current="page">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
 
     <main class="page" id="main">
       <section class="page-title">
-        <div class="page-title-meta"><span>EG / 05A — CONTROL PLANE</span><a href="/projects/">Projects <span aria-hidden="true">↗</span></a></div>
-        <p class="eyebrow">Project</p>
+        <p class="page-title-meta"><a href="/projects/"><span aria-hidden="true">←</span> Projects</a></p>
         <h1>GOD MODE Control Plane</h1>
         <p>Durable orchestration for long-running autonomous engineering missions, with machine-checked evidence and human control at risk boundaries.</p>
       </section>
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Problem</p>
           <h2>Long missions need more than a prompt.</h2>
         </div>
         <div class="source-note">
@@ -66,7 +68,6 @@
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">Positioning</p>
           <h2>A control plane, not another coding agent.</h2>
         </div>
         <div class="grid three">
@@ -87,27 +88,22 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Execution model</p>
           <h2>The executor works inside a bounded loop.</h2>
         </div>
         <div class="verification-list">
           <div>
-            <span>01</span>
             <strong>Dispatch</strong>
             <p>A coding agent (the executor, running in an agent runtime such as opencode) receives a mission with a bounded objective, hard boundaries, and explicit verification instructions.</p>
           </div>
           <div>
-            <span>02</span>
             <strong>Execute</strong>
             <p>Work happens in an isolated workspace on an assigned branch. Each logical unit ends in a local commit; the shared main branch stays untouched.</p>
           </div>
           <div>
-            <span>03</span>
             <strong>Verify</strong>
             <p>Declared checks run against the workspace with bounded timeouts. A mission reaches VERIFIED only when every check passes.</p>
           </div>
           <div>
-            <span>04</span>
             <strong>Review</strong>
             <p>A read-only reviewer independently inspects the work and its evidence before completion is accepted.</p>
           </div>
@@ -116,27 +112,22 @@
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">Design</p>
           <h2>Durable state, machine evidence, bounded risk.</h2>
         </div>
         <div class="grid four">
           <article class="tile">
-            <span class="tile-kicker">01</span>
             <h3>Durable mission state</h3>
             <p>Missions are recorded as versioned, JSON-encoded state on local disk. One active writer per mission, protected by a cooperative lease, with an append-only audit trail.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">02</span>
             <h3>Machine evidence authority</h3>
             <p>Verification is mechanical: checks resolve against the mission workspace, and evidence such as ledgers and hashes is mandatory. Missing or malformed evidence fails the mission closed.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">03</span>
             <h3>Read-only reviewer</h3>
             <p>The reviewer inspects work and evidence without any write authority over mission state. It can accept or reject; it cannot steer the outcome.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">04</span>
             <h3>Bounded remediation</h3>
             <p>Failure handling is capped: retries are bounded and remediation cannot loop indefinitely. Unresolved states surface to a human instead of running again.</p>
           </article>
@@ -145,7 +136,6 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Risk boundary</p>
           <h2>RED actions require a human, once.</h2>
         </div>
         <div class="stack-list">
@@ -166,7 +156,6 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Crash model</p>
           <h2>Indeterminate is not success.</h2>
         </div>
         <div class="stack-list">
@@ -186,7 +175,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Threat model</p>
         <h2>A cooperative Level 6 boundary, honestly stated.</h2>
         <p>
           GMCP enforces cooperative rules: workspace writer leases, durable artifact ownership, and
@@ -205,7 +193,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Public record</p>
         <h2>What is published and what is not.</h2>
         <p>
           This page describes GMCP at a public-safe architectural level. The site source, build
@@ -230,6 +217,7 @@
       </nav>
       <p class="footer-note"><span>Personal referral links are disclosed where they appear.</span><span>No EncryptedGuru analytics. No forms. No first-party profiling.</span></p>
     </footer>
-    <script data-cfasync="false" defer src="/main.js?v=20260906-sovereign-v3"></script>
+    <script data-cfasync="false" defer src="/ripple.js?v=20261224-engraved-v12" blocking="render"></script>
+    <script data-cfasync="false" defer src="/main.js?v=20261224-engraved-v12"></script>
   </body>
 </html>

@@ -157,7 +157,7 @@ if [ "$strict" -eq 1 ]; then
     echo "live Capital Operating System page is not returning 200" >&2
     exit 1
   }
-  visual_css_status="$(curl -sS -o "$tmp_visual_css" -w '%{http_code}' --max-time 20 "https://$www/styles.css?v=20261224-refresh-v14")"
+  visual_css_status="$(curl -sS -o "$tmp_visual_css" -w '%{http_code}' --max-time 20 "https://$www/styles.css?v=20261224-engraved-v12")"
   test "$visual_css_status" = "200" || {
     echo "live minimalist CSS asset is not returning 200" >&2
     exit 1
@@ -186,7 +186,7 @@ if [ "$strict" -eq 1 ]; then
   assert_visual_css_version() {
     page_label="$1"
     page_file="$2"
-    grep -q 'styles.css?v=20261224-refresh-v14' "$page_file" || {
+    grep -q 'styles.css?v=20261224-engraved-v12' "$page_file" || {
       echo "live $page_label is not loading the minimalist CSS version" >&2
       exit 1
     }
@@ -230,15 +230,15 @@ if [ "$strict" -eq 1 ]; then
     echo "live Aave page missing the shared decision frame" >&2
     exit 1
   }
-  grep -q '06 / Exit + review' "$tmp_monero" || {
+  grep -q '>Exit + review<' "$tmp_monero" || {
     echo "live Monero page missing the exit and review question" >&2
     exit 1
   }
-  grep -q '06 / Exit + review' "$tmp_plasma_page" || {
+  grep -q '>Exit + review<' "$tmp_plasma_page" || {
     echo "live Plasma page missing the exit and review question" >&2
     exit 1
   }
-  grep -q '06 / Exit + review' "$tmp_aave" || {
+  grep -q '>Exit + review<' "$tmp_aave" || {
     echo "live Aave page missing the exit and review question" >&2
     exit 1
   }
@@ -262,7 +262,7 @@ if [ "$strict" -eq 1 ]; then
     echo "live homepage is missing the capital-map research-framework boundary" >&2
     exit 1
   }
-  grep -q '01 / STABLECOIN LENDING' "$tmp_home" || {
+  grep -q '>Stablecoin lending<' "$tmp_home" || {
     echo "live homepage is missing the stablecoin-lending label" >&2
     exit 1
   }
