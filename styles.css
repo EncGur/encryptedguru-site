@@ -2209,4 +2209,23 @@ h3 { font-weight: 620; letter-spacing: -0.02em; }
   .plasma-page .page-title-actions .button {
     width: 100%;
   }
+
+  /* Long eyebrows and URLs must shrink with the narrowest phones. */
+  .referral-card,
+  .referral-card-action {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .referral-code {
+    font-size: clamp(1.6rem, 8.5vw, 2.2rem);
+  }
+
+  .referral-card-action .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .text-link {
+    overflow-wrap: anywhere;
+  }
 }

@@ -1,6 +1,31 @@
 # EncryptedGuru current project state
 
-Updated: 2026-12-03
+Updated: 2026-12-24
+
+## 2026-12-24 evidence refresh (pull request, not deployed)
+
+- Baseline: production HTML matched `main` at `98c5741` on 12 of 13 sampled
+  routes; `/contact/` differed only as expected from edge email obfuscation.
+- Monero: v0.18.5.5 (7 Dec 2026) replaces v0.18.5.4 as the current version.
+- Aave: corrected the risk-mode text. V3.7 removed Isolation Mode and Siloed
+  Borrowing (changelog and V3 overview). Added Aave Migrate (17 Dec), the public
+  App launch (25 Nov), and U.S. bank transfers through Bridge (23 Dec).
+- Plasma: custom gas tokens are described as being built on the fee page and as
+  supported on the Ethereum-differences page, so the page now records the
+  conflict. The current docs contain no sponsored USD₮ transfer terms. Added the
+  named card issuer (Rain) and account provider (Bridge).
+- Thesis: recorded the USDT0 network's rename to TENET (9 Dec) and moved the
+  documentation link to `docs.tenet.network`, the target of the old host's 301.
+  Added Tether's Q3 attestation, 2026 freeze total, and the Tezos/Kava
+  discontinuation (18 Dec).
+- Layout: narrow-phone overflows (the Monero referral code up to 360px, and the
+  GMCP repository link at 320px) are fixed. The shared CSS version is `20261224-refresh-v14`.
+- Open for the owner: whether the Binance entry should mention the 29 Oct 2026
+  security incident; whether the framework's USDT0 layer should be relabelled
+  TENET; the Aave V4 Base launch date, which the changelog gives as 7 Oct while
+  Aave governance posts put it in late September.
+- Not verified: Binance pages (anti-bot response), the app-store page behind the
+  Plasma One invitation, and the archived Kovri repository.
 
 ## 2026-09-30 monthly evidence refresh
 

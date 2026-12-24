@@ -76,7 +76,7 @@ ok "sitemap.xml has Plasma URL" grep -q 'https://www.encryptedguru.com/plasma/</
 ok "sitemap.xml has Aave URL" grep -q 'https://www.encryptedguru.com/aave/</loc>' sitemap.xml
 ok "sitemap.xml has Recommendations URL" grep -q 'https://www.encryptedguru.com/recommendations/</loc>' sitemap.xml
 ok "sitemap.xml has Capital Operating System URL" grep -q 'https://www.encryptedguru.com/playbook/</loc>' sitemap.xml
-ok "sitemap dates all five refreshed public pages" sh -c 'for page in thesis monero plasma aave recommendations; do grep -F -A1 "https://www.encryptedguru.com/$page/</loc>" sitemap.xml | grep -q "<lastmod>2026-11-24</lastmod>" || exit 1; done'
+ok "sitemap dates all five refreshed public pages" sh -c 'for page in thesis monero plasma aave recommendations; do grep -F -A1 "https://www.encryptedguru.com/$page/</loc>" sitemap.xml | grep -q "<lastmod>2026-12-24</lastmod>" || exit 1; done'
 
 # The new pages must carry the canonical tags matching the sitemap.
 ok "projects/index.html canonical tag" grep -q 'https://www.encryptedguru.com/projects/' projects/index.html
@@ -111,10 +111,10 @@ ok "Recommendations tablet entry grid has two columns" grep -q 'grid-template-co
 ok "Recommendations mobile entry grid returns to one column" sh -c 'sed -n "/@media (max-width: 520px)/,/^}/p" styles.css | grep -q "grid-template-columns: 1fr;"'
 ok "Homepage labels the capital map as a research framework" grep -q 'not a prescribed stack' index.html
 ok "Homepage scopes its first-party tracking claim" grep -q 'No first-party tracking' index.html
-ok "Recommendations records the current editorial review date" grep -q 'datetime="2026-11-24"' recommendations/index.html
-ok "Aave records the current documentation review date" grep -q 'datetime="2026-11-24"' aave/index.html
-ok "Plasma records the current documentation review date" grep -q 'datetime="2026-11-24"' plasma/index.html
-ok "Monero records the current documentation review date" grep -q 'datetime="2026-11-24"' monero/index.html
+ok "Recommendations records the current editorial review date" grep -q 'datetime="2026-12-24"' recommendations/index.html
+ok "Aave records the current documentation review date" grep -q 'datetime="2026-12-24"' aave/index.html
+ok "Plasma records the current documentation review date" grep -q 'datetime="2026-12-24"' plasma/index.html
+ok "Monero records the current documentation review date" grep -q 'datetime="2026-12-24"' monero/index.html
 ok "Aave page distinguishes V3 reserves from V4 Hubs and Spokes" sh -c 'grep -q "V3 reserves" aave/index.html && grep -q "V4 Hubs" aave/index.html && grep -q "Spokes" aave/index.html'
 ok "Aave page includes the attributed app account architecture" sh -c 'grep -q "id=\"account-architecture\"" aave/index.html && grep -q "not an independent cryptographic" aave/index.html'
 ok "Aave page includes unsigned assistant transaction boundaries" sh -c 'grep -q "id=\"assistant-authorization\"" aave/index.html && grep -q "wallet signs" aave/index.html'
@@ -151,7 +151,7 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20260930-monthly-v13' "$page"; then
+  if grep -q 'styles.css?v=20261224-refresh-v14' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done
@@ -204,6 +204,14 @@ ok "Plasma separates provider descriptions from verified availability" sh -c 'gr
 ok "Plasma serves responsive WebP with its JPEG fallback" sh -c 'grep -q "plasma-hero-720.webp?v=20261124-slim" plasma/index.html && grep -q "src=\"/plasma-hero.jpg" plasma/index.html && test -f dist/plasma-hero.webp && test -f dist/plasma-hero-720.webp'
 ok "Recommendations no longer links the dead Fluid interface example" sh -c '! grep -q "fluid.io/lending/137/USDC" recommendations/index.html'
 ok "Fluid referral URL is preserved" grep -q 'href="https://fluid.io/9745/lending"' recommendations/index.html
+# 2026-12 refresh: superseded facts must not return.
+ok "Monero records the current v0.18.5.5 release" grep -q "https://www.getmonero.org/2026/12/07/monero-0.18.5.5-released.html" monero/index.html
+ok "Aave records that V3.7 removed the older risk modes" sh -c 'grep -q "removed Isolation Mode and Siloed Borrowing and added isolated E-Mode" aave/index.html && ! grep -q "E-Mode, Isolation Mode, and Siloed Borrowing change" aave/index.html'
+ok "Aave discloses the bank-transfer provider and uninsured status" sh -c 'grep -q "virtual accounts provided by Bridge" aave/index.html && grep -q "not insured by any government agency" aave/index.html'
+ok "Thesis records the TENET rename and current documentation host" sh -c 'grep -q "renamed TENET" thesis/index.html && grep -q "https://docs.tenet.network/" thesis/index.html && ! grep -q "https://docs.usdt0.to/" thesis/index.html'
+ok "Thesis separates the Q3 attestation from the annual audit" grep -q "not a second audit of annual financial statements" thesis/index.html
+ok "Thesis records the Tezos and Kava redemption deadline" grep -q "18 Dec 2027" thesis/index.html
+ok "Plasma does not present custom gas tokens as settled" grep -q "Treat it as unconfirmed until tested" plasma/index.html
 ok "Capital Operating System records its editorial review date" grep -q 'datetime="2026-09-07"' playbook/index.html
 ok "Capital Operating System links the current recommendations" grep -q 'href="/recommendations/"' playbook/index.html
 
