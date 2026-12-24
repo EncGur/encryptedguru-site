@@ -49,6 +49,9 @@ Updated: 2026-12-24
   stay in place and change pigment, and the underline slides to the new title. The
   next page is fetched on hover or touch. Browsers without it, and reduced motion,
   change pages plainly.
+- A slow device gets a coarser surface, then none; the outcome is kept for the visit
+  (`sessionStorage`), so it is not measured again on every page. Thirty frames a second
+  does not count as slow.
 - The More menu has no panel: the page's words step back, the lines gather around the
   menu's words instead (`menu-open`), in the page's own pigment. Without the surface
   it is a flat sheet in the page tone.
@@ -72,7 +75,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v11`.
+- The shared CSS version is `20261224-engraved-v12`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

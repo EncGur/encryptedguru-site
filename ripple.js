@@ -546,7 +546,14 @@ void main() {
 }`;
 
   let turn = () => {};
+  // What a slow device settled on is kept for the visit, so the next page starts there
+  // instead of stuttering, or losing its surface, all over again.
+  const kept = (value) => {
+    try { if (value === undefined) return Number(sessionStorage.getItem("quality") ?? 1); sessionStorage.setItem("quality", value); } catch { /* measured on each page */ }
+    return 1;
+  };
   const page = () => {
+    if (!kept()) return false;
     surface.className = "water";
     surface.setAttribute("aria-hidden", "true");
     const gl = pool.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "low-power" });
@@ -610,14 +617,15 @@ void main() {
         gl.viewport(0, 0, pool.width, pool.height);
         layer.draw(0);
       },
-      quality: 1,
+      quality: kept(),
       draw(dt = 0) {
         // Slower devices get a coarser pool first, and none at all if that is not enough.
-        slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 1);
+        // Thirty frames a second, as in a phone's power saving, is not slow.
+        slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1);
         if (slow > 24) {
           slow = 0;
-          if (layer.quality < 0.5) { leave(); return; }
-          layer.quality *= 0.7; layer.resize(); return;
+          if (layer.quality < 0.5) { kept(0); leave(); return; }
+          kept(layer.quality *= 0.7); layer.resize(); return;
         }
         const box = opening?.getBoundingClientRect();
         if (home && !open && box.bottom > height + 40) { if (!layer.blank) { gl.clear(gl.COLOR_BUFFER_BIT); layer.blank = true; } return; }
