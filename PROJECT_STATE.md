@@ -9,8 +9,7 @@ Updated: 2026-12-24
   dark tone taken from their portrait.
 - Homepage: `hero.js` draws one WebGL 2 line field that settles into a
   fingerprint, a coin rosette, an aperture, and a current (identity, capital,
-  control, flow). It stops offscreen and in hidden tabs,
-  halves its frame rate on touch devices, and lowers resolution when slow.
+  control, flow). It stops offscreen and in hidden tabs.
   Reduced motion, no JavaScript, or no WebGL 2 leaves the still image.
 - The still images and `og-home.png` were captured from the same shader and
   from `scripts/social-preview.svg`.
@@ -49,8 +48,9 @@ Updated: 2026-12-24
   stay in place and change pigment, and the underline slides to the new title. The
   next page is fetched on hover or touch. Browsers without it, and reduced motion,
   change pages plainly.
-- A slow device moves a coarser surface and then draws it less often (`pace` in
-  `sessionStorage`); it is never taken away, and the picture at rest is always sharp.
+- One picture for every device, at the full resolution of its screen (up to two device
+  pixels per CSS pixel). Nothing is coarsened, paused, or taken away for speed; the
+  cost is kept down by working out only what a pixel shows and skipping what is hidden.
   A drawing context the system reclaims in the background is laid again.
 - The More menu has no panel: the page's words step back, the lines gather around the
   menu's words instead (`menu-open`), in the page's own pigment. Without the surface
@@ -60,8 +60,7 @@ Updated: 2026-12-24
   serif of the titles and starts on their left edge.
 - A change of appearance spreads from the button through a view transition; where
   that is missing, or motion is reduced, it changes at once.
-- The surface sleeps when calm, never draws more than about four million pixels,
-  steps down on slow devices, and leaves plain paper when it is removed or without
+- The surface sleeps when calm, and leaves plain paper without WebGL 2 or without
   JavaScript. With reduced motion it is still.
   Phones load the opening in two layers as well (`*-hero-720.webp`,
   `*-person-720.webp`).
