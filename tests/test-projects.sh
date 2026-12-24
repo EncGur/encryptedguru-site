@@ -189,6 +189,7 @@ ok "Recommendations entries stay one list, not side-by-side cards" grep -q '^\.r
 ok "Homepage caps the ultrawide hero frame" sh -c "sed -n '/^\\.capital-hero {/,/^}/p' styles.css | grep -q 'calc((100vw - 1280px) / 2)'"
 ok "The ambient animation runs only on the homepage" sh -c '! grep -rq "<canvas" dist && ! grep -q "canvas" main.js && test "$(grep -rl "/hero.js" dist --include=*.html)" = "dist/index.html"'
 ok "Every page shares one water surface, loaded before the homepage engraving" sh -c 'for f in $(find dist -name "*.html"); do grep -q "<script data-cfasync=\"false\" defer src=\"/ripple.js" "$f" || exit 1; done; awk "/ripple.js/{r=NR} /hero.js/{h=NR} END{exit !(r && h && r<h)}" dist/index.html'
+ok "Every local script is exempt from edge script rewriting" sh -c '! grep -rhE "<script[^>]* src=\"/" dist --include="*.html" | grep -v "data-cfasync=\"false\""'
 ok "Ripples stop at rest and honor reduced motion" sh -c 'grep -q "cancelAnimationFrame" ripple.js && grep -q "prefers-reduced-motion: reduce" ripple.js && grep -q "visibilitychange" ripple.js && ! grep -q "preventDefault" ripple.js'
 ok "The engraving stops offscreen, holds on slow devices, and honors reduced motion" sh -c 'grep -q "setPaused(true)" hero.js && grep -q "IntersectionObserver" hero.js && grep -q "visibilitychange" hero.js && grep -q "prefers-reduced-motion: reduce" hero.js'
 ok "The engraving has a still image and hidden controls without JavaScript" sh -c 'grep -q "<img src=\"/hero-engraving.webp" index.html && grep -q "data-engraving-controls.* hidden>" index.html'
