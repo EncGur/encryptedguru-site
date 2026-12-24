@@ -13,7 +13,8 @@ flat tints instead of cards. A dark appearance follows the system or the More me
 a banknote-style line engraving drawn by `hero.js` over a still image. Scrolling,
 touch, and the pointer move one shared water surface (`ripple.js`) that the lines
 and drawings ride on. The page behind the text is one living material, drawn on
-the device: fine ridges with a lit and a shaded flank, pores, and leaf veins, in a
+the device: fine ridges with a lit and a shaded flank, pores, and the veins of
+one grown leaf (`leaf.bin`, rebuilt by `scripts/build-veins.py`), in a
 pigment per subject. Text is printed on it: near words the ridges fall back to a blind
 emboss, further out they widen into the full material. The surface rests by itself
 and stands still with reduced motion. Tokens are declared once in `styles.css`. Fonts are

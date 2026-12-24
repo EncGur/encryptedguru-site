@@ -42,7 +42,7 @@
   --bg: #f2f3ef;
   --tint: #e6e9e2;
   --ink: #14191b;
-  --ink-soft: #4a5355;
+  --ink-soft: #3d4648;
   --rule: #c9cec5;
   --night: #0f1416;
   --bone: #ebeae1;
@@ -66,7 +66,7 @@
     --bg: light-dark(#f2f3ef, #131819);
     --tint: light-dark(#e6e9e2, #1d2425);
     --ink: light-dark(#14191b, #e9e8df);
-    --ink-soft: light-dark(#4a5355, #a9b0ab);
+    --ink-soft: light-dark(#3d4648, #b6bdb8);
     --rule: light-dark(#c9cec5, #353e3f);
     --green: light-dark(#1c5a46, #8fc4af);
   }
@@ -246,8 +246,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 /* A phone has no margins to speak of, so the material shows between sections. */
 @media (max-width: 620px) { html.has-water { --space: 9rem; } }
-.has-water .hero-signal-row { margin-top: max(7rem, 7.5vw); }
-.has-water .opener .research-context { margin-top: 7.5rem; }
+.has-water .hero-signal-row { margin-top: clamp(11rem, 19vw, 18rem); }
+.has-water .opener .research-context { margin-top: clamp(10rem, 16vw, 15rem); }
 
 /* A change of appearance spreads from the control like a wave over the page
    (theme.js): the new page lies on top and its soft-edged opening grows. */
@@ -275,8 +275,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.48) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.48) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -284,9 +284,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* The still image and the shader share one geometry, so the change is unseen. */
 .engraving img { object-position: 78% 50%; }
-.has-water .capital-hero::after { content: ""; position: absolute; inset: 100% 0 auto; height: 3rem; pointer-events: none; background: linear-gradient(var(--night), transparent); }
 .capital-hero-copy { position: relative; }
-.capital-hero h1 { font-size: clamp(3.25rem, 8.2vw, 8rem); line-height: 0.95; letter-spacing: -0.042em; }
+.capital-hero h1 { font-size: clamp(3.25rem, 8.2vw, 8rem); line-height: 1.02; letter-spacing: -0.042em; }
 .capital-hero-lede { display: grid; gap: 1.75rem; max-width: 34rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 .capital-intro { font-size: 1.1875rem; line-height: 1.5; }
 .engraving-controls {
@@ -448,7 +447,6 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 }
 /* With the living surface on, it passes behind the title and the person as well. */
 .has-water .opener .page-title { background: none; }
-.has-water .opener .page-title::before { content: ""; position: absolute; inset: 0; z-index: -1; -webkit-mask-image: linear-gradient(0deg, transparent, #000 5.5rem); mask-image: linear-gradient(0deg, transparent, #000 5.5rem); background: linear-gradient(180deg, var(--tone), transparent 26%), linear-gradient(88deg, var(--tone) 14%, color-mix(in srgb, var(--tone) 78%, transparent) 40%, transparent 72%); }
 .page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
 .page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
@@ -712,14 +710,13 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
     mask-composite: add;
   }
   .engraving img { object-position: 54% 27%; }
-  .has-water .opener .page-title::before { background: linear-gradient(180deg, var(--tone), transparent 16%, transparent 34%, var(--tone) 62%); }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .page-title-visual { position: relative; order: -1; min-height: 0; }
   .page-title-visual img { position: static; display: block; width: 100%; height: auto; }
   .page-title-visual canvas, .page-title-person { inset: 0; width: 100%; height: 100%; }
-  .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=2"); }
-  .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=2"); }
-  .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=2"); }
+  .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=3"); }
+  .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=3"); }
+  .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=3"); }
   .page-title-content { margin-top: -9vw; padding: 0 5vw 3rem; }
   .page-title-content > p { max-width: none; }
 }
@@ -741,7 +738,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .article .tile > *, .article .tile > h3, .article .tile > .tile-kicker, .article .tile > .tile-kicker + h3,
   .article .tile > .tile-kicker ~ p:first-of-type { grid-column: 1; grid-row: auto; }
   .source-note dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .map-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .map-row { grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
   .engraving-controls { gap: 0 1.1rem; }
   .engraving-controls button { font-size: 0.875rem; }
   .referral-card-action { grid-template-columns: minmax(0, 1fr); }

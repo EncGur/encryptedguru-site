@@ -122,7 +122,7 @@ def engrave(spec, tall):
     light = np.clip(light / np.percentile(light, 92), 0, 1.1)
     open_ = 1 - smooth(spec["reach"] * 0.10, spec["reach"], far)
     open_ = open_ * (0.55 + 0.45 * smooth(0.27, 0.52, xx / w)) * smooth(0, 0.10, xx / w) if not tall else open_ * smooth(-0.02, 0.05, np.minimum(xx, w - xx) / w)
-    foot = 1 - (smooth(0.66, 0.99, yy / h) if tall else smooth(0.86, 1.0, yy / h))
+    foot = 1 - (smooth(0.78, 1.0, yy / h) if tall else smooth(0.86, 1.0, yy / h))
     width = open_ * (0.24 + 0.46 * light) * smooth(0, 0.10, yy / h) * (0.12 + 0.88 * foot)
     end = smooth(0.0, 0.22, foot)  # lines taper to a hair before they stop
     alpha = ink(width) * smooth(0.0, 0.10, open_) * quiet * end * (1 if tall else 0.66 + 0.34 * smooth(0.27, 0.52, xx / w))
@@ -136,7 +136,7 @@ def engrave(spec, tall):
 
     # The person is the photograph, untouched, until the coat goes over into lines.
     dark = 1 - np.clip((person @ np.array([0.3, 0.55, 0.15], np.float32)) / 255, 0, 1)
-    solid = 1 - (smooth(0.60, 0.80, yy / h + 0.02 * np.sin(x / 90)) if tall else smooth(0.70, 0.87, yy / h + 0.02 * np.sin(x / 90)))
+    solid = 1 - (smooth(0.72, 0.93, yy / h + 0.02 * np.sin(x / 90)) if tall else smooth(0.70, 0.87, yy / h + 0.02 * np.sin(x / 90)))
     lines = ink(np.maximum(solid * 1.6, (0.30 + 0.40 * dark) * (0.08 + 0.92 * foot)))
     body = cut * np.maximum(lines, smooth(0.80, 1.0, solid)) * end
     side = smooth(0, 0.10, x / pw) * (smooth(0, 0.10, (pw - x) / pw) if tall else 1)

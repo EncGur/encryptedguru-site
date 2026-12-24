@@ -32,13 +32,15 @@ Updated: 2026-12-24
 - The page is one material (`ripple.js`). A small wave simulation, in page
   coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
   field of ridges behind the text. Each ridge is lit from the upper left and turns
-  colour with its angle; pores and leaf veins come from a 1024 px tile that every
-  WebGL context grows once at start, so nothing is downloaded. Monero is ember, Plasma cyanotype blue, Aave violet, the
+  colour with its angle; pores come from a 1024 px tile grown on the device. The
+  veins are real geometry: `scripts/build-veins.py` grows one leaf by simulated flow
+  and writes `leaf.bin` (77 KB), and the blade bulges between them. Monero is ember, Plasma cyanotype blue, Aave violet, the
   rest green and gold.
 - Text has no ground of its own. `ripple.js` keeps a map of the distance to the
   nearest words; under them the ridges are a pale emboss, further out they take
   pigment as hairlines and widen until they merge. Tone comes from line width, so
-  there is no blur and no box. The canvas lies in the document and reaches past the
+  there is no blur and no box. Each line has its own reach, so the ends lie loose.
+  Below a dark opening the dark runs out into the leaf as lines in the same way. The canvas lies in the document and reaches past the
   screen, so words never leave their ground while scrolling.
 - Visitors get no control to stop the motion (owner's decision, 24 Dec 2026). The
   system's reduced-motion setting is honored everywhere.
@@ -59,7 +61,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v9`.
+- The shared CSS version is `20261224-engraved-v10`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

@@ -82,9 +82,14 @@ globalThis.water = (() => {
     far = spread(back.map((d, k) => d > join || far[k] === 0 ? 0 : 255));
     Object.assign(words, { cols, rows, page: rows * step, wide: cols * step, data: Uint8Array.from(far), dirty: true });
   };
-  // Two numbers a cell are used: height, and how stirred it is.
+  // Four numbers a cell: height, how stirred it is, and which way it slopes.
   const compose = () => {
-    for (let k = 0, m = 0; k < level.length; k++, m += 4) { sheet[m] = level[k]; sheet[m + 1] = stir[k]; }
+    const last = level.length - cols, lean = 6 / cell;
+    for (let k = 0, m = 0; k < level.length; k++, m += 4) {
+      sheet[m] = level[k]; sheet[m + 1] = stir[k];
+      sheet[m + 2] = k % cols && (k + 1) % cols ? (level[k + 1] - level[k - 1]) * lean : 0;
+      sheet[m + 3] = k >= cols && k < last ? (level[k + cols] - level[k - cols]) * lean : 0;
+    }
   };
 
   // A smooth dent at a point of the viewport, in CSS pixels.
@@ -158,8 +163,10 @@ globalThis.water = (() => {
     let most = 0;
     for (let k = 0; k < level.length; k += 3) most = Math.max(most, stir[k]);
     for (const layer of layers) layer.draw?.(dt);
-    quiet = most < 0.02 && !dy ? quiet + dt : 0;
-    if (quiet > 0.25) sleep();
+    quiet = most < 0.035 && !dy ? quiet + dt : 0;
+    // The last trace is eased out, so that falling asleep cannot be seen.
+    if (quiet) for (const field of [level, speed, stir]) for (let k = 0; k < field.length; k++) field[k] *= 0.93;
+    if (quiet > 0.75) sleep();
   };
   const sleep = () => {
     cancelAnimationFrame(frame); frame = 0; awake = false; quiet = 0;
@@ -202,9 +209,8 @@ globalThis.water = (() => {
       return [1 / (cols * cell), 1 / (rows * cell), 0.5 / cols, (shift / cell + 0.5) / rows];
     };
   };
-  const program = (gl, fragment) => {
+  const program = (gl, fragment, vertex = "#version 300 es\nvoid main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }") => {
     const made = gl.createProgram();
-    const vertex = "#version 300 es\nvoid main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }";
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float;\n" + fragment]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(made, shader);
@@ -215,11 +221,20 @@ globalThis.water = (() => {
     return (name) => gl.getUniformLocation(made, name);
   };
 
-  // ---------- Matter: one seamless tile of living surface, grown once per context
-  // Red: pores. Green and blue: distance to the large and the small veins.
-  // Alpha: slow patches, where the surface turns another colour.
+  // The water is kept on a coarse grid. Read through a cubic curve it is round
+  // again; read straight, every line on it would break into short straight pieces.
+  const POND = `
+vec4 pond(vec2 p) {
+  vec2 cells = vec2(textureSize(level, 0)), x = (p * map.xy + map.zw) * cells - 0.5, i = floor(x), f = x - i;
+  vec2 a = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, b = 2.0 / 3.0 - f * f * (1.0 - 0.5 * f), d = f * f * f / 6.0, c = 1.0 - a - b - d;
+  vec2 one = a + b, two = c + d, u = (i - 0.5 + b / one) / cells, v = (i + 1.5 + d / two) / cells;
+  return one.y * (one.x * texture(level, u) + two.x * texture(level, vec2(v.x, u.y))) + two.y * (one.x * texture(level, vec2(u.x, v.y)) + two.x * texture(level, v));
+}`;
 
-  const MATTER = `
+  // ---------- Skin: one seamless tile of punctures and slow patches, grown on the device
+  // Red, green: which way the surface leans. Blue: depth of the puncture. Alpha: patches.
+
+  const SKIN = `
 out vec4 colour;
 vec2 seed(vec2 c, float n) {
   c = mod(c, n);
@@ -228,42 +243,36 @@ vec2 seed(vec2 c, float n) {
   return fract((q.xx + q.yz) * q.zy);
 }
 float soft(vec2 x, float n) {
-  x *= n; vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  x *= n; vec2 i = floor(x), f = fract(x); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
   return mix(mix(seed(i, n).x, seed(i + vec2(1, 0), n).x, f.x), mix(seed(i + vec2(0, 1), n).x, seed(i + 1.0, n).x, f.x), f.y);
 }
-// Distance to the border between two cells: the way a leaf divides its area.
-float border(vec2 x, float n) {
-  x *= n; vec2 i = floor(x), f = fract(x), near, cell; float best = 9.0, edge = 9.0;
+// A puncture is a small bowl with a raised rim, deeper on some than on others.
+float bowl(vec2 x) {
+  float n = 84.0, low = 0.0;
+  x += (vec2(soft(x, 13.0), soft(x + 0.4, 13.0)) - 0.5) * 0.02;
+  vec2 i = floor(x * n), f = fract(x * n);
   for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
-    vec2 g = vec2(a, b), v = g + seed(i + g, n) * 0.86 - f; float d = dot(v, v);
-    if (d < best) { best = d; near = v; cell = g; }
+    vec2 g = vec2(a, b), o = seed(i + g, n), v = g + 0.5 + (o - 0.5) * 0.72 - f;
+    float d = length(v) / (0.13 + 0.37 * o.y * o.y);
+    low = min(low, -(0.25 + 0.75 * o.y) * exp(-d * d * 1.5));
+    low += 0.13 * exp(-(d - 1.35) * (d - 1.35) * 7.0);
   }
-  for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) {
-    vec2 g = cell + vec2(a, b), v = g + seed(i + g, n) * 0.86 - f;
-    if (dot(near - v, near - v) > 1e-5) edge = min(edge, dot(0.5 * (near + v), normalize(v - near)));
-  }
-  return edge;
+  return low + 0.20 * (soft(x, 190.0) - 0.5) + 0.12 * (soft(x + 0.3, 420.0) - 0.5);
 }
 void main() {
-  vec2 x = gl_FragCoord.xy / 1024.0, i, f;
-  float pore = 0.0;
-  i = floor(x * 128.0); f = fract(x * 128.0);
-  for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
-    vec2 g = vec2(a, b), o = seed(i + g, 128.0), v = g + 0.15 + o * 0.7 - f;
-    pore = max(pore, (0.35 + 0.65 * o.y) * smoothstep(0.62, 0.05, length(v)));
-  }
-  vec2 bend = vec2(soft(x, 9.0), soft(x + 0.37, 9.0)) * 0.034 + vec2(soft(x, 34.0), soft(x + 0.61, 34.0)) * 0.009;
-  float patches = 0.55 * soft(x, 5.0) + 0.28 * soft(x, 11.0) + 0.17 * soft(x, 26.0);
-  colour = vec4(pore, sqrt(clamp(border(x + bend, 15.0) * 2.0, 0.0, 1.0)), sqrt(clamp(border(x + bend * 0.6, 44.0) * 2.0, 0.0, 1.0)), patches);
+  vec2 x = gl_FragCoord.xy / 1024.0; float e = 0.7 / 1024.0;
+  float h = bowl(x);
+  vec2 lean = vec2(bowl(x + vec2(e, 0)) - bowl(x - vec2(e, 0)), bowl(x + vec2(0, e)) - bowl(x - vec2(0, e)));
+  float patches = 0.58 * soft(x, 4.0) + 0.27 * soft(x + 0.2, 9.0) + 0.15 * soft(x + 0.7, 21.0);
+  colour = vec4(0.5 - lean * 1.5, clamp(-h, 0.0, 1.0), patches);
 }`;
-  // Binds the tile to unit 2 of a context.
-  const matter = (gl) => {
+  const skin = (gl) => {
     const before = gl.getParameter(gl.CURRENT_PROGRAM), tile = gl.createTexture(), side = 1024;
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, tile);
     gl.texStorage2D(gl.TEXTURE_2D, 11, gl.RGBA8, side, side);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    if (program(gl, MATTER)) {
+    if (program(gl, SKIN)) {
       const frame = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tile, 0);
@@ -277,56 +286,152 @@ void main() {
     gl.useProgram(before);
   };
 
-  // ---------- The page: the outer rings of the engraving, drawn close enough to shimmer
+  // ---------- Leaf: the veins grown by scripts/build-veins.py, laid into two textures
+  // Fine sheet: distance to the edge of the nearest vein, and how thick that vein is.
+  // Wide sheet: how far the blade has sunk towards its veins.
 
-  // Veins as a leaf grows them: a midrib, side veins that rise from it, a net
-  // between those, and a finer net inside the net.
-  const VEINS = `
-vec2 veins(vec2 ground, float wide, vec4 leaf) {
-  float sway = (leaf.a - 0.5) * 60.0;
-  float off = ground.x - wide * (0.60 + 0.10 * sin(ground.y / 620.0) + 0.02 * sin(ground.y / 190.0)) + sway * 0.8;
-  float reach = abs(off), climb = (ground.y + sway + reach * 0.62 - 0.00016 * reach * reach + (off > 0.0 ? 118.0 : 0.0)) / 236.0;
-  float rib = smoothstep(4.6, 2.6, reach);
-  float side = abs(fract(climb) - 0.5) * 200.0, thick = 2.9 - 1.7 * smoothstep(0.0, 760.0, reach);
-  float branch = smoothstep(thick + 1.0, thick - 0.9, side);
-  float net = smoothstep(0.185, 0.095, leaf.g + 0.05 * (leaf.a - 0.5)), lace = smoothstep(0.26, 0.10, leaf.b);
-  return vec2(max(max(rib, branch), max(0.72 * net, 0.30 * lace)), fract(climb));
-}`;
-  const RINGS = VEINS + `
+  const LEAF = { wide: 1440, tall: 2880 };
+  const chart = async () => {
+    const raw = new DataView(await (await fetch("/leaf.bin?v=1")).arrayBuffer()), out = [];
+    for (let k = 0; k < raw.byteLength;) {
+      const count = raw.getUint16(k, true), way = [];
+      let x = raw.getInt16(k + 2, true) / 4, y = raw.getInt16(k + 4, true) / 4;
+      k += 6;
+      for (let n = 0; n < count; n++, k += 3) {
+        x += raw.getInt8(k) / 4; y += raw.getInt8(k + 1) / 4;
+        way.push([x, y, Math.max(0.5, 5.4 * raw.getUint8(k + 2) / 200)]);
+      }
+      // A curve through the points, cut into short straight pieces.
+      let from = way[0];
+      for (let n = 1; n < count; n++) {
+        const a = way[Math.max(0, n - 2)], b = way[n - 1], c = way[n], d = way[Math.min(count - 1, n + 1)];
+        const cuts = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 7));
+        for (let m = 1; m <= cuts; m++) {
+          const t = m / cuts, u = t * t, v = u * t;
+          const to = [0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v));
+          to.push(b[2] + (c[2] - b[2]) * t);
+          out.push(from[0], from[1], to[0], to[1], from[2], to[2]);
+          from = to;
+        }
+      }
+    }
+    return new Float32Array(out);
+  };
+  const lay = (gl, pieces) => {
+    const before = gl.getParameter(gl.CURRENT_PROGRAM);
+    const at = program(gl, `
+in vec2 spot; flat in vec4 ends; flat in vec2 thick;
+uniform float broad;
+out vec4 colour;
+void main() {
+  vec2 along = ends.zw - ends.xy, v = spot - ends.xy;
+  float t = clamp(dot(v, along) / max(dot(along, along), 1e-4), 0.0, 1.0);
+  float far = length(v - along * t), r = mix(thick.x, thick.y, t);
+  colour = broad > 0.5
+    ? vec4(min(1.0, 0.34 + 0.16 * r) * exp(-max(0.0, far - r) / (9.0 + 3.6 * r)))
+    : vec4(0.5 + (r - far) / 20.0, far < r + 2.0 ? r / 8.0 : 0.0, 0.0, 1.0);
+}`, `#version 300 es
+layout(location = 0) in vec4 line; layout(location = 1) in vec2 wide;
+uniform float broad, shift;
+out vec2 spot; flat out vec4 ends; flat out vec2 thick;
+void main() {
+  vec2 along = normalize(line.zw - line.xy + 1e-5), across = vec2(-along.y, along.x);
+  float reach = max(wide.x, wide.y) + (broad > 0.5 ? 60.0 : 9.0);
+  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
+  spot = mix(line.xy, line.zw, corner.x * 0.5 + 0.5) + along * corner.x * reach + across * corner.y * reach;
+  ends = line; thick = wide;
+  gl_Position = vec4((spot + vec2(0.0, shift)) / vec2(${LEAF.wide}.0, ${LEAF.tall}.0) * 2.0 - 1.0, 0.0, 1.0);
+}`);
+    if (!at) return;
+    const buffer = gl.createBuffer(), layout = gl.createVertexArray();
+    gl.bindVertexArray(layout);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, pieces, gl.STATIC_DRAW);
+    for (const [slot, size, from] of [[0, 4, 0], [1, 2, 16]]) {
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 24, from);
+      gl.vertexAttribDivisor(slot, 1);
+    }
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+    const frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    for (const [unit, side, broad] of [[4, 1536, 0], [5, 360, 1]]) {
+      const sheet = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, sheet);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, side, side * 2);
+      for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheet, 0);
+      gl.viewport(0, 0, side, side * 2);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(at("broad"), broad);
+      for (const shift of [-LEAF.tall, 0, LEAF.tall]) {
+        gl.uniform1f(at("shift"), shift);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, pieces.length / 6);
+      }
+    }
+    gl.disable(gl.BLEND);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(frame);
+    gl.bindVertexArray(null);
+    gl.deleteBuffer(buffer);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(before);
+  };
+
+  // ---------- The page: ridges on a living blade, printed under the words and whole elsewhere
+
+  const RINGS = `
 uniform vec2 size, centre;
 uniform vec4 map;
-uniform float dpr, pitch, flow, top;
-uniform vec3 deep, body, glint;
-uniform vec3 grain;
-uniform vec3 bone, paper, faint;
-uniform vec4 list;
-uniform vec3 fall;
-uniform vec2 area;
-uniform float over;
-uniform sampler2D level, tile, words;
+uniform float heave, dpr, pitch, flow, top, over, growth;
+uniform vec3 deep, body, glint, cool, bone, paper, faint, grain;
+uniform vec4 list, figure;
+uniform vec3 fall, night;
+uniform vec4 stage;
+uniform vec2 area, leaf;
+uniform sampler2D level, tile, words, veins, blade;
 out vec4 colour;
-float at(vec2 p) { return texture(level, p * map.xy + map.zw).r; }
+const vec3 SUN = normalize(vec3(-0.52, -0.66, 0.62));
+${POND}
 // Lines of one spacing everywhere: where the pattern opens up, a new line grows
 // between each two, so the density never lets go.
 // Returns how much of the ridge covers this point, and where across it we are.
-vec2 weave(float calm, float phase, float w) {
-  // Spacing is judged on calm water, so a wave squeezes the lines and never tears them.
-  float g = max(length(vec2(dFdx(calm), dFdy(calm))) * dpr, 1e-5);
-  float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = open_ - step_;
-  more = smoothstep(0.0, 1.0, more);
+vec2 weave(float g, float phase, float w) {
+  float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = smoothstep(0.0, 1.0, open_ - step_);
   float scale = exp2(step_), aa = max(length(vec2(dFdx(phase), dFdy(phase))) * scale * 2.0, 1e-4);
   float side = (fract(phase * scale + 0.5) - 0.5) * 2.0, other = (fract(phase * scale) - 0.5) * 2.0;
   float a = w * (1.0 - 0.5 * more), b = w * 0.5 * more;
   float one = smoothstep(aa, -aa, abs(side) - a), two = smoothstep(aa, -aa, abs(other) - b) * smoothstep(0.0, 0.08, b);
   return one > two ? vec2(one, side / max(a, 0.05)) : vec2(two, other / max(b, 0.05));
 }
+// Pigment comes in line by line: each has its own reach, so the ends lie loose like
+// the tips of brush hair and never on one contour.
+float pigment(float g, float phase, float d, float loose, float gain) {
+  float open_ = clamp(-log2(g * pitch), -3.0, 7.0), step_ = floor(open_), more = smoothstep(0.0, 1.0, open_ - step_);
+  float scale = exp2(step_), aa = max(length(vec2(dFdx(phase), dFdy(phase))) * scale * 2.0, 1e-4), whole = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float turn = phase * scale + (k == 0 ? 0.5 : 0.0), side = (fract(turn) - 0.5) * 2.0;
+    // This line and the nearer neighbour: a wide one laps over into the next lane.
+    for (int m = 0; m < 2; m++) {
+      float next = m == 0 ? 0.0 : side < 0.0 ? -1.0 : 1.0, id = (floor(turn) + next + (k == 0 ? 0.0 : 0.5)) / scale;
+      float own = fract(sin(mod(id, 512.0) * 91.17) * 437.58) - 0.5, v = smoothstep(fall.x, fall.y, d + own * loose);
+      float a = (v * 1.25 + gain * v) * (k == 0 ? 1.0 - 0.5 * more : 0.5 * more);
+      whole = max(whole, smoothstep(aa, -aa, abs(side - 2.0 * next) - a) * smoothstep(0.0, 0.12, v) * (k == 0 ? 1.0 : smoothstep(0.0, 0.08, a)));
+    }
+  }
+  return whole;
+}
+float sunk(vec2 g) { return texture(blade, g).r; }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dpr - vec2(0.0, over);
-  float h = at(p);
-  vec2 slope = vec2(at(p + vec2(6, 0)) - at(p - vec2(6, 0)), at(p + vec2(0, 6)) - at(p - vec2(0, 6)));
+  vec4 water = pond(p);
+  vec2 wave = water.rg, slope = water.ba;
   vec2 q = p - centre;
-  float r = length(q * vec2(1.0, 0.86));
-  float moved = smoothstep(0.02, 0.36, texture(level, p * map.xy + map.zw).g);
+  float r = length(q * vec2(1.0, 0.86)), moved = smoothstep(0.02, 0.36, wave.g);
   // Whorls stand along the page, left and right in turn, as in a fingerprint:
   // the lines close around each of them and squeeze through between.
   float bow = 26.0 * sin(p.x / 210.0 + q.y / 330.0);
@@ -337,47 +442,100 @@ void main() {
     d.x /= 1.0 + 0.35 * sin(k * 1.9);
     bow += (170.0 + 60.0 * sin(k * 3.3)) * exp(-dot(d, d) / 52000.0);
   }
-  float w = 0.50 + 0.10 * sin(r / 90.0 + p.y / 140.0) + moved * clamp(1.5 * (slope.x * 0.5 - slope.y), -0.30, 0.34);
+  float calm = (r * 0.55 + bow) / 24.0, phase = calm + wave.r * heave / 24.0 - flow;
+  // Spacing is judged on calm water, so a wave squeezes the lines and never tears them.
+  float g = max(length(vec2(dFdx(calm), dFdy(calm))) * dpr, 1e-5);
+
   // The surface belongs to the page and is pushed about by the wave.
   vec2 ground = vec2(p.x, p.y + top) - slope * 26.0;
-  vec4 leaf = texture(tile, ground / 1180.0);
-  float pore = texture(tile, ground / 430.0).r, patches = leaf.a;
-  vec2 grown = veins(ground, size.x / dpr, leaf);
-  float vein = grown.x * grain.x;
-  float phase = (r * 0.55 + bow + h * 34.0) / 24.0 - flow;
-  vec2 line = weave((r * 0.55 + bow) / 24.0, phase, w);
-  // One light, from the upper left. Each ridge has a lit flank and a shaded one.
-  vec2 across = normalize(vec2(dFdx(phase), -dFdy(phase)) + 1e-6), sun = vec2(-0.55, -0.83);
-  float flank = clamp(line.y, -1.0, 1.0) * dot(across, sun);
-  float bump = (pore - texture(tile, (ground + sun * 1.3) / 430.0).r) * 1.7 * grain.y;
-  // Broad light: the surface is not flat, it swells between the side veins.
-  float swell = 0.22 * sin(grown.y * 6.2832 + 0.6) + 0.9 * (patches - 0.5);
-  float lit = 0.40 + 0.42 * flank + bump + 0.38 * swell + 1.6 * dot(slope, sun);
-  // Structural colour: it turns with the angle of the ridge and from patch to patch.
-  float film = clamp(0.46 + 2.1 * (patches - 0.5) + 0.30 * dot(across, vec2(0.8, -0.6)) + 1.4 * (slope.x - slope.y), 0.0, 1.0);
-  vec3 skin = mix(deep, body, smoothstep(0.08, 0.78, lit));
-  skin = mix(skin, glint, smoothstep(0.46, 1.05, lit) * smoothstep(0.26, 0.84, film) * grain.z);
-  skin += glint * 0.55 * pow(pore, 3.0) * smoothstep(0.62, 1.0, lit) * grain.y;
-  vec3 furrow = mix(deep * 0.7, body * 0.55, 0.45 * film + 0.25 * swell) * (1.0 - 0.4 * pore * grain.y);
-  skin = mix(furrow, skin, line.x);
-  skin = mix(skin, bone, vein * (0.86 + 0.14 * line.x));
-  // Fibre and grain, so that no part of the ground is ever flat.
-  skin *= 0.93 + 0.14 * texture(tile, ground * vec2(1.0, 0.31) / 150.0).r;
+  vec4 pits = texture(tile, ground / 500.0);
+  float patches = texture(tile, ground / 1300.0).a, fibre = texture(tile, ground * vec2(1.0, 0.27) / 140.0).a;
+  // Behind a portrait the veins sink away, so none of them crosses the person.
+  float below = p.y + top - fall.z, loose = 2.0 * (patches - 0.5);
+  float apart = smoothstep(stage.z > 0.5 ? 0.0 : 80.0, stage.z > 0.5 ? 150.0 : 330.0, length(max(abs(p - figure.xy) - figure.zw, 0.0)));
+  if (stage.w > 1.5) apart *= smoothstep(20.0, 260.0, below + 120.0 * loose);
+  float grown = growth;
+  vec2 lobe = (ground * leaf.y + vec2(leaf.x, 0.0)) / vec2(${LEAF.wide}.0, ${LEAF.tall}.0);
+  vec2 dx = vec2(1.2 / ${LEAF.wide}.0, 0.0) * leaf.y, dy = vec2(0.0, 1.2 / ${LEAF.tall}.0) * leaf.y;
+  vec2 rib = texture(veins, lobe).rg;
+  float thick = rib.g * 8.0 / leaf.y, edge = (rib.r - 0.5) * 20.0 / leaf.y;
+  vec2 tube = vec2(texture(veins, lobe + dx).r - texture(veins, lobe - dx).r, texture(veins, lobe + dy).r - texture(veins, lobe - dy).r) * 8.0;
+  float low = sunk(lobe);
+  vec2 sink = vec2(sunk(lobe + dx * 4.0) - sunk(lobe - dx * 4.0), sunk(lobe + dy * 4.0) - sunk(lobe - dy * 4.0));
+
   // Near words the ridges are a blind emboss in the paper. Further out each one takes
   // pigment as a hairline and widens until they touch and the material is whole:
   // tone comes from the width of a line, as in any engraving, and never from a blur.
   float d = texture(words, vec2(p.x, p.y + top) / area).r * 255.0;
   d = min(d, length(max(abs(p - list.xy) - list.zw, 0.0)));
-  d += 90.0 * (patches - 0.5) * smoothstep(12.0, 90.0, d);
-  d *= 1.0 + 0.9 * (patches - 0.5) + 0.10 * sin(grown.y * 6.2832);
-  float below = p.y + top - fall.z;
-  float vivid = max(smoothstep(fall.x, fall.y, d), smoothstep(130.0, 30.0, below) * max(smoothstep(8.0, 60.0, d), smoothstep(26.0, 0.0, below)));
-  float open = vivid * 1.25 + vein * 0.9 * smoothstep(0.0, 0.25, vivid) + 0.25 * moved * vivid * clamp(slope.x * 0.5 - slope.y, -1.0, 1.0);
-  float ink = vivid <= 0.0 ? 0.0 : weave((r * 0.55 + bow) / 24.0, phase, open).x * smoothstep(0.0, 0.14, vivid);
+  float bare = d;
+  d += 190.0 * (patches - 0.5) * smoothstep(12.0, 110.0, d);
+  d *= 1.0 + 0.9 * (patches - 0.5);
+  float vivid = smoothstep(fall.x, fall.y, d);
+  // Right under an opening the material is always whole.
+  float under = stage.w < 0.5 ? 0.0 : smoothstep(stage.z > 0.5 ? 120.0 : 210.0, 20.0, below) * max(smoothstep(8.0, 70.0, bare), smoothstep(26.0, 0.0, below));
+  vivid = max(vivid, under);
+
+  float w = 0.60 + 0.08 * sin(r / 90.0 + p.y / 140.0) + moved * clamp(1.5 * (slope.x * 0.5 - slope.y), -0.30, 0.34);
+  vec2 line = weave(g, phase, w);
+  float ink = vivid <= 0.0 ? 0.0 : pigment(g, phase, max(d, mix(fall.x, fall.y * 1.25, under)), (fall.y - fall.x) * 0.55 * smoothstep(8.0, 80.0, bare), 0.25 * moved * clamp(slope.x * 0.5 - slope.y, -1.0, 1.0));
   ink = max(ink, smoothstep(0.80, 1.0, vivid));
-  float relief = line.x * flank + 0.7 * bump + 1.2 * dot(slope, sun);
-  vec3 quiet = mix(paper, body, faint.x + faint.y * line.x + faint.z * vein + 0.10 * faint.y * moved) * (1.0 + 0.055 * relief);
-  colour = vec4(mix(quiet, skin, ink), 1.0);
+
+  // A vein tapers towards the words and goes on under them as relief alone.
+  float shy = edge - thick * 0.45 * (1.0 - smoothstep(0.0, 0.6, vivid)) - (1.0 - grown) * (thick + 1.0);
+  float vein = smoothstep(-0.75, 0.75, shy) * mix(0.42, 1.0, smoothstep(0.5, 1.7, thick)) * apart;
+  float blind = smoothstep(-0.8, 0.8, edge - (1.0 - grown) * (thick + 1.0));
+
+  // The lie of the surface: ridge, puncture, the blade swelling between its veins,
+  // the vein as a cord on top, and the wave under it all.
+  vec2 across = normalize(vec2(dFdx(phase), -dFdy(phase)) + 1e-6);
+  float round_ = clamp(line.y, -1.0, 1.0) * line.x;
+  vec2 lean = across * round_ * 0.62 * (1.0 - 0.94 * vein);
+  lean += (pits.rg - 0.5) * 2.4 * grain.y * (1.0 - vein) * (0.45 + 0.55 * line.x);
+  vec2 swell = sink * 3.4 * grown * grain.x;
+  // Round, not folded: level along the crown and steep at the sides.
+  float crown = clamp(1.0 - edge / max(thick, 0.6), 0.0, 1.0);
+  vec2 cord = -normalize(tube + 1e-5) * crown * smoothstep(-1.6, 0.2, edge) * min(1.1, 0.35 + thick * 0.3) * grown * apart;
+  vec2 surge = -slope * 2.6;
+  vec3 n = normalize(vec3(lean + swell + cord + surge, 1.0));
+  // The eye is close, so the angle changes over the screen and as the page moves by.
+  vec3 eye = normalize(vec3((vec2(0.5, 0.45) * vec2(size.x / dpr, size.y / dpr - 2.0 * over) - p) / 1500.0, 1.0));
+  vec3 half_ = normalize(SUN + eye);
+  float day = max(dot(n, SUN), 0.0), gloss = max(dot(n, half_), 0.0);
+  float sheen = pow(gloss, 16.0), spark = pow(gloss, 90.0);
+  float cover = (0.55 + 0.45 * line.x) * (1.0 - 0.55 * pits.b * grain.y) * (1.0 - 0.45 * low * (1.0 - vein) * grain.x);
+  // Structural colour: the hue follows the angle of the surface and slow patches in it.
+  float film = 0.5 + 1.9 * (patches - 0.5) + 0.55 * dot(n.xy, vec2(0.75, -0.65)) + 0.85 * (eye.y - 0.4 * eye.x) + 0.25 * (pits.b - 0.3);
+  vec3 hue = mix(cool, body, smoothstep(0.08, 0.42, film));
+  hue = mix(hue, glint, smoothstep(0.50, 0.92, film) * grain.z);
+  float pool = smoothstep(0.18, 0.78, 0.5 + 1.5 * (texture(tile, ground / 2100.0 + 0.3).a - 0.5) + 0.5 * dot(swell, SUN.xy));
+  vec3 skin = deep * (0.7 + 1.0 * day) + hue * cover * (0.14 + 0.55 * day * day + (0.55 * sheen + 0.34 * spark * (0.3 + line.x)) * (0.35 + 1.3 * pool));
+  vec3 cordlight = bone * (0.20 + 0.66 * day + 0.40 * sheen);
+  // Under the light side of a cord lies its shadow.
+  float shade = smoothstep(-9.0, 0.0, edge) * (1.0 - vein) * clamp(dot(normalize(tube + 1e-5), SUN.xy), 0.0, 1.0) * min(1.0, thick * 0.4) * grown * apart;
+  skin *= 1.0 - 0.72 * shade;
+  skin = mix(skin, cordlight, vein);
+  skin *= mix(0.78 + 0.44 * fibre, 0.90 + 0.20 * fibre, grain.y);
+
+  // Under an opening the dark the words stand on runs out into the leaf as lines too.
+  if (stage.w > 0.5 && below < 420.0) {
+    float y = 1.0 + below / stage.y, u = p.x * dpr / size.x, cover_ = 1.0;
+    if (stage.w < 1.5) {
+      float head = 1.0 - clamp(y / (stage.z > 0.5 ? 0.16 : 0.26), 0.0, 1.0);
+      float side = stage.z > 0.5 ? clamp((y - 0.34) / 0.28, 0.0, 1.0) : u < 0.40 ? mix(1.0, 0.78, clamp((u - 0.14) / 0.26, 0.0, 1.0)) : 0.78 * clamp((0.72 - u) / 0.32, 0.0, 1.0);
+      cover_ = 1.0 - (1.0 - head) * (1.0 - side);
+    }
+    float run = smoothstep(stage.z > 0.5 ? 150.0 : 250.0, stage.w > 1.5 ? -50.0 : -30.0, below + 70.0 * loose);
+    float cut = max(weave(g, phase, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
+    skin = mix(skin, night, cover_ * mix(cut, run, vein));
+  }
+
+  // Under words the sheet lies almost flat: the ridges and the cords are felt, no more.
+  vec2 press = across * round_ * 0.42 + swell * 0.16 + cord * 0.8 + surge * 0.45;
+  float relief = dot(normalize(vec3(press, 1.0)), SUN) / SUN.z - 1.0;
+  vec3 quiet = mix(paper, body, faint.x + faint.y * line.x * 0.8 + faint.z * blind * min(1.0, 0.3 + thick * 0.3) + 0.10 * faint.y * moved);
+  quiet *= 1.0 + 0.085 * clamp(relief, -1.0, 1.0);
+  colour = vec4(mix(quiet, skin, mix(ink, smoothstep(0.03, 0.62, vivid), vein)), 1.0);
 }`;
 
   const page = () => {
@@ -390,21 +548,20 @@ void main() {
     document.body.prepend(surface);
     document.documentElement.classList.add("has-water");
     const level = texture(gl);
-    matter(gl);
-    gl.uniform1i(at("level"), 1);
-    gl.uniform1i(at("tile"), 2);
-    gl.uniform1i(at("words"), 3);
+    skin(gl);
+    ["level", "tile", "words", "veins", "blade"].forEach((name, k) => gl.uniform1i(at(name), k + 1));
     const map3 = gl.createTexture();
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, map3);
     for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
     gl.activeTexture(gl.TEXTURE0);
-    const list = document.querySelector(".thesis-toc");
+    const list = document.querySelector(".thesis-toc"), person = document.querySelector(".opener .page-title-visual");
     // The appearance in force, read once per change instead of once per frame.
-    let paper = [1, 1, 1], night = false;
+    let paper = [1, 1, 1], night = false, ground = [0, 0, 0];
     const tone = () => {
       paper = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).slice(0, 3).map((n) => n / 255);
       night = paper[0] < 0.5;
+      ground = getComputedStyle(document.body).getPropertyValue("--tone").match(/[\da-f]{2}/gi)?.map((n) => parseInt(n, 16) / 255) ?? ground;
     };
     const upload = () => {
       words.dirty = false;
@@ -415,19 +572,19 @@ void main() {
       gl.activeTexture(gl.TEXTURE0);
       tone();
     };
-    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "flow", "top", "deep", "body", "glint", "grain", "bone", "paper", "faint", "list", "fall", "area", "over"].map((n) => [n, at(n)]));
+    const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "flow", "top", "over", "growth", "deep", "body", "glint", "cool", "bone", "grain", "paper", "faint", "heave", "night", "stage", "list", "figure", "fall", "area", "leaf"].map((n) => [n, at(n)]));
     const opening = document.querySelector(".capital-hero, .opener .page-title");
     const home = document.body.classList.contains("home-page");
-    // Each subject is one material: shadow, body, glint, and vein colour, then how
-    // strongly veins, pores, and glint show.
+    // Each subject is one material: shadow, body, highlight, the colour it turns away
+    // from the light, and its veins; then how strongly it swells, is pitted, and glints.
     const materials = {
-      "monero-page": [[0.13, 0.02, 0.01], [0.66, 0.17, 0.02], [1.0, 0.62, 0.16], [0.98, 0.72, 0.38], [0.62, 1.0, 1.0]],
-      "aave-page": [[0.06, 0.02, 0.18], [0.34, 0.16, 0.68], [0.34, 0.80, 0.90], [0.80, 0.76, 0.98], [0.62, 1.0, 1.0]],
-      "plasma-page": [[0.00, 0.14, 0.29], [0.01, 0.37, 0.60], [0.16, 0.62, 0.76], [0.93, 0.97, 0.96], [1.0, 0.45, 0.6]],
+      "monero-page": { deep: [0.085, 0.012, 0.008], body: [0.86, 0.20, 0.02], glint: [1.0, 0.66, 0.20], cool: [0.50, 0.02, 0.05], bone: [0.98, 0.56, 0.24], grain: [1.0, 1.0, 1.0] },
+      "aave-page": { deep: [0.040, 0.014, 0.12], body: [0.42, 0.20, 0.86], glint: [0.34, 0.84, 0.95], cool: [0.62, 0.12, 0.62], bone: [0.68, 0.62, 0.98], grain: [1.0, 1.0, 1.0] },
+      "plasma-page": { deep: [0.00, 0.085, 0.19], body: [0.01, 0.40, 0.68], glint: [0.20, 0.70, 0.84], cool: [0.00, 0.22, 0.52], bone: [0.90, 0.97, 0.98], grain: [0.55, 0.22, 0.45] },
     };
     const material = Object.entries(materials).find(([name]) => document.body.classList.contains(name))?.[1]
-      ?? [[0.012, 0.085, 0.05], [0.035, 0.38, 0.23], [0.90, 0.76, 0.24], [0.86, 0.80, 0.42], [0.62, 1.0, 1.0]];
-    let dpr = 1, slow = 0;
+      ?? { deep: [0.006, 0.050, 0.030], body: [0.03, 0.50, 0.27], glint: [0.98, 0.80, 0.24], cool: [0.00, 0.30, 0.34], bone: [0.66, 0.74, 0.36], grain: [1.0, 1.0, 1.0] };
+    let dpr = 1, slow = 0, grown = 0, flow = 0, passed = scrollY;
     // Without the surface the page is plain paper again.
     const leave = () => {
       layers.splice(layers.indexOf(layer), 1); surface.remove();
@@ -443,7 +600,7 @@ void main() {
         layer.draw(0);
       },
       quality: 1,
-      draw(dt) {
+      draw(dt = 0) {
         // Slower devices get a coarser pool first, and none at all if that is not enough.
         slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 1);
         if (slow > 24) {
@@ -460,27 +617,54 @@ void main() {
         // words never leave their ground, however late the next frame comes.
         pool.style.transform = `translateY(${top - OVER}px)`;
         gl.uniform1f(names.over, OVER);
+        gl.uniform1f(names.growth, 1 - (1 - grown) ** 3);
         gl.uniform2f(names.area, words.wide, words.page);
+        // The midrib keeps its place on the screen. Wide screens see the leaf larger,
+        // small ones see more of it.
+        const zoom = Math.min(1, LEAF.wide / width) * (width > 620 ? 1 : 1.5);
+        gl.uniform2f(names.leaf, 0.62 * (LEAF.wide - width * zoom), zoom);
         gl.uniform3fv(names.paper, paper);
-        gl.uniform3fv(names.faint, night ? [0.05, 0.10, 0.12] : [0.02, 0.085, 0.10]);
+        gl.uniform3fv(names.faint, night ? [0.035, 0.08, 0.09] : [0.02, 0.07, 0.065]);
+        gl.uniform3fv(names.night, ground);
+        gl.uniform4f(names.stage, box?.top ?? 0, box?.height ?? 1, width > 620 ? 0 : 1, box ? home ? 2 : 1 : 0);
+        // A small screen has short waves; they may not fold the lines over each other.
+        gl.uniform1f(names.heave, Math.min(44, cell * 3.4));
         gl.uniform3f(names.fall, width > 620 ? 18 : 10, width > 620 ? 235 : 96, box ? box.bottom + top : -999);
         const rail = list?.getBoundingClientRect();
         if (rail) gl.uniform4f(names.list, rail.left + rail.width / 2, rail.top + rail.height / 2, rail.width / 2, rail.height / 2);
         else gl.uniform4f(names.list, -9999, -9999, 0, 0);
+        const sitter = person?.getBoundingClientRect();
+        if (sitter) gl.uniform4f(names.figure, sitter.left + sitter.width / 2, sitter.top + sitter.height / 2, sitter.width / 2, sitter.height / 2);
+        else gl.uniform4f(names.figure, -9999, -9999, 0, 0);
         gl.uniform2f(names.size, pool.width, pool.height);
         gl.uniform2f(names.centre, width * (box ? home && width > 620 ? 0.79 : 0.62 : 0.86), box ? box.top + box.height * (width > 620 ? 0.72 : 0.4) : -scrollY - 120);
         gl.uniform4fv(names.map, map);
         gl.uniform1f(names.dpr, dpr);
         gl.uniform1f(names.pitch, width > 620 ? 7.6 : 6.2);
-        // Scrolling pumps the rings outward, faster than the page itself moves.
+        // Scrolling pumps the rings outward, but never by more than a quarter of a
+        // line between two frames: beyond that they would seem to run backwards.
+        flow += Math.max(-2.6 * dt, Math.min(2.6 * dt, (top - passed) * 0.004)); passed = top;
         gl.uniform1f(names.top, top);
-        gl.uniform1f(names.flow, reduced.matches ? 0 : (scrollY * 0.004) % 1000);
-        ["deep", "body", "glint", "bone", "grain"].forEach((name, k) => gl.uniform3fv(names[name], material[k]));
+        gl.uniform1f(names.flow, reduced.matches ? 0 : flow);
+        for (const name of ["deep", "body", "glint", "cool", "bone", "grain"]) gl.uniform3fv(names[name], material[name]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
     };
     pool.addEventListener("webglcontextlost", leave);
     layers.push(layer);
+    // The veins arrive a moment later and grow in; everything else is there at once.
+    chart().then((pieces) => {
+      lay(gl, pieces);
+      gl.viewport(0, 0, pool.width, pool.height);
+      if (reduced.matches) { grown = 1; rest(); return; }
+      const start = performance.now();
+      const grow = (now) => {
+        grown = Math.min(1, Math.max(0, (now - start) / 1400));
+        if (!awake) layer.draw(0);
+        if (grown < 1 && layers.includes(layer)) requestAnimationFrame(grow);
+      };
+      requestAnimationFrame(grow);
+    }).catch(() => { /* no veins this time: the ridges stand alone */ });
     return true;
   };
 
@@ -491,11 +675,11 @@ uniform vec4 map, box, crop;
 uniform float high, bend;
 uniform sampler2D world, level;
 out vec4 colour;
-float at(vec2 p) { return texture(level, p * map.xy + map.zw).r; }
+${POND}
 void main() {
   vec2 uv = vec2(gl_FragCoord.x, high - gl_FragCoord.y) / vec2(box.w, high);
   vec2 p = box.xy + uv * vec2(box.z, box.z * high / box.w);
-  vec2 slope = vec2(at(p + vec2(6, 0)) - at(p - vec2(6, 0)), at(p + vec2(0, 6)) - at(p - vec2(0, 6)));
+  vec2 slope = pond(p).ba;
   uv += slope * bend / box.z * vec2(1.0, box.w / high);
   vec4 c = texture(world, crop.xy + uv * crop.zw, -0.6);
   float shine = clamp(1.0 + 1.6 * (slope.x * 0.5 - slope.y), 0.45, 1.9);

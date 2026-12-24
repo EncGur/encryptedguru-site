@@ -4,6 +4,7 @@ styles.css
 main.js
 hero.js
 ripple.js
+leaf.bin
 hero-engraving.webp
 hero-engraving-tall.webp
 engraving-rosette.webp
