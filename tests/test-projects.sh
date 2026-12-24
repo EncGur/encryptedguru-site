@@ -103,11 +103,11 @@ ok "Recommendations keeps variable-yield and exit-path boundaries" sh -c 'grep -
 ok "Recommendations distinguishes Fluid Lend from Fluid Lite" grep -q 'Fluid Lite is a separate vault product' recommendations/index.html
 ok "Recommendations page links the official Rabby control entry" grep -q 'href="https://rabby.io/"' recommendations/index.html
 ok "Homepage features the Fluid stablecoin-lending entry" grep -q 'href="/recommendations/#fluid"' index.html
-ok "Homepage labels Fluid as stablecoin lending" grep -q '01 / STABLECOIN LENDING' index.html
+ok "Homepage labels Fluid as stablecoin lending" grep -q '>Stablecoin lending<' index.html
 ok "Homepage exposes the compact operating-principles rail" grep -q 'class="hero-signal-row"' index.html
 ok "Homepage keeps the source-first principle visible" grep -q 'Source first' index.html
-ok "Recommendations desktop entry grid has four columns" grep -q 'grid-template-columns: repeat(4, minmax(0, 1fr));' styles.css
-ok "Recommendations tablet entry grid has two columns" grep -q 'grid-template-columns: repeat(2, minmax(0, 1fr));' styles.css
+ok "Recommendations entries read as rows: name, terms, action" sh -c "sed -n '/^\\.recommendation-card {/,/^}/p' styles.css | grep -q 'grid-template-columns: 4fr 5fr 3fr;'"
+ok "Recommendations tablet entries keep every field in one column" sh -c "sed -n '/^@media (max-width: 860px) {/,/^}/p' styles.css | grep -q '.recommendation-card > \.referral-value, .recommendation-card > \.button, .recommendation-card > small { grid-column: 1 / -1;'"
 ok "Recommendations mobile entry grid returns to one column" sh -c 'sed -n "/@media (max-width: 520px)/,/^}/p" styles.css | grep -q "grid-template-columns: 1fr;"'
 ok "Homepage labels the capital map as a research framework" grep -q 'not a prescribed stack' index.html
 ok "Homepage scopes its first-party tracking claim" grep -q 'No first-party tracking' index.html
@@ -141,9 +141,9 @@ ok "Plasma links the decision frame to the Playbook" grep -q 'href="/playbook/#r
 ok "Aave links the decision frame to the Playbook" grep -q 'href="/playbook/#record"' aave/index.html
 ok "Decision frame CSS is present" grep -q '^\.decision-frame {' styles.css
 ok "Homepage proof rail CSS is present" grep -q '^\.hero-signal-row {' styles.css
-ok "Plasma title action CSS is present" grep -q '^\.plasma-page \.page-title-actions {' styles.css
-ok "Research titles use the centered hero rhythm" sh -c "sed -n '/Keep the research title and its portrait/,/media (max-width: 520px)/p' styles.css | grep -q 'align-items: center;'"
-ok "Page-title review notes keep metadata sizing" grep -q '^\.page-title p\.review-note {' styles.css
+ok "Plasma title action CSS is present" grep -q '^\.page-title-actions {' styles.css
+ok "Research titles sit beside their portrait" sh -c "sed -n '/^\\.opener \\.page-title {/,/^}/p' styles.css | grep -q 'grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);'"
+ok "Page-title review notes keep metadata sizing" grep -q '^\.review-note, \.page-title p\.review-note, .*font: 400 0\.9375rem' styles.css
 ok "Minimal CSS defines the shared editorial frame" grep -q -- '--frame: min(1280px, 90vw);' styles.css
 ok "Minimal CSS defines the single background field" grep -q 'background: var(--bg);' styles.css
 ok "Minimal CSS declares one token source" test "$(grep -c '^:root {' styles.css)" -eq 1
@@ -151,32 +151,32 @@ ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-refresh-v14' "$page"; then
+  if grep -q 'styles.css?v=20261224-engraved-v1' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
 done
-ok "All pages use the current minimalist CSS cache version" test "$minimal_css_pages" -eq 16
+ok "All pages use the current CSS cache version" test "$minimal_css_pages" -eq 16
 ok "Recommendation buttons keep regular label sizing" sh -c '! grep -q "font-size: 0.8rem; padding-inline: 0.4rem" styles.css'
 ok "Minimal header uses no backdrop blur" sh -c "sed -n '/^\\.site-header,$/,/^}/p' styles.css | grep -q 'backdrop-filter: none;'"
 ok "Minimal menu surface has no drop shadow" sh -c '! grep -q "box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);" styles.css'
-ok "Copy control uses readable action type" grep -q '^\.copy-control { font: inherit; font-size: 0.875rem;' styles.css
-ok "Thesis navigation uses readable action type" grep -q '^\.thesis-toc a {.*font-size: 0.875rem;' styles.css
-ok "Homepage entry action uses readable action type" grep -q '^\.entry-feature-label {.*font-size: 0.875rem;' styles.css
-ok "Research card action uses readable action type" sh -c "sed -n '/^\\.card-link {/,/^}/p' styles.css | grep -q 'font-size: 0.875rem;'"
-ok "Playbook card action uses readable action type" grep -q '^\.playbook-model \.card-link .*font-size: 0.875rem;' styles.css
-ok "Metadata uses the shared 12px floor" grep -q -- '--meta-size: 0.75rem;' styles.css
-ok "Stylesheet has no sub-12px text declarations" sh -c '! grep -qE "font-size: 0\\.(6[0-9]|7[0-4])rem" styles.css'
-ok "Compact navigation keeps research links in More" sh -c "sed -n '/Keep the action surface readable/,/^}/p' styles.css | grep -q 'display: none;'"
-ok "Research title uses a shorter first-screen measure" grep -q 'min-height: clamp(440px, 56vh, 600px);' styles.css
-ok "Tablet research titles return to the first reading zone" sh -c "sed -n '/At tablet-width desktop layouts/,/Keep the action surface readable/p' styles.css | grep -q 'align-items: center;'"
-ok "Mobile grid children can shrink to the shared frame" sh -c "sed -n '/Let grid children shrink/,/At tablet-width desktop layouts/p' styles.css | grep -q '^\\.grid > \\*,'"
-ok "Mobile hero actions stack within the frame" sh -c "sed -n '/Let grid children shrink/,/At tablet-width desktop layouts/p' styles.css | grep -q 'flex-direction: column;'"
+ok "Copy control uses readable action type" grep -q '^\.copy-control { font: inherit; font-size: 0.9375rem;' styles.css
+ok "Thesis navigation uses readable action type" grep -q '^\.thesis-toc a {.*font-size: 1.125rem;' styles.css
+ok "Homepage entry action uses readable action type" grep -q '^\.entry-feature-label {.*font-size: 0.9375rem;' styles.css
+ok "Research card action uses readable action type" sh -c "sed -n '/^\\.card-link {/,/^}/p' styles.css | grep -q 'font-size: 0.9375rem;'"
+ok "Playbook card question uses readable type" grep -q '^\.tile \.card-link .*font-size: 1.0625rem;' styles.css
+ok "Metadata uses the shared 13px floor" grep -q -- '--meta-size: 0.8125rem;' styles.css
+ok "Stylesheet has no text declarations below 13px" sh -c '! grep -qE "(font-size: |font: ([a-z0-9]+ )?)0\\.([0-7][0-9]*|80?|81?)rem" styles.css'
+ok "Compact navigation keeps research links in More" sh -c "sed -n '/^@media (max-width: 860px) {/,/^}/p' styles.css | grep -q '^  .nav > a\\[href=./monero/.*display: none;' && sed -n '/^@media (max-width: 860px) {/,/^}/p' styles.css | grep -q '.nav-more-menu .mobile-research { display: inline-flex; }'"
+ok "Research openings stay within the first screen" grep -q 'min-height: min(44rem, 80vh);' styles.css
+ok "Tablet research openings leave room for the title" sh -c "sed -n '/^@media (max-width: 860px) {/,/^}/p' styles.css | grep -q 'height: min(110vw, 62vh);'"
+ok "Mobile grid tracks can shrink to the shared frame" sh -c "sed -n '/^@media (max-width: 860px) {/,/^}/p' styles.css | grep -q 'grid-template-columns: minmax(0, 1fr);'"
+ok "Mobile hero actions stack within the frame" sh -c "sed -n '/^@media (max-width: 520px) {/,/^}/p' styles.css | grep -q '.hero-actions, .page-title-actions { flex-direction: column;'"
 ok "Minimal CSS has no dormant five-column grid variant" sh -c '! grep -qE "grid\.five|grid five" styles.css'
 ok "Minimal CSS has no legacy panel or shadow tokens" sh -c '! grep -qE "var\(--(panel|shadow)" styles.css'
-ok "Aave keeps its flat purple referral boundary" grep -q 'background: #c6a9ff;' styles.css
+ok "Referral codes keep one flat panel that separates them from research" grep -q '^\.referral-card-action {.*background: var(--tint);' styles.css
 ok "Ordinary pages use the shared browser canvas color" sh -c '! grep -qiE "theme-color.*#(050706|090b09|0b0d0b)" index.html 404.html monero/index.html plasma/index.html aave/index.html docs/index.html labs/index.html labs/dsx-air/index.html infrastructure/index.html playbook/index.html contact/index.html projects/index.html projects/gmcp/index.html recommendations/index.html go/plasma-one/index.html thesis/index.html'
-ok "PWA colors use the shared browser canvas color" grep -q '"theme_color": "#0b100d"' site.webmanifest
-ok "PWA background uses the shared browser canvas color" grep -q '"background_color": "#0b100d"' site.webmanifest
+ok "PWA colors use the paper canvas color" grep -q '"theme_color": "#f2f3ef"' site.webmanifest
+ok "PWA background uses the paper canvas color" grep -q '"background_color": "#f2f3ef"' site.webmanifest
 ok "Plasma invite explains the app-store fallback" grep -q 'App-store fallback' go/plasma-one/index.html
 ok "Contact has a no-JavaScript email fallback" grep -Fq 'contact [at] encryptedguru [dot] com' contact/index.html
 ok "Projects page scopes the public source claim" grep -q 'public entry has a corresponding page or source record' projects/index.html
@@ -185,9 +185,13 @@ ok "Homepage maps the Rabby control surface" grep -q 'href="/infrastructure/#wal
 ok "Thesis defines the Fluid capital-productivity layer" grep -q 'id="capital-productivity"' thesis/index.html
 ok "Thesis defines the Rabby control-surface layer" grep -q 'id="control-surface"' thesis/index.html
 ok "Infrastructure page defines the Rabby wallet boundary" grep -q 'id="wallet-control"' infrastructure/index.html
-ok "Recommendations desktop grid defines four columns" grep -q 'grid-template-columns: repeat(4, minmax(0, 1fr));' styles.css
-ok "Homepage caps the ultrawide hero frame" sh -c "sed -n '/^\\.capital-hero {/,/^}/p' styles.css | grep -q 'width: min(1440px, 90vw);'"
-ok "No decorative canvas ships in the build" sh -c '! grep -rq "<canvas" dist && ! grep -q "ambient" main.js'
+ok "Recommendations entries stay one list, not side-by-side cards" grep -q '^\.recommendation-entry-grid { display: block;' styles.css
+ok "Homepage caps the ultrawide hero frame" sh -c "sed -n '/^\\.capital-hero {/,/^}/p' styles.css | grep -q 'calc((100vw - 1280px) / 2)'"
+ok "The only animated canvas is the homepage engraving" sh -c '! grep -rq "<canvas" dist && ! grep -q "canvas" main.js && test "$(grep -rl "/hero.js" dist --include=*.html)" = "dist/index.html"'
+ok "The engraving pauses, stops offscreen, and honors reduced motion" sh -c 'grep -q "data-toggle" index.html && grep -q "IntersectionObserver" hero.js && grep -q "visibilitychange" hero.js && grep -q "prefers-reduced-motion: reduce" hero.js'
+ok "The engraving has a still image and hidden controls without JavaScript" sh -c 'grep -q "<img src=\"/hero-engraving.webp" index.html && grep -q "data-engraving-controls.* hidden>" index.html'
+ok "Fonts are self-hosted and ship with their licences" sh -c 'grep -q "SIL Open Font License" dist/fonts/OFL-Literata.txt && grep -q "SIL Open Font License" dist/fonts/OFL-Schibsted-Grotesk.txt && ! grep -qE "@import|url\(\"?(https?:)?//" styles.css'
+ok "Pages carry no catalogue codes or numbered labels" sh -c '! grep -rqE "EG / [0-9]|>0[0-9]( /[^<]*)?<" dist --include=*.html'
 ok "Main script opts out of Rocket Loader before src" grep -q '<script data-cfasync="false" defer src="/main.js' index.html
 ok "Thesis page has its anchored chapters" sh -c 'grep -q "id=\"capital-stack\"" thesis/index.html && grep -q "id=\"method\"" thesis/index.html'
 ok "Capital Operating System page exists" test -f playbook/index.html

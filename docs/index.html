@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Docs - EncryptedGuru</title>
     <meta name="description" content="EncryptedGuru knowledge base and operating notes.">
-    <meta name="theme-color" content="#0b100d">
+    <meta name="theme-color" content="#f2f3ef">
     <link rel="canonical" href="https://www.encryptedguru.com/docs/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -17,7 +17,9 @@
     <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
     <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v1">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,21 +33,18 @@
         <a href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs" aria-current="page">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs" aria-current="page">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
 
     <main class="page" id="main">
       <section class="page-title">
-        <div class="page-title-meta"><span>EG / 04 — KNOWLEDGE</span><a href="/">Overview <span aria-hidden="true">↗</span></a></div>
-        <p class="eyebrow">Knowledge base</p>
         <h1>Docs</h1>
         <p>Notes for systems that can be rebuilt, audited, and explained.</p>
       </section>
 
       <section class="section article" id="infrastructure-current">
-        <p class="eyebrow">Baseline</p>
         <h2>Current public systems boundary</h2>
         <p>
           EncryptedGuru publishes independent research on privacy, digital dollar rails, and
@@ -64,7 +63,6 @@
       </section>
 
       <section class="section article" id="production-verification">
-        <p class="eyebrow">Verification</p>
         <h2>Production Verification</h2>
         <p>
           Public infrastructure is treated as valid only after live checks pass from outside the
@@ -88,7 +86,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Runbook</p>
         <h2>First operating rules</h2>
         <ul class="clean-list">
           <li>Use domain-based email for infrastructure accounts.</li>
@@ -101,7 +98,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Change control</p>
         <h2>How public changes ship</h2>
         <p>
           A release starts with a small written intent, then source review, then deployment, then live

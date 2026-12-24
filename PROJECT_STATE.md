@@ -2,7 +2,29 @@
 
 Updated: 2026-12-24
 
-## 2026-12-24 evidence refresh (pull request, not deployed)
+## 2026-12-24 editorial redesign (pull request, not deployed)
+
+- Replaced the dark field, neon green, outlined cards, uppercase labels, and
+  numbering with a light editorial system on all 16 pages. Field notes open on a
+  dark tone taken from their portrait; the portrait files are unchanged.
+- Homepage: `hero.js` draws one WebGL 2 line field that settles into a
+  fingerprint, a coin rosette, an aperture, and a current (identity, capital,
+  control, flow). It has a pause control, stops offscreen and in hidden tabs,
+  halves its frame rate on touch devices, and lowers resolution when slow.
+  Reduced motion, no JavaScript, or no WebGL 2 leaves the still image.
+- The still images and `og-home.png` were captured from the same shader and
+  from `scripts/social-preview.svg`.
+- Content: a text, link, anchor, date, and copy-code comparison against the
+  previous build found only labels, numerals, and duplicate "Overview" links
+  removed. Security headers, CSP, and deployment files are unchanged.
+- `_headers` has no cache rule for `/fonts/*` or `/hero.js`; adding one is a
+  suggestion for the owner because deployment configuration was out of scope.
+- Includes the Monero page's Binance incident pointer, which was not yet
+  deployed when this work started.
+- The shared CSS version is `20261224-engraved-v1`.
+- Not verified: real phones, battery use, and browsers other than Chromium.
+
+## 2026-12-24 evidence refresh (deployed 2026-12-24)
 
 - Baseline: production HTML matched `main` at `98c5741` on 12 of 13 sampled
   routes; `/contact/` differed only as expected from edge email obfuscation.

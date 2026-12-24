@@ -7,19 +7,17 @@ Recommendations remains the first navigation entry. The capital framework
 also treats Rabby as an EVM control surface around the stack, separate from
 personal referral links and protocol claims.
 
-The interface follows a reduction-first visual system: one dark field, one
-green action accent, a single editorial content frame, hairline boundaries,
-and flat surfaces. These values are declared once in `styles.css`; topic
-images retain only the overlays needed for legibility and theme distinction.
-Images are reserved for the supplied brand and research subject visuals;
-decoration does not compete with the decision path.
+The interface is editorial: a light paper field, near-black ink, one serif for
+reading (Literata) and one sans for controls (Schibsted Grotesk), hairlines and
+flat tints instead of cards. Dark is reserved for openings. The homepage carries
+the site's only animation, a banknote-style line engraving drawn by `hero.js`
+over a still image. Tokens are declared once in `styles.css`. Fonts are
+self-hosted under the SIL Open Font License; `scripts/build-fonts.py` rebuilds
+the subsets and the licence texts ship in `fonts/`.
 
-The shared social image is rendered from `scripts/social-preview.svg` as
-`og-home.png` (1200 × 630). After editing the SVG, rasterize it with
-`sips -s format png scripts/social-preview.svg --out og-home.png` on macOS
-(or `rsvg-convert -w 1200 -h 630 scripts/social-preview.svg -o og-home.png` on
-Linux), then bump the `og-home.png?v=` value in the page metadata so new shares
-use the new art.
+The shared social image `og-home.png` (1200 × 630) is rendered from
+`scripts/social-preview.svg`. It uses the site fonts and the still engraving, so
+capture it in a browser that has loaded `styles.css` from the built site.
 
 Cache-busting rule: the production edge caches each versioned URL (`?v=`) it has
 ever served, so choose a version string that has never been requested from

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Aave - EncryptedGuru</title>
     <meta name="description" content="First-principles notes on Aave, onchain liquidity, collateral, health factors, liquidation, governance, and the Aave App referral boundary.">
-    <meta name="theme-color" content="#100c19">
+    <meta name="theme-color" content="#120e1f">
     <link rel="canonical" href="https://www.encryptedguru.com/aave/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -21,9 +21,11 @@
     <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
     <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v1">
   </head>
-  <body class="aave-page">
+  <body class="aave-page opener">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span></span><span>EncryptedGuru</span></a>
@@ -35,7 +37,7 @@
         <a aria-current="page" href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
@@ -43,8 +45,6 @@
     <main class="page" id="main">
       <section class="page-title aave-title">
         <div class="page-title-content">
-          <div class="page-title-meta"><span>EG / 03 — LENDING</span><a href="/">Overview <span aria-hidden="true">↗</span></a></div>
-          <p class="eyebrow">Onchain liquidity / research note</p>
           <h1>Aave</h1>
           <p>Aave the protocol, the Aave App the interface, and AAVE the governance token are related—but they are not the same claim. This page separates the market mechanics, the app entry, and the risks before any wallet signature.</p>
         </div>
@@ -53,8 +53,6 @@
             <source type="image/webp" srcset="/aave-hero-720.webp?v=20260903 720w, /aave-hero.webp?v=20260903 1086w" sizes="(max-width: 860px) min(100vw, 620px), 540px">
             <img src="/aave-hero.png?v=20261124-slim" alt="" width="1086" height="1448" decoding="async" fetchpriority="high">
           </picture>
-          <div class="page-title-visual-overlay"></div>
-          <span class="page-title-visual-caption">AAVE / ONCHAIN LIQUIDITY</span>
         </div>
       </section>
 
@@ -62,7 +60,6 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Current reading</p>
           <h2>Supply is not savings, and borrow capacity is not free liquidity.</h2>
         </div>
         <div class="source-note">
@@ -75,47 +72,46 @@
           <p>This is research and systems documentation, not financial, lending, tax, or investment advice. Rates, assets, networks, parameters, interfaces, and third-party services can change.</p>
           <p class="review-note"><strong>Documentation review:</strong> <time datetime="2026-12-24">24 Dec 2026</time>. The official changelog, V3 overview, MCP documentation, and Aave Labs announcements were re-read. The changelog lists no deployment newer than the V4 Base market dated 7 Oct 2026. This review corrects the V3 risk modes below: Aave V3.7 removed Isolation Mode and Siloed Borrowing. Live market parameters, rates, eligibility, and app behavior must be rechecked at action time.</p>
           <div class="hero-actions">
-            <a class="button primary" href="https://aave.com/docs">Read official Aave docs <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" href="https://aave.com/docs/reference/parameters">Open live parameters <span aria-hidden="true">↗</span></a>
+            <a class="button primary" href="https://aave.com/docs">Read official Aave docs&nbsp;<span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://aave.com/docs/reference/parameters">Open live parameters&nbsp;<span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
 
       <section class="section decision-frame" id="decision-frame" aria-labelledby="aave-decision-frame">
         <div class="decision-frame-intro">
-          <p class="eyebrow">Decision frame / before conviction</p>
           <h2 id="aave-decision-frame">Follow the position before you price the yield.</h2>
           <p>Aave becomes legible when the position is followed from supply to exit, with live risk parameters and wallet control kept separate from the interface.</p>
-          <a class="text-link" href="/playbook/#record">Open the capital decision record <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="/playbook/#record">Open the capital decision record&nbsp;<span aria-hidden="true">↗</span></a>
         </div>
         <div class="decision-frame-grid">
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">01 / Problem</span>
+            <span class="decision-frame-kicker">Problem</span>
             <h3>Onchain liquidity with conditions</h3>
             <p>Aave coordinates supply and borrow markets. The decision is whether the position's liquidity, risk, costs, and exit path justify its variable output.</p>
           </article>
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">02 / Layer</span>
+            <span class="decision-frame-kicker">Layer</span>
             <h3>Protocol / app / governance</h3>
             <p>Aave is the protocol, the Aave App is the interface, and AAVE is the governance token. A familiar app does not collapse those boundaries.</p>
           </article>
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">03 / Verified</span>
+            <span class="decision-frame-kicker">Verified</span>
             <h3>Mechanics, not live conditions</h3>
             <p>Official material now spans V3 reserves and V4 Hubs and Spokes. Rates, reserve or spoke parameters, addresses, liquidity, and app behavior still need current checks.</p>
           </article>
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">04 / Dependencies</span>
+            <span class="decision-frame-kicker">Dependencies</span>
             <h3>Contracts, oracle, market, network</h3>
             <p>Smart contracts, V3 reserves or V4 hubs and spokes, price data, collateral liquidity, liquidation rules, chain deployments, bridges, asset issuers, legal eligibility, RPCs, and wallet or frontend behavior shape the position.</p>
           </article>
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">05 / Control</span>
+            <span class="decision-frame-kicker">Control</span>
             <h3>Keys, approvals, position</h3>
             <p>You control the wallet key, approvals, and position actions. You do not control oracle output, governance changes, liquidation conditions, or market liquidity.</p>
           </article>
           <article class="decision-frame-item">
-            <span class="decision-frame-kicker">06 / Exit + review</span>
+            <span class="decision-frame-kicker">Exit + review</span>
             <h3>Repay, withdraw, re-check</h3>
             <p>Before action, verify the exact reserve, health factor, available liquidity, rate, network, recipient, and repayment or withdrawal route. Re-check before each material change.</p>
           </article>
@@ -124,36 +120,30 @@
 
       <section class="section recommendation-jump" aria-labelledby="aave-recommendations">
         <div>
-          <p class="eyebrow">Action layer</p>
           <h2 id="aave-recommendations">Ready to review the Aave App entry?</h2>
           <p>Open the disclosed referral entry only after checking the current official app, network, wallet permissions, market terms, and liquidation conditions. The referral is not evidence of protocol safety or yield.</p>
         </div>
-        <a class="button secondary" href="https://aave.com/app/r/999F66" target="_blank" rel="sponsored noopener noreferrer">Open Aave App <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="https://aave.com/app/r/999F66" target="_blank" rel="sponsored noopener noreferrer">Open Aave App&nbsp;<span aria-hidden="true">↗</span></a>
       </section>
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">First principles</p>
           <h2>What the official Aave material supports.</h2>
         </div>
         <div class="grid four">
           <article class="tile">
-            <span class="tile-kicker">01</span>
             <h3>Pooled liquidity</h3>
             <p>Suppliers and borrowers interact with smart-contract markets. A supplied asset can earn interest, while access to it remains subject to liquidity, reserve configuration, and the position's collateral state.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">02</span>
             <h3>Collateral first</h3>
             <p>Aave's core borrowing model is overcollateralized: supplied collateral supports a smaller borrowing position, with each reserve carrying its own thresholds, caps, and risk settings.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">03</span>
             <h3>Utilization moves rates</h3>
             <p>Interest rates respond to market utilization. Supplier yield is connected to borrower interest and reserve mechanics, so an advertised rate is a variable market output, not a fixed promise.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">04</span>
             <h3>Health factor is live</h3>
             <p>Collateral value, debt, oracle prices, and liquidation thresholds determine health. When a position falls below the relevant safety boundary, it may become eligible for liquidation.</p>
           </article>
@@ -162,27 +152,22 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Architecture</p>
           <h2>Aave is a stack of trust boundaries, not one riskless balance.</h2>
         </div>
         <div class="verification-list">
           <div>
-            <span>01</span>
             <strong>Contracts and reserves</strong>
             <p>V3 markets expose reserve-level configuration; V4 organizes shared liquidity in Hubs connected to Spokes with their own assets and risk parameters. The exact version, deployment, asset, network, and current parameter matter more than a familiar interface.</p>
           </div>
           <div>
-            <span>02</span>
             <strong>Oracles and prices</strong>
             <p>Collateral valuation and liquidation logic depend on price data. Oracle behavior, asset liquidity, market conditions, and stale or unexpected prices are part of the position's security model.</p>
           </div>
           <div>
-            <span>03</span>
             <strong>Risk controls</strong>
             <p>E-Mode changes which assets and positions can interact. Aave V3.7, whose rollout the changelog marks complete on 29 May 2026, removed Isolation Mode and Siloed Borrowing and added isolated E-Mode categories. Aave's docs note that some V3 instances may still run V3.6 with the older modes, so check the deployed version, not only the docs.</p>
           </div>
           <div>
-            <span>04</span>
             <strong>Network and interface</strong>
             <p>Chain deployments, bridges, wallets, RPC providers, frontends, and account abstractions add separate failure and custody boundaries. “Aave” does not erase the risk of the route used to reach it.</p>
           </div>
@@ -190,29 +175,27 @@
       </section>
 
       <section class="section article" id="market-expansion">
-        <p class="eyebrow">Market expansion / asset boundaries</p>
         <h2>One protocol name now spans very different collateral and chain risks.</h2>
         <p>Aave's documentation changelog lists V4 instances on Arc (16 Sep 2026) and Base (7 Oct 2026). The Base entry describes an Equities Hub with the same seven tokenized equities that Aave Labs separately announced as collateral. These are distinct deployments and asset models, not a single interchangeable market.</p>
-      <p>V3 and V4 are also separate protocols with separate positions. On 17 Dec 2026 Aave Labs announced Aave Migrate, which moves eligible positions from V3 to V4 and runs in that direction only. A migrated position sits under different contracts, parameters, and liquidity, so review it as a new decision. <a class="text-link" href="https://aave.com/blog/aave-migrate" target="_blank" rel="noopener noreferrer">Read the Aave Migrate guide <span aria-hidden="true">↗</span></a></p>
+      <p>V3 and V4 are also separate protocols with separate positions. On 17 Dec 2026 Aave Labs announced Aave Migrate, which moves eligible positions from V3 to V4 and runs in that direction only. A migrated position sits under different contracts, parameters, and liquidity, so review it as a new decision. <a class="text-link" href="https://aave.com/blog/aave-migrate" target="_blank" rel="noopener noreferrer">Read the Aave Migrate guide&nbsp;<span aria-hidden="true">↗</span></a></p>
         <div class="grid two">
           <article class="tile compact">
             <h3>Arc / V4 market</h3>
             <p>Aave's documentation changelog records the Arc instance as activated on 16 Sep 2026, with a Core Hub and Main and Forex Spokes listing USDC, EURC, cirBTC, and WETH. Verify current caps, parameters, governance controls, and network assumptions in the live market rather than carrying them across from Ethereum or Avalanche.</p>
-            <a class="text-link" href="https://aave.com/docs/resources/changelog" target="_blank" rel="noopener noreferrer">Check Aave's deployment changelog <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://aave.com/docs/resources/changelog" target="_blank" rel="noopener noreferrer">Check Aave's deployment changelog&nbsp;<span aria-hidden="true">↗</span></a>
           </article>
           <article class="tile compact">
             <h3>Base / tokenized equity collateral</h3>
             <p>Aave Labs says seven Coinbase tokenized U.S. technology stocks can be posted as collateral to borrow USDC in a dedicated V4 Equities Hub. The announcement describes certificates issued by Coinbase Onchain SPV, with underlying shares held by Alpaca Securities in segregated accounts in the issuer's name; availability is limited to eligible non-U.S. persons and jurisdictions. This is not the same as a wallet holding unrestricted, directly transferable shares.</p>
             <p>The announcement also describes Chainlink 24/5 equity feeds that retain the last published price while U.S. markets are closed, and reserve pauses for corporate actions. Continuous onchain access therefore does not mean continuously refreshed equity pricing or uninterrupted position changes.</p>
             <p>Aave's changelog dates the Base market 7 Oct 2026: an Equities Hub with a MAG7 Spoke listing USDC and the seven tokenized equities. The announcement describes the equities as collateral-only at launch and says more tokens and GHO as a borrowable asset are expected, subject to governance and risk review. Those are stated intentions, not live features.</p>
-            <a class="text-link" href="https://aave.com/blog/coinbase-tokenized-stocks" target="_blank" rel="noopener noreferrer">Read Aave Labs' market description and disclosures <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://aave.com/blog/coinbase-tokenized-stocks" target="_blank" rel="noopener noreferrer">Read Aave Labs' market description and disclosures&nbsp;<span aria-hidden="true">↗</span></a>
           </article>
         </div>
         <p class="source-note"><strong>Evidence boundary:</strong> these are deployment and product descriptions published by Aave Labs/Aave documentation, not independent legal, issuer, custodian, oracle, or market-depth audits. Check the exact asset, jurisdiction, live oracle state, collateral factor, supply/borrow caps, and exit path before acting.</p>
       </section>
 
       <section class="section article" id="account-architecture">
-        <p class="eyebrow">Aave App / account architecture</p>
         <h2>Recovery improves access and adds dependencies to the control path.</h2>
         <p>Aave Labs describes the App as self-custodial. Its published design combines a device-created signer key, encrypted backup, and a smart contract account. That is a different trust path from connecting a wallet directly to the Aave protocol.</p>
         <div class="grid three">
@@ -231,26 +214,24 @@
         </div>
         <p>Aave Labs opened the App to everyone on iOS and Android on 25 Nov 2026. On 23 Dec it added bank transfers for eligible U.S. users through virtual accounts provided by Bridge. Aave states that it is not a bank, that funds are not insured by any government agency, and that rates are variable and not guaranteed. Plasma's disclosures name the same provider for Plasma One account services, so the two entries are not fully independent at the bank-transfer layer. Read the <a class="text-link" href="https://aave.com/blog/aave-app-launch" target="_blank" rel="noopener noreferrer">App launch</a> and <a class="text-link" href="https://aave.com/blog/virtual-accounts" target="_blank" rel="noopener noreferrer">bank-transfer</a> announcements.</p>
       <p class="source-note"><strong>Evidence boundary:</strong> this summarizes Aave Labs' account-design article published 15 Sep 2026 and its later launch announcements. It is not an independent cryptographic, privacy, or recovery audit; confirm the current flow and permissions in the App before use.</p>
-        <a class="text-link" href="https://aave.com/blog/how-aave-accounts-work" target="_blank" rel="noopener noreferrer">Read Aave Labs' account architecture explanation <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://aave.com/blog/how-aave-accounts-work" target="_blank" rel="noopener noreferrer">Read Aave Labs' account architecture explanation&nbsp;<span aria-hidden="true">↗</span></a>
       </section>
 
       <section class="section split" id="assistant-authorization" aria-labelledby="aave-assistant-title">
         <div>
-          <p class="eyebrow">Assistant tooling / authorization</p>
           <h2 id="aave-assistant-title">An assistant can prepare a transaction; your wallet still needs to authorize it.</h2>
           <p>Aave Labs' official MCP server reads V3 and V4 data and prepares unsigned transactions. Its article says the user's wallet signs. That keeps signing with the user, but does not certify the assistant's interpretation, the transaction inputs, or the endpoint.</p>
           <p>Review the exact network, account, contract, asset, amount, recipient, permissions, and expected position change in the wallet. A simulation is a useful preview, not a guarantee of execution or safety.</p>
-          <a class="text-link" href="https://aave.com/docs/mcp" target="_blank" rel="noopener noreferrer">Read the official MCP documentation <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://aave.com/docs/mcp" target="_blank" rel="noopener noreferrer">Read the official MCP documentation&nbsp;<span aria-hidden="true">↗</span></a>
         </div>
         <div class="verification-list">
-          <div><span>01</span><strong>Read</strong><p>Confirm the live market, reserve or spoke, rates, caps, and position data.</p></div>
-          <div><span>02</span><strong>Prepare</strong><p>Inspect the unsigned transaction and simulate the expected effect where supported.</p></div>
-          <div><span>03</span><strong>Authorize</strong><p>Use the wallet as the final control surface; never sign from an unreviewed prompt alone.</p></div>
+          <div><strong>Read</strong><p>Confirm the live market, reserve or spoke, rates, caps, and position data.</p></div>
+          <div><strong>Prepare</strong><p>Inspect the unsigned transaction and simulate the expected effect where supported.</p></div>
+          <div><strong>Authorize</strong><p>Use the wallet as the final control surface; never sign from an unreviewed prompt alone.</p></div>
         </div>
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Position lifecycle</p>
         <h2>The transaction is only one moment in the position.</h2>
         <p>A safe reading follows the complete lifecycle: what enters the market, what backs the debt, which live variables can move, and what action restores or exits the position.</p>
         <div class="grid three">
@@ -278,35 +259,30 @@
         <div class="referral-card-action">
           <span class="referral-code-label">Referral path</span>
           <strong class="referral-code">999F66</strong>
-          <a class="button primary" href="https://aave.com/app/r/999F66" target="_blank" rel="sponsored noopener noreferrer">Open Aave App <span aria-hidden="true">↗</span></a>
+          <a class="button primary" href="https://aave.com/app/r/999F66" target="_blank" rel="sponsored noopener noreferrer">Open Aave App&nbsp;<span aria-hidden="true">↗</span></a>
           <p class="referral-disclosure">Personal referral link from EncryptedGuru. Aave determines eligibility, supported networks, market parameters, fees, app behavior, and any referral treatment. Never approve an unknown spender or sign a transaction without independently checking the exact domain, chain, contract, amount, and recipient.</p>
         </div>
       </section>
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">Risk surface</p>
           <h2>Audits lower uncertainty; they do not remove risk.</h2>
         </div>
         <p class="wide-copy">Aave's own risk material identifies multiple layers: smart-contract vulnerabilities, oracle behavior, collateral and liquidity conditions, bad debt, networks, and bridges. External reviews and a bug bounty are useful controls, but neither turns a live protocol position into a guaranteed outcome.</p>
         <div class="grid four">
           <article class="tile">
-            <span class="tile-kicker">01</span>
             <h3>Smart contracts</h3>
             <p>Code can contain unknown defects, unexpected interactions, or governance-approved changes. Use the current security and changelog material for the exact deployment.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">02</span>
             <h3>Oracle and market risk</h3>
             <p>Price movement, thin liquidity, volatility, and oracle conditions can change collateral value and liquidation eligibility faster than a user expects.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">03</span>
             <h3>Liquidation and bad debt</h3>
             <p>Liquidation is a protocol mechanism, not a support promise. Market gaps, collateral correlation, caps, and liquidity can affect recovery and losses.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">04</span>
             <h3>Network and bridge</h3>
             <p>A bridge, RPC, wallet, frontend, or wrong-chain transaction can introduce risks outside the core market contracts. Verify the route as well as the protocol.</p>
           </article>
@@ -315,22 +291,21 @@
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">AAVE / GHO / safety layer</p>
           <h2>Protocol governance, stablecoin design, and protection mechanisms remain separate questions.</h2>
         </div>
         <div class="grid three">
           <article class="tile">
-            <span class="tile-kicker">01 / AAVE</span>
+            <span class="tile-kicker">AAVE</span>
             <h3>Governance is not ownership</h3>
             <p>Official documentation describes AAVE as the native governance token, with AAVE and stkAAVE holders able to vote or delegate. Governance power is not a promise of price, yield, or value capture.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">02 / GHO</span>
+            <span class="tile-kicker">GHO</span>
             <h3>Stablecoin is not cash</h3>
             <p>GHO is described as an overcollateralized, native Aave stablecoin with governance, facilitators, and supply limits. Its design and current parameters still require independent review.</p>
           </article>
           <article class="tile">
-            <span class="tile-kicker">03 / UMBRELLA</span>
+            <span class="tile-kicker">Umbrella</span>
             <h3>Coverage is scoped</h3>
             <p>Aave documents Umbrella as a modular onchain mechanism for certain bad-debt coverage. Rewards, eligibility, slashing, and coverage boundaries are not the same as guaranteed insurance.</p>
           </article>
@@ -338,7 +313,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Operating rules</p>
         <h2>EncryptedGuru Aave discipline</h2>
         <ul class="clean-list">
           <li>Use the official Aave domains and current documentation for app access, network deployments, contract addresses, reserve parameters, and governance changes.</li>
@@ -352,7 +326,6 @@
 
       <section class="section">
         <div class="section-header">
-          <p class="eyebrow">Source path</p>
           <h2>Read the primary material in layers.</h2>
         </div>
         <div class="link-list">

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NVIDIA DSX Air Trial Log - EncryptedGuru</title>
     <meta name="description" content="Sanitized NVIDIA DSX Air trial log for network simulation, topology discipline, and rollback learning.">
-    <meta name="theme-color" content="#0b100d">
+    <meta name="theme-color" content="#f2f3ef">
     <link rel="canonical" href="https://www.encryptedguru.com/labs/dsx-air/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="EncryptedGuru">
@@ -17,7 +17,9 @@
     <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
     <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
+    <link rel="preload" href="/fonts/literata.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css?v=20261224-engraved-v1">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,21 +33,19 @@
         <a href="/aave/">Aave</a>
         <details class="nav-more">
           <summary>More <span aria-hidden="true">+</span></summary>
-          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs" aria-current="page">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
+          <div class="nav-more-menu" role="group" aria-label="More navigation"><a class="mobile-research" href="/thesis/" aria-label="Thesis">Thesis</a><a class="mobile-research" href="/monero/" aria-label="Monero">Monero</a><a class="mobile-research" href="/plasma/" aria-label="Plasma">Plasma</a><a class="mobile-research" href="/aave/" aria-label="Aave">Aave</a><a href="/docs/" aria-label="Docs">Docs</a><a href="/projects/" aria-label="Projects">Projects</a><a href="/labs/" aria-label="Labs" aria-current="page">Labs</a><a href="/infrastructure/" aria-label="Infrastructure">Infrastructure</a><a href="/playbook/" aria-label="Playbook">Playbook</a><a href="/contact/" aria-label="Contact">Contact</a></div>
         </details>
       </nav>
     </header>
 
     <main class="page" id="main">
       <section class="page-title">
-        <div class="page-title-meta"><span>EG / 06A — LAB LOG</span><a href="/labs/">Labs <span aria-hidden="true">↗</span></a></div>
-        <p class="eyebrow">Trial log</p>
+        <p class="page-title-meta"><a href="/labs/"><span aria-hidden="true">←</span> Labs</a></p>
         <h1>NVIDIA DSX Air</h1>
         <p>Network simulation notes for learning before production infrastructure changes.</p>
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Purpose</p>
         <h2>Use simulation to make topology decisions safer.</h2>
         <p>
           DSX Air is treated as a learning and validation environment, not as a production VPS. The
@@ -70,27 +70,22 @@
 
       <section class="section split">
         <div>
-          <p class="eyebrow">Experiment queue</p>
           <h2>Start with primitives, not architecture theater.</h2>
         </div>
         <div class="verification-list">
           <div>
-            <span>01</span>
             <strong>Inventory</strong>
             <p>Record the lab topology, node roles, image types, resource limits, and stop condition.</p>
           </div>
           <div>
-            <span>02</span>
             <strong>Baseline reachability</strong>
             <p>Confirm management access, link state, IP addressing, and basic routing before adding overlays.</p>
           </div>
           <div>
-            <span>03</span>
             <strong>Segmentation</strong>
             <p>Model separate user, lab, public-service, and management paths with explicit trust boundaries.</p>
           </div>
           <div>
-            <span>04</span>
             <strong>Failure drill</strong>
             <p>Break one dependency deliberately, document blast radius, recovery steps, and time to restore.</p>
           </div>
@@ -98,7 +93,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">First track</p>
         <h2>Cumulus Linux and EVPN foundations</h2>
         <p>
           The first network track stays close to primitives: switch roles, VLAN boundaries, routing
@@ -114,7 +108,6 @@
       </section>
 
       <section class="section article">
-        <p class="eyebrow">Recorded status</p>
         <h2>Trial state recorded on 2026-06-15</h2>
         <div class="stack-list">
           <div>
