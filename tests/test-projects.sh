@@ -213,6 +213,7 @@ ok "Thesis separates the Q3 attestation from the annual audit" grep -q "not a se
 ok "Thesis records the Tezos and Kava redemption deadline" grep -q "18 Dec 2027" thesis/index.html
 ok "Plasma does not present custom gas tokens as settled" grep -q "Treat it as unconfirmed until tested" plasma/index.html
 ok "Recommendations discloses the dated Binance incident with attribution" sh -c 'grep -q "compromised on 29 Oct 2026" recommendations/index.html && grep -q "own statements, not an independent review" recommendations/index.html'
+ok "Monero Binance entry points to the incident note" sh -c 'grep -q "hot-wallet compromise on 29 Oct 2026" monero/index.html && grep -q "href=\"/recommendations/#binance\"" monero/index.html'
 ok "Capital Operating System records its editorial review date" grep -q 'datetime="2026-09-07"' playbook/index.html
 ok "Capital Operating System links the current recommendations" grep -q 'href="/recommendations/"' playbook/index.html
 
