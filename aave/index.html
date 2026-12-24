@@ -21,7 +21,7 @@
     <link rel="icon" href="/eg-mark.ico?v=3" sizes="any">
     <link rel="apple-touch-icon" href="/eg-mark-180.png?v=3">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=20260930-monthly-v13">
+    <link rel="stylesheet" href="/styles.css?v=20261224-refresh-v14">
   </head>
   <body class="aave-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
             <div><dt>Reading rule</dt><dd>Live parameters and exact contract addresses before action</dd></div>
           </dl>
           <p>This is research and systems documentation, not financial, lending, tax, or investment advice. Rates, assets, networks, parameters, interfaces, and third-party services can change.</p>
-          <p class="review-note"><strong>Documentation review:</strong> <time datetime="2026-11-24">24 Nov 2026</time>. V3/V4 deployments, tokenized-equity collateral, and the Aave App account model were reviewed against the official changelog, which now also records a V4 Base market dated 7 Oct 2026. Documentation links were updated to the current <code>/docs/reference/</code> paths. Live market parameters, rates, eligibility, and app behavior must be rechecked at action time.</p>
+          <p class="review-note"><strong>Documentation review:</strong> <time datetime="2026-12-24">24 Dec 2026</time>. The official changelog, V3 overview, MCP documentation, and Aave Labs announcements were re-read. The changelog lists no deployment newer than the V4 Base market dated 7 Oct 2026. This review corrects the V3 risk modes below: Aave V3.7 removed Isolation Mode and Siloed Borrowing. Live market parameters, rates, eligibility, and app behavior must be rechecked at action time.</p>
           <div class="hero-actions">
             <a class="button primary" href="https://aave.com/docs">Read official Aave docs <span aria-hidden="true">↗</span></a>
             <a class="button secondary" href="https://aave.com/docs/reference/parameters">Open live parameters <span aria-hidden="true">↗</span></a>
@@ -179,7 +179,7 @@
           <div>
             <span>03</span>
             <strong>Risk controls</strong>
-            <p>E-Mode, Isolation Mode, and Siloed Borrowing change which assets and positions can interact. A risk control described in the docs is not a promise that every market exposes the same configuration.</p>
+            <p>E-Mode changes which assets and positions can interact. Aave V3.7, whose rollout the changelog marks complete on 29 May 2026, removed Isolation Mode and Siloed Borrowing and added isolated E-Mode categories. Aave's docs note that some V3 instances may still run V3.6 with the older modes, so check the deployed version, not only the docs.</p>
           </div>
           <div>
             <span>04</span>
@@ -193,6 +193,7 @@
         <p class="eyebrow">Market expansion / asset boundaries</p>
         <h2>One protocol name now spans very different collateral and chain risks.</h2>
         <p>Aave's documentation changelog lists V4 instances on Arc (16 Sep 2026) and Base (7 Oct 2026). The Base entry describes an Equities Hub with the same seven tokenized equities that Aave Labs separately announced as collateral. These are distinct deployments and asset models, not a single interchangeable market.</p>
+      <p>V3 and V4 are also separate protocols with separate positions. On 17 Dec 2026 Aave Labs announced Aave Migrate, which moves eligible positions from V3 to V4 and runs in that direction only. A migrated position sits under different contracts, parameters, and liquidity, so review it as a new decision. <a class="text-link" href="https://aave.com/blog/aave-migrate" target="_blank" rel="noopener noreferrer">Read the Aave Migrate guide <span aria-hidden="true">↗</span></a></p>
         <div class="grid two">
           <article class="tile compact">
             <h3>Arc / V4 market</h3>
@@ -228,7 +229,8 @@
             <p>The App uses Alchemy's Modular Account v2. Aave says the smart account can grant scoped permissions, including moving stablecoins into a vault after arrival; withdrawal destinations are pre-authorized. Check each permission and destination rather than treating “self-custody” as “no delegated action.”</p>
           </article>
         </div>
-        <p class="source-note"><strong>Evidence boundary:</strong> this summarizes Aave Labs' account-design article published 15 Sep 2026. It is not an independent cryptographic, privacy, or recovery audit; confirm the current flow and permissions in the App before use.</p>
+        <p>Aave Labs opened the App to everyone on iOS and Android on 25 Nov 2026. On 23 Dec it added bank transfers for eligible U.S. users through virtual accounts provided by Bridge. Aave states that it is not a bank, that funds are not insured by any government agency, and that rates are variable and not guaranteed. Plasma's disclosures name the same provider for Plasma One account services, so the two entries are not fully independent at the bank-transfer layer. Read the <a class="text-link" href="https://aave.com/blog/aave-app-launch" target="_blank" rel="noopener noreferrer">App launch</a> and <a class="text-link" href="https://aave.com/blog/virtual-accounts" target="_blank" rel="noopener noreferrer">bank-transfer</a> announcements.</p>
+      <p class="source-note"><strong>Evidence boundary:</strong> this summarizes Aave Labs' account-design article published 15 Sep 2026 and its later launch announcements. It is not an independent cryptographic, privacy, or recovery audit; confirm the current flow and permissions in the App before use.</p>
         <a class="text-link" href="https://aave.com/blog/how-aave-accounts-work" target="_blank" rel="noopener noreferrer">Read Aave Labs' account architecture explanation <span aria-hidden="true">↗</span></a>
       </section>
 
