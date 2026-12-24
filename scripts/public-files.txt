@@ -20,13 +20,16 @@ og-home.png
 monero-hero.png
 monero-hero.webp
 monero-hero-720.webp
+monero-person.webp
 plasma-hero.jpg
 plasma-hero.webp
 plasma-hero-720.webp
+plasma-person.webp
 plasma-invite.webp
 aave-hero.png
 aave-hero.webp
 aave-hero-720.webp
+aave-person.webp
 site.webmanifest
 robots.txt
 sitemap.xml

@@ -19,6 +19,8 @@ precision highp float;
 uniform vec2 size;
 uniform vec2 centre;
 uniform vec2 light;
+uniform vec2 turn;
+uniform float spill;
 uniform float scale;
 uniform float time;
 uniform vec4 form;
@@ -27,6 +29,7 @@ out vec4 colour;
 
 const float TAU = 6.2831853;
 const float LINES = 64.0;
+const float RELIEF = 0.14;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -69,9 +72,15 @@ vec4 flow(vec2 p) {
   return vec4(vec2(p.y * 0.8 + h), h * 1.3, 1.0);
 }
 
+// The portrait sheet: tone, outline, and relief side by side.
+float sheet(vec2 at, float panel) {
+  at = clamp(at, 0.004, 0.996);
+  return texture(portrait, vec2((at.x + panel) / 3.0, at.y)).r;
+}
+
 float engrave(float phase, float w) {
-  float d = abs(fract(phase * LINES) - 0.5) * 2.0;
-  float aa = max(length(vec2(dFdx(phase), dFdy(phase))) * LINES * 2.0, 1e-4);
+  float d = abs(fract(phase) - 0.5) * 2.0;
+  float aa = max(length(vec2(dFdx(phase), dFdy(phase))) * 2.0, 1e-4);
   return mix(smoothstep(aa, -aa, d - w), clamp(w, 0.0, 1.0), smoothstep(0.7, 1.6, aa));
 }
 
@@ -88,34 +97,65 @@ void main() {
   float near = smoothstep(1.0, 0.45, length((p - vec2(0.03, 0.02)) * vec2(1.25, p.y < 0.0 ? 0.55 : 1.0)));
   if (form.x < 1.0) f.xy = mix(f.xy, identity(p).xy, near);
 
+  // The person is a solid, not a print: what is nearer moves further when the
+  // view turns, and the lines ride over the brow, the nose, and the jaw.
+  vec2 at = vec2(0.53, 0.40) + p * vec2(1.0, -1.0) / 2.05;
+  vec2 view = turn * vec2(1.0, -1.0) * 0.042;
+  float high = sheet(at + view * 0.5, 2.0);
+  high = sheet(at + view * (high - 0.25), 2.0);
+  vec2 seen = at + view * (high - 0.25);
+  high = sheet(seen, 2.0);
+  vec2 inside = smoothstep(vec2(0.0), vec2(0.34, 0.06), at) * smoothstep(vec2(1.0), vec2(0.80, 0.94), at);
+  float outline = sheet(seen, 1.0), hold = inside.x * inside.y;
+  float person = smoothstep(0.56, 0.94, outline) * hold;
+  float tone = sheet(seen, 0.0);
+
   vec2 slope = vec2(dFdx(f.z), dFdy(f.z)) * scale;
   vec3 n = normalize(vec3(-slope, 0.9));
   vec3 l = normalize(vec3(light, 0.75));
   float lit = clamp(dot(n, l), 0.0, 1.0);
 
   // Engraving: tone comes from the swelling of each line, not from its colour.
-  float w = (0.05 + 0.66 * pow(lit, 2.2) + 0.20 * noise(p * 9.0) * form.x) * f.w;
-  // The portrait takes over the width of the same lines.
-  vec2 at = vec2(0.53, 0.40) + p * vec2(1.0, -1.0) / 2.05;
-  vec2 inside = smoothstep(vec2(0.0), vec2(0.34, 0.06), at) * smoothstep(vec2(1.0), vec2(0.80, 0.94), at);
-  at = clamp(at, 0.002, 0.998);
-  float tone = texture(portrait, at * vec2(0.5, 1.0)).r;
-  float person = texture(portrait, at * vec2(0.5, 1.0) + vec2(0.5, 0.0)).r * inside.x * inside.y;
-  w = mix(w * 0.8, 0.06 + 0.92 * pow(tone, 0.85), person);
-  lit = mix(lit, 0.15 + 0.95 * tone, person);
-  f.w = max(f.w, person);
-  float ink = max(engrave(f.x, w), engrave(f.y, w * (1.0 - 0.9 * person))) * smoothstep(0.0, 0.08, f.w);
+  float w = (0.05 + 0.66 * pow(lit, 2.2) + 0.20 * noise(p * 9.0) * form.x) * f.w * 0.8;
+  // The field falls into the person's shadow just behind the shoulder and hair.
+  w *= 1.0 - 0.62 * smoothstep(0.10, 0.46, outline) * hold;
+
+  float e = 0.006;
+  vec2 rise = vec2(sheet(seen + vec2(e, 0.0), 2.0) - sheet(seen - vec2(e, 0.0), 2.0),
+                   sheet(seen - vec2(0.0, e), 2.0) - sheet(seen + vec2(0.0, e), 2.0)) / (2.0 * e);
+  float shape = dot(normalize(vec3(-rise * 0.35, 1.0)), l) - l.z;
+  tone = clamp(tone * (1.0 + 0.40 * shape), 0.0, 1.0);
+
+  f.xy -= high * RELIEF * hold;
+  float skin = 0.07 + 0.66 * pow(tone, 0.80);
+  w = mix(w, skin, person);
+  lit = mix(lit, 0.12 + 0.98 * tone, person);
+  f.w = max(f.w, person * 0.085);
+  // Past the lower edge the same lines run on, as ink on the page: what was
+  // light becomes thin and what was dark becomes full.
+  float below = 1.0 - smoothstep(spill - 0.5, spill + 0.5, gl_FragCoord.y);
+  w = mix(w, mix(w * 0.8, 0.12 + 0.50 * (1.0 - tone), person), below);
+  float ink = max(engrave(f.x * LINES, w), engrave(f.y * LINES, w * (1.0 - person)));
+  // Light calls a second, finer cut in between the first, as an engraver would.
+  float room = length(vec2(dFdx(f.x), dFdy(f.x))) * LINES;
+  float fine = person * smoothstep(0.26, 0.80, tone) * smoothstep(0.30, 0.20, room) * (1.0 - below);
+  ink = max(ink, engrave(f.x * LINES + 0.5, fine * (skin - 0.28) * 0.95));
+  ink *= smoothstep(0.0, 0.08, f.w);
 
   // Colour-shifting ink: bronze where the relief faces the light, green, then
   // violet as it turns away.
   vec3 bone = vec3(0.92, 0.91, 0.86), bronze = vec3(0.80, 0.63, 0.45);
   vec3 green = vec3(0.45, 0.63, 0.57), violet = vec3(0.45, 0.46, 0.62);
-  float turn = n.x * 0.75 + n.y * 0.55 + 0.25 * noise(p * 0.9 + 11.0);
-  vec3 tint = mix(violet, green, smoothstep(-0.65, -0.05, turn));
-  tint = mix(tint, bronze, smoothstep(0.0, 0.5, turn));
+  float facing = n.x * 0.75 + n.y * 0.55 + 0.25 * noise(p * 0.9 + 11.0);
+  vec3 tint = mix(violet, green, smoothstep(-0.65, -0.05, facing));
+  tint = mix(tint, bronze, smoothstep(0.0, 0.5, facing));
   tint = mix(tint, bone, smoothstep(0.62, 0.96, lit) * 0.85);
 
-  colour = vec4(tint * (0.35 + 0.75 * lit) * ink, ink);
+  vec3 cut = tint * (0.35 + 0.75 * lit);
+  float fade = spill > 0.0 ? smoothstep(0.0, 1.0, gl_FragCoord.y / spill) : 1.0;
+  cut = mix(cut, vec3(0.42, 0.47, 0.44), below);
+  ink *= mix(1.0, 0.85 * fade, below);
+  colour = vec4(cut * ink, ink);
 }`;
 
 function engrave(canvas, portrait) {
@@ -131,18 +171,21 @@ function engrave(canvas, portrait) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
-  const at = Object.fromEntries(["size", "centre", "light", "scale", "time", "form"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(["size", "centre", "light", "turn", "spill", "scale", "time", "form"].map((name) => [name, gl.getUniformLocation(program, name)]));
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, portrait);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
   return (state) => {
-    const { width, height } = canvas;
+    const { width } = canvas;
+    const spill = state.spill, height = canvas.height - spill;
     const wide = width > height * 0.72;
-    gl.viewport(0, 0, width, height);
-    gl.uniform2f(at.size, width, height);
-    gl.uniform2f(at.centre, wide ? 0.78 : 0.54, wide ? 0.51 : 0.73);
+    gl.viewport(0, 0, width, canvas.height);
+    gl.uniform2f(at.size, width, canvas.height);
+    gl.uniform2f(at.centre, wide ? 0.78 : 0.54, (spill + height * (wide ? 0.51 : 0.73)) / canvas.height);
     gl.uniform1f(at.scale, wide ? height * 0.50 : Math.min(width * 0.62, height * 0.30));
     gl.uniform2f(at.light, state.light[0], state.light[1]);
+    gl.uniform2f(at.turn, state.turn[0], state.turn[1]);
+    gl.uniform1f(at.spill, spill);
     gl.uniform1f(at.time, state.time);
     gl.uniform4fv(at.form, state.form);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -151,7 +194,7 @@ function engrave(canvas, portrait) {
 
 async function start() {
   const portrait = new Image();
-  portrait.src = "/portrait-tone.webp?v=1";
+  portrait.src = "/portrait-tone.webp?v=2";
   try { await portrait.decode(); } catch { return; }
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -164,15 +207,17 @@ async function start() {
   const controls = hero.querySelector("[data-engraving-controls]");
   const choices = [...controls.querySelectorAll("[data-form]")];
   const toggle = controls.querySelector("[data-toggle]");
+  const still = hero.querySelector("picture");
   const pointer = [0, 0];
-  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6] };
+  const state = { time: 0, form: new Float32Array([1, 0, 0, 0]), light: [-0.45, 0.6], turn: [0, 0], spill: 0 };
   let from = 0, to = 0, held = 0, change = 1, paused = false, visible = false, frame = 0, last = 0;
   let quality = Math.min(devicePixelRatio || 1, PACE > 20 ? 1.5 : 2), slow = 0, patient = false;
 
   const resize = () => {
-    const box = hero.getBoundingClientRect();
+    const box = hero.querySelector(".engraving").getBoundingClientRect();
     canvas.width = Math.round(box.width * quality);
     canvas.height = Math.round(box.height * quality);
+    state.spill = Math.max(0, Math.round((box.height - hero.offsetHeight) * quality));
     draw(state);
   };
   const mark = () => choices.forEach((button, index) => button.setAttribute("aria-pressed", String(index === to)));
@@ -202,6 +247,9 @@ async function start() {
     state.form[to] += ease;
     state.light[0] += (-0.45 + 0.25 * Math.sin(state.time * 0.13) + pointer[0] * 0.5 - state.light[0]) * 0.04;
     state.light[1] += (0.6 + pointer[1] * 0.4 - state.light[1]) * 0.04;
+    // The head follows the pointer a little, and breathes when nobody is there.
+    state.turn[0] += (0.55 * Math.sin(state.time * 0.23) + pointer[0] * 0.9 - state.turn[0]) * 0.03;
+    state.turn[1] += (0.25 * Math.sin(state.time * 0.17) + pointer[1] * 0.6 - state.turn[1]) * 0.03;
     draw(state);
   };
   const run = () => {
@@ -228,11 +276,13 @@ async function start() {
   new ResizeObserver(resize).observe(hero);
   const consent = () => {
     canvas.hidden = reduced.matches;
+    if (reduced.matches) still.hidden = false;
     controls.hidden = reduced.matches;
     run();
   };
   reduced.addEventListener("change", consent);
-  canvas.addEventListener("webglcontextlost", () => { visible = false; run(); canvas.remove(); controls.hidden = true; });
+  canvas.addEventListener("webglcontextlost", () => { visible = false; run(); canvas.remove(); still.hidden = false; controls.hidden = true; });
+  canvas.addEventListener("animationend", () => { still.hidden = true; });
 
   hero.querySelector(".engraving").append(canvas);
   resize();

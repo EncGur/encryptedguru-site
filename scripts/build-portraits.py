@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 """Engrave the field-note portraits into their openings.
 
-The photograph and the line work are one picture: every line takes its colour
-and its width from the photograph underneath. Around the face the lines are so
-wide that they close into the untouched photograph; away from it they thin out
-until only the page ground is left. No pixel of the face is altered.
+Each opening has two layers in one register. Behind, the surroundings of the
+photograph are cut into lines that take their colour and width from it and
+follow the outline of the person. In front stands the person, untouched, until
+the coat goes over into the same lines at the lower edge.
+
+`scripts/portraits/` holds what the photographs do not: the outlines (from an
+open segmentation model) and, for the homepage, a height map (an open face-mesh
+model for the face, a rounded solid for the rest). No model is published.
 
 Requires numpy and Pillow. Usage: python3 scripts/build-portraits.py
 """
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
+GEOMETRY = ROOT / "scripts" / "portraits"
 
 
 def smooth(a, b, x):
@@ -50,98 +56,135 @@ def current(x, y, spec):
     return (y + 46 * np.sin(x / 260 + y / 520) + 22 * np.sin(x / 118 - y / 300 + 1)) / spec["pitch"]
 
 
+def fill_behind(photo, mask):
+    """The backdrop without the person, softly, for the lines that pass behind."""
+    a = np.asarray(photo, np.float32)
+    keep = np.asarray(mask.filter(ImageFilter.MaxFilter(15)), np.float32) / 255 < 0.02
+    soft = lambda v, r: np.asarray(Image.fromarray(v.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32)
+    result, done = np.where(keep[..., None], a, 0), keep.astype(np.float32)
+    for radius in (6, 18, 50, 130, 320):
+        weight = soft(keep * 255.0, radius)
+        colour = soft(np.where(keep[..., None], a, 0), radius) * 255 / np.maximum(weight, 1)[..., None]
+        k = smooth(8, 60, weight) * (1 - done)
+        result += colour * k[..., None]
+        done += k
+    return result / np.maximum(done, 1e-3)[..., None]
+
+
+def distance_from(mask):
+    """How far each point lies from the person, in photograph pixels."""
+    step = 6
+    small = mask.resize((mask.width // step, mask.height // step), Image.BILINEAR)
+    inside = np.asarray(small) > 127
+    points = np.argwhere(inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1)))
+    yy, xx = np.mgrid[0:small.height, 0:small.width]
+    best = np.full(inside.shape, 1e9, np.float32)
+    for y, x in points:
+        best = np.minimum(best, (yy - y) ** 2 + (xx - x) ** 2)
+    best = np.where(inside, 0, np.sqrt(best) * step).astype(np.float32)
+    for _ in range(6):  # soften the creases where two sides are equally near
+        p = np.pad(best, 1, "edge")
+        best = (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] + 2 * best) / 6
+    return np.asarray(Image.fromarray(best).resize(mask.size, Image.BICUBIC))
+
+
 def engrave(spec, tall):
+    """Two layers in one register: the engraved world, and the person before it."""
     photo = Image.open(ROOT / spec["source"]).convert("RGB")
+    mask = Image.open(GEOMETRY / f'{spec["name"]}-mask.png').convert("L")
     pw, ph = photo.size
     left, top, crop = spec["tall"] if tall else spec["wide"]
-    photo = photo.crop((0, 0, pw, ph - crop))
+    photo, mask = photo.crop((0, 0, pw, ph - crop)), mask.crop((0, 0, pw, ph - crop))
     ph -= crop
-    below = 170 if tall else 0
-    field = extend(photo, left, top, left if tall else 0, below)
-    h, w = field.shape[:2]
+    below = 60 if tall else spec.get("below", 0)
+    pad = (left, top, left if tall else 0, below)
+    world = extend(Image.fromarray(fill_behind(photo, mask).clip(0, 255).astype(np.uint8)), *pad)
+    person = extend(photo, *pad)
+    # Off the photograph the outline runs on downwards, but never sideways.
+    cut = np.pad(np.pad(np.asarray(mask, np.float32) / 255, ((0, below), (0, 0)), "edge"), ((top, 0), (left, pad[2])))
+    far = distance_from(Image.fromarray((cut * 255).astype(np.uint8)))
+    h, w = far.shape
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     x, y = xx - left, yy - top
 
-    phase = spec["lines"](x, y, spec)
+    # Close to the person the lines gather along the outline; further out they
+    # open into the rings or the current of the subject.
+    phase = spec["lines"](x, y, spec) - 3.2 * np.exp(-far / 90)
     gy, gx = np.gradient(phase)
     aa = np.maximum(np.hypot(gx, gy) * 1.1, 1e-4)
     distance = np.abs(phase - np.floor(phase) - 0.5)
+    ink = lambda width: np.clip((width * 0.5 - distance) / aa + 0.5, 0, 1)
 
-    # How completely the lines close: 1 is photograph, 0 is ground.
-    fx, fy, rx, ry = spec["face"]
-    dx, dy = (x - fx) / rx, (y - fy) / ry
+    header = 84 / 390 * w / h if tall else 84 / 905
+    quiet = 0.12 + 0.88 * smooth(header * 0.75, header * 1.6, yy / h)
+    light = (world @ np.array([0.3, 0.55, 0.15], np.float32)) / 255
+    light = np.clip(light / np.percentile(light, 92), 0, 1.1)
+    open_ = 1 - smooth(spec["reach"] * 0.10, spec["reach"], far)
+    open_ = open_ * smooth(0.27, 0.50, xx / w) if not tall else open_ * smooth(-0.02, 0.05, np.minimum(xx, w - xx) / w)
+    foot = 1 - (smooth(0.66, 0.99, yy / h) if tall else smooth(0.86, 1.0, yy / h))
+    width = open_ * (0.22 + 0.66 * light) * smooth(0, 0.10, yy / h) * (0.12 + 0.88 * foot)
+    end = smooth(0.0, 0.22, foot)  # lines taper to a hair before they stop
+    alpha = ink(width) * smooth(0.0, 0.10, open_) * quiet * end
+    # The person throws a soft shade on the lines right behind.
+    world = world * (1 - 0.45 * np.exp(-far / 26))[..., None]
+
+    # The person is the photograph, untouched, until the coat goes over into lines.
+    dark = 1 - np.clip((person @ np.array([0.3, 0.55, 0.15], np.float32)) / 255, 0, 1)
+    solid = 1 - (smooth(0.60, 0.80, yy / h + 0.02 * np.sin(x / 90)) if tall else smooth(0.70, 0.87, yy / h + 0.02 * np.sin(x / 90)))
+    lines = ink(np.maximum(solid * 1.6, (0.30 + 0.40 * dark) * (0.08 + 0.92 * foot)))
+    body = cut * np.maximum(lines, smooth(0.80, 1.0, solid)) * end
+    side = smooth(0, 0.10, x / pw) * (smooth(0, 0.10, (pw - x) / pw) if tall else 1)
+    body = body * side
+
+    def save(name, rgb, alpha, size, quality):
+        image = Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA").resize(size, Image.LANCZOS)
+        pixels = np.asarray(image).copy()
+        # The lines live in the alpha channel; a few steps are enough and weigh half.
+        pixels[..., 3] = np.round(pixels[..., 3] / 255 * 7) / 7 * 255
+        Image.fromarray(pixels, "RGBA").save(ROOT / name, "WEBP", quality=quality, alpha_quality=40, method=6)
+        print(name, size, (ROOT / name).stat().st_size)
+
     if tall:
-        reach = np.maximum(np.hypot(dx * 0.62, np.minimum(dy, 0)), 0)
-        close = 1 - smooth(0.95, 1.75, reach)
-        close *= 1 - smooth(ph * 0.70, ph + below * 0.9, y + 40 * np.sin(x / 210))
-        close *= smooth(-top, spec["head"], y + 10)
+        both = body + alpha * (1 - body)
+        rgb = (person * body[..., None] + world * (alpha * (1 - body))[..., None]) / np.maximum(both, 1e-3)[..., None]
+        save(f'{spec["name"]}-hero-720.webp', rgb, both, (840, round(840 * h / w)), 70)
     else:
-        reach = np.hypot(np.minimum(dx, 0), np.minimum(dy, 0) * 0.8)
-        close = 1 - smooth(1.0, 3.35, reach)
-        close *= smooth(-top * 0.9, spec["head"], y + 14 * np.sin(x / 160))
-    light = (field @ np.array([0.3, 0.55, 0.15], np.float32)) / 255
-    light = np.clip(light / np.percentile(light, 92), 0, 1.2)
-    width = close * (0.42 + 0.58 * light) + 0.62 * smooth(0.40, 0.98, close)
-    alpha = np.clip((width * 0.5 - distance) / aa + 0.5, 0, 1)
-    alpha = np.maximum(alpha, smooth(0.97, 1.0, close)) * smooth(0.0, 0.10, close)
-    # The navigation sits on the top band, so the lines fall quiet there.
-    header = 84 / 390 * w / h if tall else 84 / 790
-    alpha *= 0.14 + 0.86 * smooth(header * 0.75, header * 1.5, yy / h)
-
-    rgba = np.dstack([field, alpha * 255]).clip(0, 255).astype(np.uint8)
-    image = Image.fromarray(rgba, "RGBA")
-    size = (900, round(900 * h / w)) if tall else (round(1080 * w / h), 1080)
-    image = image.resize(size, Image.LANCZOS)
-    name = f'{spec["name"]}-hero{"-720" if tall else ""}.webp'
-    image.save(ROOT / name, "WEBP", quality=78, alpha_quality=60, method=6)
-    print(name, image.size, (ROOT / name).stat().st_size)
+        size = (round(1200 * w / h), 1200)
+        save(f'{spec["name"]}-hero.webp', world, alpha, size, 45)
+        save(f'{spec["name"]}-person.webp', person, body, size, 80)
 
 
 def tone_map():
-    """Homepage: how much light falls on the face, and where the person ends.
+    """Homepage: three panels the shader reads side by side.
 
-    The backdrop is pure orange, so the blue channel holds the person alone.
-    The shader reads the left half as tone and the right half as silhouette.
+    Tone (how much light falls on the person, with local contrast so the eyes
+    survive the engraving), outline with a soft halo outside it, and relief:
+    the shape of the face, so the lines can wrap around it.
     """
-    photo = Image.open(ROOT / "monero-hero.png").convert("RGB")
-    a = np.asarray(photo.filter(ImageFilter.GaussianBlur(2)), np.float32)
-    red, green, blue = a[..., 0], a[..., 1], a[..., 2]
-    backdrop = smooth(62, 100, red) * (1 - smooth(26, 46, blue))
-    person = Image.fromarray(((backdrop < 0.5) * 255).astype(np.uint8))
-    person = person.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
-    # The shaded neck is as orange as the backdrop, so it is outlined by hand.
-    ImageDraw.Draw(person).polygon([(468, 560), (862, 560), (800, 700), (782, 830), (880, 1000), (560, 1000), (488, 740)], fill=255)
-    ImageDraw.Draw(person).ellipse((416, 478, 500, 612), fill=255)
-    # Keep the region connected to the face, then close the gaps inside it.
-    seed = person.copy()
-    ImageDraw.floodfill(seed, (665, 420), 128)
-    body = Image.fromarray(((np.asarray(seed) == 128) * 255).astype(np.uint8))
-    body = body.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.MinFilter(25))
-    body = body.filter(ImageFilter.GaussianBlur(7)).point(lambda v: 255 if v > 127 else 0)
-    outside = Image.new("L", (body.width + 2, body.height + 1), 0)
-    outside.paste(body, (1, 1))
-    ImageDraw.floodfill(outside, (0, 0), 200)
-    body = Image.fromarray(((np.asarray(outside)[1:, 1:-1] != 200) * 255).astype(np.uint8))
-    light = 0.25 * red + 0.45 * green + 0.30 * blue
-    light = np.clip(light / 205, 0, 1) * 255
-    sheet = Image.new("L", (1280, 640))
-    sheet.paste(Image.fromarray(light.astype(np.uint8)).resize((640, 640), Image.LANCZOS), (0, 0))
-    sheet.paste(body.filter(ImageFilter.GaussianBlur(5)).resize((640, 640), Image.LANCZOS), (640, 0))
-    sheet.save(ROOT / "portrait-tone.webp", "WEBP", quality=70, method=6)
-    print("portrait-tone.webp", (ROOT / "portrait-tone.webp").stat().st_size)
+    side = 720
+    photo = Image.open(ROOT / "monero-hero.png").convert("RGB").resize((side, side), Image.LANCZOS)
+    light = np.asarray(photo, np.float32) @ np.array([0.25, 0.45, 0.30], np.float32) / 225
+    light = np.clip(light, 0, 1) ** 0.88
+    blur = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
+    light = np.clip(light + 0.28 * (light - blur(light, 18)) + 0.30 * (light - blur(light, 2)), 0, 1)
+    mask = np.asarray(Image.open(GEOMETRY / "monero-mask.png").convert("L").resize((side, side), Image.LANCZOS), np.float32) / 255
+    outline = np.where(mask > 0.02, 0.5 + 0.5 * mask, blur(mask, 26) * 0.9)
+    relief = np.asarray(Image.open(GEOMETRY / "monero-relief.png").convert("L").resize((side, side), Image.BICUBIC), np.float32) / 255
+    sheet = Image.fromarray((np.hstack([light, np.maximum(outline, blur(mask, 26) * 0.9), relief]) * 255).astype(np.uint8))
+    sheet.save(ROOT / "portrait-tone.webp", "WEBP", quality=80, method=6)
+    print("portrait-tone.webp", sheet.size, (ROOT / "portrait-tone.webp").stat().st_size)
 
 
 PORTRAITS = [
     dict(name="monero", source="monero-hero.png", lines=rings, centre=(632, 612), disc=578, pitch=17.0,
-         face=(665, 420, 330, 420), head=70, wide=(900, 170, 0), tall=(0, 250, 150)),
+         reach=820, below=130, wide=(900, 170, 0), tall=(0, 250, 40)),
     dict(name="plasma", source="plasma-hero.jpg", lines=current, pitch=15.0,
-         face=(480, 420, 215, 400), head=10, wide=(900, 190, 250), tall=(0, 250, 400)),
+         reach=620, below=0, wide=(820, 190, 100), tall=(0, 250, 330)),
     dict(name="aave", source="aave-hero.png", lines=rings, centre=(543, 560), disc=440, pitch=15.0,
-         face=(560, 520, 330, 460), head=60, wide=(900, 110, 260), tall=(0, 190, 420)),
+         reach=760, below=0, wide=(900, 110, 90), tall=(0, 190, 350)),
 ]
 
 if __name__ == "__main__":
-    for portrait in PORTRAITS:
-        engrave(portrait, False)
-        engrave(portrait, True)
+    with Pool(3) as pool:
+        pool.starmap(engrave, [(portrait, tall) for portrait in PORTRAITS for tall in (False, True)])
     tone_map()

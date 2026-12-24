@@ -21,12 +21,15 @@ Updated: 2026-12-24
   suggestion for the owner because deployment configuration was out of scope.
 - Includes the Monero page's Binance incident pointer, which was not yet
   deployed when this work started.
-- Portrait and line work are one picture. On the homepage the owner's portrait is
-  cut into the shader's lines (`portrait-tone.webp` holds its tone and outline)
-  and stays while the four forms change around it. On Monero, Plasma, and Aave
-  the photograph dissolves into lines that take their colour and width from it
-  (`scripts/build-portraits.py`); the pixels of the face are not altered. The
-  still image and the shader share one geometry, so the handover is unseen.
+- Portrait and line work are one picture, with depth. On the homepage the owner's
+  portrait is a relief: `portrait-tone.webp` holds tone, outline, and height, so
+  the shader's lines ride over the face and the head turns slightly with the
+  pointer. On Monero, Plasma, and Aave the surroundings of the photograph are
+  engraved (`*-hero.webp`) behind the person (`*-person.webp`); the lines follow
+  the outline, and recede a little on scroll. The pixels of the face are not
+  altered. Lines run past the dark opening onto the page. Phones get one merged
+  picture. Everything is built by `scripts/build-portraits.py` from the outlines
+  and the height map in `scripts/portraits/`, which are not published.
 - Dark appearance: follows the system, or is chosen in the More menu
   (`theme.js`; the choice stays in the browser's own storage and is removed when
   it matches the system). Without JavaScript the system setting still applies.
@@ -37,7 +40,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v4`.
+- The shared CSS version is `20261224-engraved-v5`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)
