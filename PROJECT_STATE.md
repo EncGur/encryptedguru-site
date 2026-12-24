@@ -25,8 +25,9 @@ Updated: 2026-12-24
   the shader's lines ride over the face and the head turns slightly with the
   pointer. On Monero, Plasma, and Aave the surroundings of the photograph are
   engraved (`*-hero.webp`) behind the person (`*-person.webp`); the lines follow
-  the outline, and recede a little on scroll. The pixels of the face are not
-  altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
+  the outline, and recede a little on scroll. A mouse sets the person and the
+  lines a few pixels apart (`main.js`); each moves as a whole and then rests. The
+  pixels of the face are not altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
   and the height map in `scripts/portraits/`, which are not published.
 - The page is one material (`ripple.js`). A small wave simulation, in page
   coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
@@ -74,7 +75,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v12`.
+- The shared CSS version is `20261224-engraved-v15`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

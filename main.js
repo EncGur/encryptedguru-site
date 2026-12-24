@@ -88,3 +88,46 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
     });
   });
 }
+
+// Research portraits: the person and the lines behind part by a few pixels as
+// the pointer crosses the opening. Each moves as a whole, so the picture itself
+// is never bent, and both come to rest on whole pixels so it stays sharp.
+const portrait = document.querySelector(".opener .page-title-visual");
+if (portrait) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // How far the lines go one way and the person the other, in pixels. Sideways
+  // both only ever move outward, so no gap opens at the edge of the window.
+  const REACH = [18, 10, 10, 6];
+  const now = [0, 0, 0, 0];
+  let goal = [0, 0, 0, 0], frame = 0, last = 0;
+  const place = () => {
+    portrait.style.setProperty("--behind", `${now[0]}px ${now[1]}px`);
+    portrait.style.setProperty("--front", `${now[2]}px ${now[3]}px`);
+  };
+  const step = (time) => {
+    const ease = 1 - Math.exp(-Math.min(50, Math.max(0, time - last)) / 170);
+    last = time;
+    let moving = false;
+    now.forEach((value, k) => {
+      const left = goal[k] - value;
+      if (Math.abs(left) < 0.06) now[k] = goal[k];
+      else { now[k] = value + left * ease; moving = true; }
+    });
+    place();
+    frame = moving ? requestAnimationFrame(step) : 0;
+  };
+  portrait.closest(".page-title").addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || still.matches) return;
+    const x = event.clientX / innerWidth, y = event.clientY / innerHeight * 2 - 1;
+    const whole = (value) => Math.round(value * devicePixelRatio) / devicePixelRatio;
+    goal = [REACH[0] * (1 - x), -REACH[1] * y, REACH[2] * x, REACH[3] * y].map(whole);
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+  }, { passive: true });
+  still.addEventListener("change", () => {
+    if (!still.matches) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    now.fill(0);
+    place();
+  });
+}

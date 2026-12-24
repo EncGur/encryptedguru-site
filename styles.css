@@ -471,6 +471,10 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 }
 /* With the living surface on, it passes behind the title and the person as well. */
 .has-water .opener .page-title { background: none; }
+/* The pointer sets the two depths a few pixels apart; the overhang stays inside the page. */
+.opener .page-title { overflow-x: clip; }
+.page-title-visual img, .page-title-visual canvas { translate: var(--behind, none); }
+.page-title-person { translate: var(--front, none); }
 .page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
 .page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
