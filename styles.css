@@ -337,7 +337,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 .latest-check { position: relative; width: var(--frame); margin: max(2.5rem, 7.5vw) auto 0; }
 .latest-check h2 { font: 620 1.0625rem/1.35 var(--sans); }
-.latest-check > p { max-width: 46rem; text-wrap: balance; margin-top: 0.75rem; font-size: clamp(1.375rem, 2.2vw, 1.875rem); line-height: 1.35; letter-spacing: -0.015em; }
+.latest-check > p { max-width: 48rem; text-wrap: balance; margin-top: 0.75rem; font-size: clamp(1.375rem, 2.2vw, 1.875rem); line-height: 1.35; letter-spacing: -0.015em; }
 .latest-check > .latest-check-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1.25rem; font: 500 0.9375rem/1.6 var(--sans); letter-spacing: 0; }
 .hero-signal-row {
   display: grid;
