@@ -9,7 +9,8 @@ globalThis.water = (() => {
   const SPEED = 0.23, KEEP = 0.991, RATE = 1 / 120;
   // The surface reaches this far past the screen above and below, in CSS pixels.
   const OVER = 140;
-  const surface = document.createElement("div"), pool = document.createElement("canvas");
+  const surface = document.createElement("div");
+  let pool = document.createElement("canvas");
 
   let width = 1, height = 1, cell = 12, cols = 1, rows = 1, level, speed, stir, sheet, shift = 0;
   let awake = false, frame = 0, last = 0, spare = 0, quiet = 0, scrolled = scrollY, travelled = 120, clock = 0;
@@ -547,13 +548,12 @@ void main() {
 
   let turn = () => {};
   // What a slow device settled on is kept for the visit, so the next page starts there
-  // instead of stuttering, or losing its surface, all over again.
+  // instead of stuttering all over again.
   const kept = (value) => {
-    try { if (value === undefined) return Number(sessionStorage.getItem("quality") ?? 1); sessionStorage.setItem("quality", value); } catch { /* measured on each page */ }
-    return 1;
+    try { if (value) sessionStorage.setItem("pace", value); return Number(sessionStorage.getItem("pace")) || 1; } catch { return 1; }
   };
+  let revived = 0;
   const page = () => {
-    if (!kept()) return false;
     surface.className = "water";
     surface.setAttribute("aria-hidden", "true");
     const gl = pool.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "low-power" });
@@ -601,36 +601,50 @@ void main() {
     };
     const material = Object.entries(materials).find(([name]) => document.body.classList.contains(name))?.[1]
       ?? { deep: [0.006, 0.050, 0.030], body: [0.03, 0.50, 0.27], glint: [0.98, 0.80, 0.24], cool: [0.00, 0.30, 0.34], bone: [0.66, 0.74, 0.36], grain: [1.0, 1.0, 1.0] };
-    let open = 0, aim = 0;
-    let dpr = 1, slow = 0, grown = 0, flow = 0, passed = scrollY;
-    // Without the surface the page is plain paper again.
-    const leave = () => {
-      layers.splice(layers.indexOf(layer), 1); surface.remove();
-      document.documentElement.classList.remove("has-water");
+    let open = document.documentElement.classList.contains("menu-open") ? 1 : 0, aim = open;
+    let dpr = 1, slow = 0, grown = 0, flow = 0, passed = scrollY, since = 0, laid = -1e6;
+    // Phones take the drawing away from pages in the background. It is laid again.
+    const lost = () => {
+      layers.splice(layers.indexOf(layer), 1);
+      pool.remove(); pool = document.createElement("canvas");
+      const again = () => {
+        if (document.hidden) { document.addEventListener("visibilitychange", again, { once: true }); return; }
+        if (++revived < 6 && page()) { height = 0; measure(); rest(); return; }
+        // Without the surface the page is plain paper.
+        surface.remove(); document.documentElement.classList.remove("has-water");
+      };
+      setTimeout(again, 300);
     };
     const layer = {
-      resize() {
-        // Never more than about four million pixels, whatever the screen.
-        dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (width * (height + 2 * OVER)))) * layer.quality;
+      resize() { layer.size(); layer.draw(0); },
+      size() {
+        // Never more than about four million pixels, whatever the screen. A slow device
+        // moves a coarser surface, but what comes to rest is always sharp.
+        const full = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (width * (height + 2 * OVER))));
+        dpr = layer.sharp ? full : Math.max(Math.min(full, 0.62), full * layer.quality);
         pool.width = Math.round(width * dpr); pool.height = Math.round((height + 2 * OVER) * dpr);
         pool.style.height = `${height + 2 * OVER}px`;
         gl.viewport(0, 0, pool.width, pool.height);
-        layer.draw(0);
       },
       quality: kept(),
+      sharp: true,
+      // dt is the time since the last frame, or 0 for the picture at rest.
       draw(dt = 0) {
-        // Slower devices get a coarser pool first, and none at all if that is not enough.
-        // Thirty frames a second, as in a phone's power saving, is not slow.
+        // Slower devices move a coarser surface, then draw it less often. It is never
+        // taken away. Thirty frames a second, as in power saving, is not slow.
         slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 24) {
-          slow = 0;
-          if (layer.quality < 0.5) { kept(0); leave(); return; }
-          kept(layer.quality *= 0.7); layer.resize(); return;
-        }
+        if (slow > 24 && layer.quality > 0.4) { slow = 0; kept(layer.quality *= 0.7); layer.sharp = true; }
+        const sharp = !dt || layer.quality === 1;
+        since += dt;
+        // The surface scrolls with the page and reaches past the screen, so a frame can
+        // be left out as long as its edge stays out of sight.
+        if (dt && layer.quality <= 0.4 && since < 0.1 && Math.abs(scrollY - laid) < OVER * 0.6) return;
+        if (layer.sharp !== sharp) { layer.sharp = sharp; layer.size(); }
         const box = opening?.getBoundingClientRect();
         if (home && !open && box.bottom > height + 40) { if (!layer.blank) { gl.clear(gl.COLOR_BUFFER_BIT); layer.blank = true; } return; }
         layer.blank = false;
         const map = level(), top = scrollY;
+        laid = top;
         if (words.dirty) upload();
         // The surface is set down where the page is now and scrolls with it, so the
         // words never leave their ground, however late the next frame comes.
@@ -665,7 +679,7 @@ void main() {
         gl.uniform1f(names.pitch, width > 620 ? 7.6 : 6.2);
         // Scrolling pumps the rings outward, but never by more than a quarter of a
         // line between two frames: beyond that they would seem to run backwards.
-        flow += Math.max(-2.6 * dt, Math.min(2.6 * dt, (top - passed) * 0.004)); passed = top;
+        flow += Math.max(-2.6 * since, Math.min(2.6 * since, (top - passed) * 0.004)); passed = top; since = 0;
         gl.uniform1f(names.top, top);
         gl.uniform1f(names.flow, reduced.matches ? 0 : flow);
         for (const name of ["deep", "body", "glint", "cool", "bone", "grain"]) gl.uniform3fv(names[name], material[name]);
@@ -682,13 +696,13 @@ void main() {
         const t = Math.min(1, Math.max(0, (now - start) / 620)), goal = on ? 1 : 0;
         if (aim !== goal || !layers.includes(layer)) return;
         open = from + (goal - from) * t * t * (3 - 2 * t);
-        if (!awake) layer.draw(0);
+        if (!awake) layer.draw(t < 1 ? 0.001 : 0);
         if (t < 1) requestAnimationFrame(move);
       };
       requestAnimationFrame(move);
     };
-    pool.addEventListener("webglcontextlost", leave);
-    layers.push(layer);
+    pool.addEventListener("webglcontextlost", lost);
+    layers.unshift(layer);
     // The veins arrive a moment later and grow in; everything else is there at once.
     chart().then((pieces) => {
       lay(gl, pieces);
@@ -700,7 +714,7 @@ void main() {
       const start = performance.now();
       const grow = (now) => {
         grown = Math.min(1, Math.max(0, (now - start) / 1400));
-        if (!awake) layer.draw(0);
+        if (!awake) layer.draw(grown < 1 ? 0.001 : 0);
         if (grown < 1 && layers.includes(layer)) requestAnimationFrame(grow);
       };
       requestAnimationFrame(grow);

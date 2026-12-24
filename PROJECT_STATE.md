@@ -49,9 +49,9 @@ Updated: 2026-12-24
   stay in place and change pigment, and the underline slides to the new title. The
   next page is fetched on hover or touch. Browsers without it, and reduced motion,
   change pages plainly.
-- A slow device gets a coarser surface, then none; the outcome is kept for the visit
-  (`sessionStorage`), so it is not measured again on every page. Thirty frames a second
-  does not count as slow.
+- A slow device moves a coarser surface and then draws it less often (`pace` in
+  `sessionStorage`); it is never taken away, and the picture at rest is always sharp.
+  A drawing context the system reclaims in the background is laid again.
 - The More menu has no panel: the page's words step back, the lines gather around the
   menu's words instead (`menu-open`), in the page's own pigment. Without the surface
   it is a flat sheet in the page tone.
