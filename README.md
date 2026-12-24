@@ -12,9 +12,11 @@ reading (Literata) and one sans for controls (Schibsted Grotesk), hairlines and
 flat tints instead of cards. A dark appearance follows the system or the More menu. The homepage carries
 a banknote-style line engraving drawn by `hero.js` over a still image. Scrolling,
 touch, and the pointer move one shared water surface (`ripple.js`) that the lines
-and drawings ride on, over a dense line field that fills every page behind the
-text; it stops by itself and can be turned off in the More menu. With reduced
-motion the field is a paler still pattern. Tokens are declared once in `styles.css`. Fonts are
+and drawings ride on. The page behind the text is one living material, drawn on
+the device: fine ridges with a lit and a shaded flank, pores, and leaf veins, in a
+pigment per subject. Text lies on straight-edged paper labels. The surface rests by
+itself, stands still with reduced motion, and can be turned off in the More menu,
+which leaves plain paper. Tokens are declared once in `styles.css`. Fonts are
 self-hosted under the SIL Open Font License; `scripts/build-fonts.py` rebuilds
 the subsets and the licence texts ship in `fonts/`.
 

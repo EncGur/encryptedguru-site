@@ -238,7 +238,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 /* The page's water (ripple.js): behind every word, visible where a wave passes. */
 .water { position: fixed; inset: 0 0 auto; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
-.still-water .water { display: none; }
+.still-water :is(.water, .labels) { display: none; }
+.labels { position: absolute; inset: 0 0 auto; z-index: -1; pointer-events: none; }
+.labels div { position: absolute; background: var(--bg); }
 
 /* ---------- Home: the engraving ---------- */
 
@@ -249,14 +251,14 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   min-height: max(640px, min(100vh, 1000px));
   min-height: max(640px, min(100svh, 1000px));
   padding: 8rem max(5vw, calc((100vw - 1280px) / 2)) 0;
-  background: var(--night);
+  background: #05120c;
   color: var(--bone);
 }
 .engraving {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 36%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 36%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.42) 34%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.42) 34%, #000 62%), linear-gradient(0deg, #000 82%, rgb(0 0 0 / 0.1) 95%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -411,7 +413,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 /* Field notes open on their own ink, taken from the portrait beside the title. */
 .monero-page { --tone: #160c08; }
-.plasma-page { --tone: #161b1a; }
+.plasma-page { --tone: #04121f; }
 .aave-page { --tone: #120e1f; }
 /* The portrait has no frame and two depths. Behind, the photograph's surroundings
    are cut into lines that follow the person's outline; in front stands the person.
@@ -426,6 +428,9 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   background: var(--tone);
   color: var(--bone);
 }
+/* With the living surface on, it passes behind the title and the person as well. */
+.has-water:not(.still-water) .opener .page-title { background: none; }
+.has-water:not(.still-water) .opener .page-title::before { content: ""; position: absolute; inset: 0; z-index: -1; -webkit-mask-image: linear-gradient(0deg, transparent, #000 5.5rem); mask-image: linear-gradient(0deg, transparent, #000 5.5rem); background: linear-gradient(180deg, var(--tone), transparent 26%), linear-gradient(88deg, var(--tone) 14%, color-mix(in srgb, var(--tone) 78%, transparent) 40%, transparent 72%); }
 .page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
 .page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
@@ -585,7 +590,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 /* ---------- Thesis and playbook ---------- */
 
 .thesis-layout { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--gap); width: var(--frame); margin: clamp(1rem, 3vw, 2.5rem) auto 0; }
-.thesis-toc { position: sticky; top: 2rem; align-self: start; display: grid; justify-items: start; }
+.thesis-toc { position: sticky; top: 2rem; background: var(--bg); box-shadow: 0 0 0 1.75rem var(--bg); align-self: start; justify-self: start; display: grid; justify-items: start; }
 .thesis-toc a { display: inline-flex; align-items: center; min-height: 40px; font-size: 1.125rem; text-decoration: none; }
 .thesis-toc a:hover { text-decoration: underline; }
 .thesis-content { max-width: 42rem; }
@@ -689,6 +694,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
     mask-composite: add;
   }
   .engraving img { object-position: 54% 27%; }
+  .has-water:not(.still-water) .opener .page-title::before { background: linear-gradient(180deg, var(--tone), transparent 16%, transparent 34%, var(--tone) 62%); }
   .opener .page-title { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .page-title-visual { position: relative; order: -1; min-height: 0; }
   .page-title-visual img { position: static; display: block; width: 100%; height: auto; }
@@ -746,6 +752,6 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 }
 
 @media print {
-  .site-header, .site-footer, .engraving, .engraving-controls, .water { display: none; }
+  .site-header, .site-footer, .engraving, .engraving-controls, .water, .labels { display: none; }
   .capital-hero, .opener .page-title { background: none; color: #000; min-height: 0; }
 }

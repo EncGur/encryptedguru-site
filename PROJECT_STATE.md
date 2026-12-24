@@ -29,15 +29,22 @@ Updated: 2026-12-24
   the outline, and recede a little on scroll. The pixels of the face are not
   altered. On those three pages lines run past the dark opening onto the page. Everything is built by `scripts/build-portraits.py` from the outlines
   and the height map in `scripts/portraits/`, which are not published.
-- The page is still water (`ripple.js`). One small wave simulation, in page
-  coordinates, is fed by scroll speed, touch, and the pointer. It bends the
-  homepage engraving, the engraved openings, the plates, and a dense field
-  of lines behind the text: one spacing everywhere (about 6 px), whorls down the
-  page, always visible. The field thins to a hair under every piece of text (boxes
-  are read from the layout); measured text contrast on it stays above 5.9:1. It sleeps when the surface is calm, steps down on slow devices, can be
-  turned off in the More menu (which removes the field), and is a paler still
-  pattern with reduced motion. Phones load
-  the opening in two layers as well (`*-hero-720.webp`, `*-person-720.webp`).
+- The page is one material (`ripple.js`). A small wave simulation, in page
+  coordinates, is fed by scroll speed, touch, and the pointer, and moves a dense
+  field of ridges behind the text. Each ridge is lit from the upper left and turns
+  colour with its angle; pores and leaf veins come from a 1024 px tile that every
+  WebGL context grows once at start, so nothing is downloaded. `hero.js` uses the
+  same vein function in the same coordinates, so veins run from the homepage
+  opening into the page. Monero is ember, Plasma cyanotype blue, Aave violet, the
+  rest green and gold.
+- Text lies on paper labels (`.labels`), built from the layout by `ripple.js` as
+  part of the document, so they never lag while scrolling. A new block of text gets
+  one by itself; blocks with their own ground do not.
+- The surface sleeps when calm, never draws more than about four million pixels,
+  steps down on slow devices, and leaves plain paper when it is removed, turned
+  off in the More menu, or without JavaScript. With reduced motion it is still.
+  Phones load the opening in two layers as well (`*-hero-720.webp`,
+  `*-person-720.webp`).
 - Dark appearance: follows the system, or is chosen in the More menu
   (`theme.js`; the choice stays in the browser's own storage and is removed when
   it matches the system). Without JavaScript the system setting still applies.
@@ -48,7 +55,7 @@ Updated: 2026-12-24
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v7`.
+- The shared CSS version is `20261224-engraved-v8`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)
