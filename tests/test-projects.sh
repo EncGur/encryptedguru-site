@@ -152,11 +152,16 @@ ok "Minimal CSS declares one token source" test "$(grep -c '^:root {' styles.css
 ok "Minimal CSS keeps the body on the shared background token" sh -c "sed -n '/^body {/,/^}/p' styles.css | grep -q 'background: var(--bg);'"
 ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^\\.capital-hero::(before|after)" styles.css'
 minimal_css_pages=0
+menu_script_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261224-engraved-v18' "$page"; then
+  if grep -q 'styles.css?v=20261230-nav-b6c939ddb8' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
+  if grep -Fq '/main.js?v=20261230-nav-38ebdb9d91' "$page"; then
+    menu_script_pages=$((menu_script_pages + 1))
+  fi
 done
+ok "All pages use the current navigation script cache version" test "$menu_script_pages" -eq 16
 ok "All pages use the current CSS cache version" test "$minimal_css_pages" -eq 16
 ok "Recommendation buttons keep regular label sizing" sh -c '! grep -q "font-size: 0.8rem; padding-inline: 0.4rem" styles.css'
 ok "Minimal header uses no backdrop blur" sh -c "sed -n '/^\\.site-header,$/,/^}/p' styles.css | grep -q 'backdrop-filter: none;'"

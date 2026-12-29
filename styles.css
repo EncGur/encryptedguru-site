@@ -760,6 +760,11 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .page-title-content > p { max-width: none; }
 }
 
+/* Leave room for the More focus ring and rotated plus before Thesis moves into More. */
+@media (max-width: 560px) {
+  .brand { font-size: 1.25rem; }
+}
+
 @media (max-width: 520px) {
   body { font-size: 1.0625rem; }
   .site-header { gap: 0.5rem; padding-block: 0.75rem; }

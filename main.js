@@ -49,8 +49,11 @@ if (menus.length) {
     });
     addEventListener("scroll", () => {
       if (!menu.open) return;
-      const hidden = Math.max(0, menu.querySelector(".nav-more-menu").getBoundingClientRect().bottom - innerHeight);
-      if (Math.abs(scrollY - opened) > 90 + hidden) menu.open = false;
+      // Measure overflow at the opening position so scrolling does not shrink its own allowance.
+      const delta = scrollY - opened;
+      const bottom = menu.querySelector(".nav-more-menu").getBoundingClientRect().bottom;
+      const overflow = Math.max(0, bottom + delta - innerHeight);
+      if (Math.abs(delta) > 90 + overflow) menu.open = false;
     }, { passive: true });
     addEventListener("pageshow", (event) => { if (event.persisted) menu.open = false; });
     menu.addEventListener("keydown", (event) => {
