@@ -241,7 +241,7 @@ function engrave(canvas, portrait) {
     gl.viewport(0, 0, width, canvas.height);
     gl.uniform2f(at.size, width, canvas.height);
     const shortWide = wide && height < width * 0.52;
-    gl.uniform2f(at.centre, shortWide ? 0.83 : wide ? 0.78 : 0.54, (spill + height * (wide ? 0.51 : 0.77)) / canvas.height);
+    gl.uniform2f(at.centre, shortWide ? 0.83 : wide ? 0.78 : 0.54, (spill + height * (wide ? 0.51 : 0.73)) / canvas.height);
     const scale = wide ? height * 0.50 : Math.min(width * 0.62, height * 0.30);
     gl.uniform1f(at.scale, scale);
     // Lines about four pixels apart, however large the opening is.

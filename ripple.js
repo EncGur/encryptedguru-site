@@ -19,7 +19,8 @@ globalThis.water = (() => {
 
   const measure = () => {
     const w = document.documentElement.clientWidth, h = Math.max(innerHeight, pool.clientHeight || 0);
-    if (w === width && h <= height && height - h < 160) return;
+    // Keep the existing buffer while the address bar expands/collapses within the OVER cushion.
+    if (w === width && h <= height + OVER && height - h < 200) return;
     width = w; height = h;
     cell = Math.min(15, Math.max(8, width / 80));
     cols = Math.ceil(width / cell) + 2; rows = Math.ceil(height / cell) + 3;
@@ -468,6 +469,7 @@ void main() {
   float below = p.y + top - fall.z, loose = 2.0 * (patches - 0.5);
   float apart = smoothstep(stage.z > 0.5 ? 0.0 : 80.0, stage.z > 0.5 ? 150.0 : 330.0, length(max(abs(p - figure.xy) - figure.zw, 0.0)));
   if (stage.w > 1.5) apart *= smoothstep(-160.0, 260.0, below + 120.0 * loose);
+  else if (stage.w > 0.5 && stage.z > 0.5) apart *= smoothstep(-80.0, 120.0, below + 50.0 * loose);
   apart = mix(apart, 1.0, menu);
   float grown = growth;
   vec2 lobe = (ground * leaf.y + vec2(leaf.x, 0.0)) / vec2(${LEAF.wide}.0, ${LEAF.tall}.0);
@@ -554,7 +556,7 @@ void main() {
       float cut = max(weave(g, phase, run_, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
       skin = mix(skin, night, (1.0 - menu) * cover_ * mix(cut, run, vein));
     } else {
-      float run = smoothstep(stage.z > 0.5 ? 260.0 : 420.0, stage.z > 0.5 ? -180.0 : -260.0, below + 95.0 * loose);
+      float run = smoothstep(stage.z > 0.5 ? 210.0 : 420.0, stage.z > 0.5 ? -80.0 : -260.0, below + (stage.z > 0.5 ? 60.0 : 95.0) * loose);
       float veil = run * run * (3.0 - 2.0 * run);
       float haze = veil * sqrt(max(veil, 0.0));
       float trace = weave(g, phase, run_, run * 1.05).x * smoothstep(0.0, 0.35, run);
@@ -569,7 +571,7 @@ void main() {
   vec3 quiet = mix(paper, body, faint.x + faint.y * line.x * 0.8 + faint.z * blind * min(1.0, 0.3 + thick * 0.3) + 0.10 * faint.y * moved);
   quiet *= 1.0 + 0.085 * clamp(relief, -1.0, 1.0);
   if (stage.w > 1.5 && below < 480.0) {
-    float qr = smoothstep(stage.z > 0.5 ? 260.0 : 420.0, stage.z > 0.5 ? -180.0 : -260.0, below + 95.0 * loose);
+    float qr = smoothstep(stage.z > 0.5 ? 210.0 : 420.0, stage.z > 0.5 ? -80.0 : -260.0, below + (stage.z > 0.5 ? 60.0 : 95.0) * loose);
     float qv = qr * qr * (3.0 - 2.0 * qr);
     quiet = mix(quiet, night, (1.0 - menu) * qv * sqrt(max(qv, 0.0)));
   }

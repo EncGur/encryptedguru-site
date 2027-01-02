@@ -154,7 +154,7 @@ ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^
 minimal_css_pages=0
 menu_script_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20270102-typo-c93c73ae6b' "$page"; then
+  if grep -q 'styles.css?v=20270102-mopen-1963e0f692' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
   if grep -Fq '/main.js?v=20270102-typo-da2b15de8e' "$page"; then

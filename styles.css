@@ -67,7 +67,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 2rem;
+  background: var(--bg);
 }
+html:has(.home-page) { background: var(--night); }
+html:has(.monero-page) { background: #160c08; }
+html:has(.plasma-page) { background: #04121f; }
+html:has(.aave-page) { background: #120e1f; }
 
 body {
   margin: 0;
@@ -244,7 +249,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 
 /* The living surface (ripple.js). The words are printed on it: it carries its own
    paper tone under them, so nothing that lies on it needs a ground of its own. */
-.has-water body { position: relative; }
+.has-water body { position: relative; isolation: isolate; }
 .water { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .water canvas { display: block; width: 100%; }
 .has-water :is(.decision-frame, .referral-card-action, .layer-question, .path-card-featured) { background: none; }
@@ -329,7 +334,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 }
 .engraving-controls button:hover { color: var(--bone); }
 .engraving-controls [aria-pressed="true"] { color: var(--bone); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.52em; text-decoration-color: var(--green); }
-.capital-hero-copy:has(+ [hidden]) { padding-bottom: 4rem; }
+.capital-hero-copy:has(+ [hidden]) { padding-bottom: calc(clamp(2rem, 5vh, 3.5rem) + 44px + 2rem); }
 
 .latest-check { position: relative; width: var(--frame); margin: max(2.5rem, 7.5vw) auto 0; }
 .latest-check h2 { font: 500 1.0625rem/1.35 var(--sans); }
@@ -746,7 +751,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 
 /* Portrait phones: the person above, the words below, one picture. */
 @media (max-width: 620px) {
-  .capital-hero { align-content: end; }
+  .capital-hero { align-content: end; min-height: max(560px, min(100svh, 1000px)); }
   .engraving {
     -webkit-mask-image: linear-gradient(0deg, transparent 28%, rgb(0 0 0 / 0.10) 48%, #000 66%, #000 80%, transparent 98%);
     mask-image: linear-gradient(0deg, transparent 28%, rgb(0 0 0 / 0.10) 48%, #000 66%, #000 80%, transparent 98%);
@@ -761,8 +766,9 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .monero-page .page-title-person { background-image: url("/monero-person-720.webp?v=3"); }
   .plasma-page .page-title-person { background-image: url("/plasma-person-720.webp?v=3"); }
   .aave-page .page-title-person { background-image: url("/aave-person-720.webp?v=3"); }
-  .page-title-content { margin-top: -9vw; padding: 0 5vw 3rem; }
-  .page-title-content > p { max-width: none; }
+  .page-title-content { margin-top: -12vw; padding: 0 5vw 1.75rem; }
+  .page-title-content > p { max-width: none; margin-top: 1.15rem; }
+  .page-title-actions { margin-top: 1.25rem; }
 }
 
 /* Leave room for the More focus ring and rotated plus before Thesis moves into More. */
@@ -773,6 +779,7 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 @media (max-width: 520px) {
   body { font-size: 1.0625rem; }
   .site-header { gap: 0.5rem; padding-block: 0.75rem; }
+  .opener .page-title { margin-top: -68px; }
   .brand { font-size: 1.125rem; gap: 0.5rem; }
   .brand-mark { width: 32px; height: 32px; margin-left: 0; }
   .brand-mark::before { inset: -7px; }
@@ -804,20 +811,28 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 
 @media (max-width: 360px) {
   .site-header .brand > span:last-child { display: none; }
-  .engraving-controls { gap: 0 0.8rem; }
+  .capital-hero-lede { gap: 1rem; margin-top: 1rem; }
+  .capital-intro { font-size: 1rem; line-height: 1.44; }
+  .capital-hero .button { min-height: 44px; padding: 0.6rem 1rem; font-size: 0.9375rem; }
+  .engraving-controls { gap: 0 0.8rem; margin-top: 1rem; padding-block: 0.45rem 0.75rem; }
+  .capital-hero-copy:has(+ [hidden]) { padding-bottom: calc(1rem + 44px + 1.2rem); }
 }
 
 @keyframes settle { from { opacity: 0; } }
+@keyframes dissolve-out { to { opacity: 0; } }
 @keyframes recede { to { transform: translateY(5%); } }
 
 @media (max-height: 460px) and (min-width: 521px) {
-  .capital-hero { min-height: 100svh; padding-top: 4.35rem; }
-  .capital-hero h1 { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1; }
-  .capital-hero-lede { gap: 0.7rem; margin-top: 0.7rem; max-width: min(20rem, 56vw); }
-  .capital-intro { font-size: 0.9375rem; line-height: 1.38; }
-  .capital-hero .button { min-height: 40px; padding: 0.45rem 0.95rem; font-size: 0.9375rem; }
-  .engraving-controls { margin-top: 0.4rem; padding-block: 0.25rem 0.45rem; }
-  .engraving-controls button { min-height: 36px; font-size: 0.875rem; }
+  .home-page .site-header { padding-block: 0.5rem; }
+  .capital-hero { min-height: 100svh; padding-top: 3.75rem; }
+  .capital-hero h1 { font-size: clamp(1.65rem, 4.6vw, 2.75rem); line-height: 0.98; }
+  .capital-hero-lede { gap: 0.5rem; margin-top: 0.45rem; max-width: min(21rem, 58vw); }
+  .capital-intro { font-size: 0.875rem; line-height: 1.32; }
+  .capital-hero .hero-actions { flex-direction: row; flex-wrap: nowrap; gap: 0.5rem; }
+  .capital-hero .button { min-height: 36px; padding: 0.4rem 0.75rem; font-size: 0.875rem; white-space: nowrap; }
+  .engraving-controls { margin-top: 0.25rem; padding-block: 0.15rem 0.25rem; }
+  .engraving-controls button { min-height: 34px; font-size: 0.8125rem; }
+  .capital-hero-copy:has(+ [hidden]) { padding-bottom: calc(0.25rem + 34px + 0.4rem); }
   .engraving {
     -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.10) 48%, rgb(0 0 0 / 0.28) 64%, #000 78%), linear-gradient(0deg, transparent 0%, #000 18%, #000 72%, transparent 95%);
     mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.10) 48%, rgb(0 0 0 / 0.28) 64%, #000 78%), linear-gradient(0deg, transparent 0%, #000 18%, #000 72%, transparent 95%);
@@ -845,7 +860,9 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
   .map-row small::after, :is(.entry-strip, .feature-list) strong::after { display: inline-block; transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1); }
   .map-row:hover small::after, :is(.entry-strip, .feature-list) a:hover strong::after { transform: translateX(2px); color: var(--green); }
   .copy-status:not(:empty) { animation: settle 220ms cubic-bezier(0.2, 0, 0, 1); }
-  .engraving canvas, .page-title-visual canvas { animation: settle 700ms ease-out; }
+  .engraving canvas, .page-title-visual canvas { animation: settle 200ms ease-out; }
+  .engraving:has(canvas:not([hidden])) picture,
+  .page-title-visual:has(canvas:not([hidden])) :is(img, .page-title-person) { animation: dissolve-out 200ms ease-out both; }
   /* Scrolling moves the lines behind the person a little slower than the person. */
   @supports (animation-timeline: scroll()) {
     .page-title-visual img { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
