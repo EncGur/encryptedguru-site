@@ -54,8 +54,19 @@ Updated: 2027-01-02
   lower hero (`-260px` to `+420px`, driver-safe `veil * sqrt(max(veil, 0.0))`
   instead of `pow(0, y)`), and blended `quiet` into `night` across the seam so
   the portrait and engraving dissolve continuously into the emerald-gold leaf.
+- Selection highlight fix (2027-01-02): replaced the opaque `::selection`
+  background (`var(--green)`) with a translucent wash
+  (`rgba(143, 196, 175, 0.22); color: #fff;`) so multi-line display headings
+  with tight line-height (`0.8`–`1.02`) never clip descenders of the line above.
+- Flat typographic refinement (2027-01-02): collapsed all font weights above
+  `500` (`550`, `600`, `620`) to a strict two-weight system (`400` / `500`),
+  lightened the 10 horizontal section/list/footer dividers from `1px` to
+  `0.5px` hairlines (keeping `1px` button borders and `2px` nav/focus
+  indicators), balanced the 4-item grid on `projects/` from 3+1 (`grid three`)
+  to 2×2 (`grid two`), and converted five remaining Title Case headings in
+  `infrastructure/`, `labs/`, and `projects/` to sentence case.
 - Changed assets use fresh cache-busting versions:
-  `styles.css?v=20270102-seam-891ca7caef`,
+  `styles.css?v=20270102-flat-c6ba89391f`,
   `ripple.js?v=20270102-seam-d7007f4d0d`, and
   `theme.js?v=20270102-dark-b542f87743`.
 - Prepared on `feat/2027-01-02-site-update` and merged to `main` for release;
@@ -139,7 +150,7 @@ Updated: 2027-01-02
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20270102-seam-891ca7caef`, the surface script
+- The shared CSS version is `20270102-sel-c174781549`, the surface script
   version is `20270102-seam-d7007f4d0d`, the transition script version is
   `20270102-dark-b542f87743`, and the navigation script version is
   `20261230-nav-38ebdb9d91`.
