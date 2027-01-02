@@ -75,16 +75,30 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
   document.querySelectorAll("[data-copy]").forEach((button) => {
     const holder = button.closest(".referral-value");
     const status = holder ? holder.querySelector(".copy-status") : null;
+    const baseLabel = button.textContent;
+    let resetTimer = 0;
     button.hidden = false;
     button.addEventListener("click", async () => {
       if (button.dataset.busy) return;
       button.dataset.busy = "1";
+      clearTimeout(resetTimer);
+      delete button.dataset.copied;
       if (status) status.textContent = "";
       let message = "Copied to clipboard.";
+      let copied = true;
       try {
         await navigator.clipboard.writeText(button.dataset.copy);
       } catch (error) {
+        copied = false;
         message = "Copy unavailable. Select the code or use the link below.";
+      }
+      if (copied) {
+        button.dataset.copied = "true";
+        button.textContent = "Copied";
+        resetTimer = setTimeout(() => {
+          button.textContent = baseLabel;
+          delete button.dataset.copied;
+        }, 1800);
       }
       if (status) status.textContent = message;
       delete button.dataset.busy;

@@ -487,7 +487,7 @@ void main() {
   d += 190.0 * (patches - 0.5) * smoothstep(12.0, 110.0, d);
   d *= 1.0 + 0.9 * (patches - 0.5);
   float vivid = smoothstep(fall.x, fall.y, d);
-  // Right under an opening the material is always whole; on the homepage it eases in organically.
+  // Right under an opening the material is always whole; on the homepage it glows organically through the coat hem.
   float under = stage.w < 0.5 ? 0.0 : stage.w > 1.5
     ? smoothstep(stage.z > 0.5 ? 200.0 : 300.0, -140.0, below + 70.0 * loose) * smoothstep(14.0, 92.0, bare) * (1.0 - menu)
     : smoothstep(stage.z > 0.5 ? 120.0 : 210.0, 20.0, below) * max(smoothstep(8.0, 70.0, bare), smoothstep(26.0, 0.0, below)) * (1.0 - menu);
@@ -516,17 +516,19 @@ void main() {
   vec3 skin = vec3(0.0);
   if (shown > 0.0) {
   float wide = log2(max(max(length(gx), length(gy)), 1e-6));
+  // Preserve 100% micro-relief & specular vibrancy at normal view; only soften extreme sub-pixel flicker.
+  float mipFade = 1.0 / (1.0 + 0.14 * max(0.0, wide - 1.3));
   vec4 pits = textureLod(tile, ground / 500.0, wide - log2(500.0));
   float fibre = textureLod(tile, ground * thin / 140.0, log2(max(max(length(gx * thin), length(gy * thin)), 1e-6) / 140.0)).a;
   float low = sunk(lobe);
   vec2 lean = across * round_ * 0.62 * (1.0 - 0.94 * vein);
-  lean += (pits.rg - 0.5) * 2.4 * grain.y * (1.0 - vein) * (0.45 + 0.55 * line.x);
+  lean += (pits.rg - 0.5) * 2.4 * mipFade * grain.y * (1.0 - vein) * (0.45 + 0.55 * line.x);
   vec3 n = normalize(vec3(lean + swell + cord + surge, 1.0));
   // The eye is close, so the angle changes over the screen and as the page moves by.
   vec3 eye = normalize(vec3((vec2(0.5, 0.45) * vec2(size.x / dpr, size.y / dpr - 2.0 * over) - p) / 1500.0, 1.0));
   vec3 half_ = normalize(SUN + eye);
   float day = max(dot(n, SUN), 0.0), gloss = max(dot(n, half_), 0.0);
-  float sheen = pow(gloss, 16.0), spark = pow(gloss, 90.0);
+  float sheen = pow(gloss, 16.0), spark = pow(gloss, 90.0) * mipFade;
   float cover = (0.55 + 0.45 * line.x) * (1.0 - 0.55 * pits.b * grain.y) * (1.0 - 0.45 * low * (1.0 - vein) * grain.x);
   // Structural colour: the hue follows the angle of the surface and slow patches in it.
   float film = 0.5 + 1.9 * (patches - 0.5) + 0.55 * dot(n.xy, vec2(0.75, -0.65)) + 0.85 * (eye.y - 0.4 * eye.x) + 0.25 * (pits.b - 0.3);
@@ -615,8 +617,8 @@ void main() {
     const names = Object.fromEntries(["size", "centre", "map", "dpr", "pitch", "flow", "top", "over", "growth", "deep", "body", "glint", "cool", "bone", "grain", "paper", "faint", "menu", "heave", "night", "stage", "list", "figure", "fall", "area", "leaf", "whorls", "base"].map((n) => [n, at(n)]));
     const opening = document.querySelector(".capital-hero, .opener .page-title");
     const home = document.body.classList.contains("home-page");
-    // Each subject is one material: shadow, body, highlight, the colour it turns away
-    // from the light, and its veins; then how strongly it swells, is pitted, and glints.
+    // Each subject is one living material: shadow, full-saturation pigment body, luminous highlight,
+    // cool shadow turn, and sculpted veins; then swell, pores, and glint (>= 87944c7 vibrancy).
     const materials = {
       "monero-page": { deep: [0.085, 0.012, 0.008], body: [0.86, 0.20, 0.02], glint: [1.0, 0.66, 0.20], cool: [0.50, 0.02, 0.05], bone: [0.98, 0.56, 0.24], grain: [1.0, 1.0, 1.0] },
       "aave-page": { deep: [0.040, 0.014, 0.12], body: [0.42, 0.20, 0.86], glint: [0.34, 0.84, 0.95], cool: [0.62, 0.12, 0.62], bone: [0.68, 0.62, 0.98], grain: [1.0, 1.0, 1.0] },

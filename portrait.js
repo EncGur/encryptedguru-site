@@ -14,10 +14,11 @@
 
   // The same measures as scripts/build-portraits.py, in pixels of the photograph:
   // [frame width, frame height, left, top], [photo width, height used, height].
+  // Collar origins sit well below the coat hem so no bullseye pole ever appears on the lapel.
   const PAGES = {
-    monero: { lines: [632, 612, 578, 10], reach: 1500, wide: [2154, 1554, 900, 170, 1254], tall: [1254, 1524, 0, 250, 1214], photo: [1254, 1254], collar: [655, 850] },
+    monero: { lines: [632, 612, 578, 10], reach: 1500, wide: [2154, 1554, 900, 170, 1254], tall: [1254, 1524, 0, 250, 1214], photo: [1254, 1254], collar: [655, 1880] },
     plasma: { lines: [0, 0, 0, 9.4], reach: 1300, wide: [1906, 1538, 820, 190, 1348], tall: [1086, 1428, 0, 250, 1118], photo: [1086, 1448], collar: [0, 0] },
-    aave: { lines: [543, 560, 440, 9.4], reach: 1400, wide: [1986, 1468, 900, 110, 1358], tall: [1086, 1348, 0, 190, 1098], photo: [1086, 1448], collar: [570, 830] },
+    aave: { lines: [543, 560, 440, 9.4], reach: 1400, wide: [1986, 1468, 900, 110, 1358], tall: [1086, 1348, 0, 190, 1098], photo: [1086, 1448], collar: [570, 1860] },
   };
   const page = PAGES[name];
 
@@ -36,7 +37,12 @@ out vec4 colour;
 
 const float RELIEF = 10.5;
 
-float water(vec2 at) { return texture(level, at * map.xy + map.zw).r; }
+vec4 pond(vec2 p) {
+  vec2 cells = vec2(textureSize(level, 0)), x = (p * map.xy + map.zw) * cells - 0.5, i = floor(x), f = x - i;
+  vec2 a = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, b = 2.0 / 3.0 - f * f * (1.0 - 0.5 * f), d = f * f * f / 6.0, c = 1.0 - a - b - d;
+  vec2 one = a + b, two = c + d, u = (i - 0.5 + b / one) / cells, v = (i + 1.5 + d / two) / cells;
+  return one.y * (one.x * texture(level, u) + two.x * texture(level, vec2(v.x, u.y))) + two.y * (one.x * texture(level, vec2(u.x, v.y)) + two.x * texture(level, v));
+}
 float height(vec2 at) { return textureLod(field, vec2(clamp((at.x + frame.z) / frame.x, 0.002, 0.998) * 0.5, (at.y + frame.w) / frame.y), 0.0).b; }
 float phase(vec2 p, vec2 centre, float pitch) {
   if (lines.z == 0.0) return (p.y + 46.0 * sin(p.x / 260.0 + p.y / 520.0) + 22.0 * sin(p.x / 118.0 - p.y / 300.0 + 1.0)) / pitch;
@@ -56,13 +62,15 @@ void main() {
   vec2 here = vec2(gl_FragCoord.x, pane.w - gl_FragCoord.y);
   vec2 full = here * unit, share = full / frame.xy;
   vec2 spot = pane.xy + here * pane.z;
-  float wave = water(spot);
-  vec2 surge = vec2(water(spot + vec2(5, 0)) - water(spot - vec2(5, 0)), water(spot + vec2(0, 5)) - water(spot - vec2(0, 5)));
-  float crest = clamp(1.0 + 1.8 * (surge.x * 0.5 - surge.y), 0.45, 2.0);
-  vec2 at = full - frame.zw + surge * 32.0;
-  float foot = 1.0 - (tall ? smoothstep(0.78, 1.0, share.y) : smoothstep(0.86, 1.0, share.y));
-  float end = smoothstep(0.0, 0.22, foot);
-  float flow = time * 0.5 - wave * 5.0;
+  vec4 wSample = pond(spot);
+  float wave = wSample.r;
+  vec2 surge = clamp(wSample.ba, -1.5, 1.5);
+  float crest = clamp(1.0 + 1.15 * (surge.x * 0.5 - surge.y), 0.60, 1.65);
+  vec2 at = full - frame.zw + surge * 18.0;
+  // Fade strictly to 0.0 before the canvas bottom edge so no horizontal seam can ever appear.
+  float foot = 1.0 - (tall ? smoothstep(0.68, 0.95, share.y) : smoothstep(0.74, 0.95, share.y));
+  float end = smoothstep(0.0, 0.30, foot);
+  float flow = time * 0.45 - wave * 3.8;
 
   // Behind: the surroundings of the photograph, a little further away.
   vec2 back = at - vec2(turn.x, -turn.y) * 11.0 - vec2(0.0, sink);
@@ -73,13 +81,14 @@ void main() {
   float run = phase(back, lines.xy, lines.w) - 5.5 * place.r;
   float open = 1.0 - smoothstep(photo.w * 0.10, photo.w, far);
   open *= tall ? smoothstep(-0.02, 0.05, min(share.x, 1.0 - share.x))
-               : (0.55 + 0.45 * smoothstep(0.27, 0.52, share.x)) * smoothstep(0.0, 0.10, share.x);
-  float shine = texture(field, sheet + vec2(0.5, 0.0)).r * 1.1;
-  float width = open * (0.24 + 0.46 * shine) * smoothstep(0.0, 0.10, share.y) * (0.12 + 0.88 * foot);
+               : (0.48 + 0.52 * smoothstep(0.28, 0.54, share.x)) * smoothstep(0.0, 0.12, share.x);
+  float shine = texture(field, sheet + vec2(0.5, 0.0)).r * 1.02;
+  float width = open * (0.22 + 0.42 * shine) * smoothstep(0.0, 0.12, share.y) * (0.08 + 0.92 * foot);
   // The slope is taken before the flow is added, so a line never breaks where the phase wraps.
   float grain = max(length(vec2(dFdx(run), dFdy(run))) * 1.1, 1e-4);
-  float ink = cut(run - flow, grain, min(0.86, width * crest)) * smoothstep(0.0, 0.10, open) * (0.12 + 0.88 * smoothstep(header * 0.75, header * 1.6, share.y)) * end;
-  if (!tall) ink *= (0.66 + 0.34 * smoothstep(0.27, 0.52, share.x)) * (1.0 - smoothstep(0.80, 0.87, share.y) * (1.0 - smoothstep(0.30, 0.56, share.x)));
+  float ink = cut(run - flow, grain, min(0.80, width * crest)) * smoothstep(0.0, 0.10, open) * (0.08 + 0.92 * smoothstep(header * 0.85, header * 1.75, share.y)) * end;
+  if (!tall) ink *= (0.60 + 0.40 * smoothstep(0.28, 0.54, share.x)) * (1.0 - smoothstep(0.76, 0.88, share.y) * (1.0 - smoothstep(0.32, 0.58, share.x)));
+  // Full-saturation world colour matching 87944c7 vibrancy, with clean alpha fade before canvas bottom.
   vec3 lit = texture(world, seat).rgb * (1.0 - 0.45 * pow(place.r, 90.0 / 26.0)) * mix(1.0, crest, 0.35);
 
   // In front: the person is a solid. What is nearer moves further when the view
@@ -92,31 +101,28 @@ void main() {
   vec4 person = texture(figure, vec2(seen.x, min(seen.y, photo.y - 1.0)) / photo.xz, -0.6);
   person.rgb /= max(person.a, 1e-3);
   float side = smoothstep(0.0, 0.10, seen.x / photo.x) * (tall ? smoothstep(0.0, 0.10, 1.0 - seen.x / photo.x) : 1.0);
-  // Over the person the rings leave from the collar, not from the middle of the face,
-  // and lie closer together, as finer work does on a banknote.
+  // Over the person the rings sweep cleanly from below the coat hem and lie closer together.
   float over = phase(at, collar, lines.w * 0.74) - high * RELIEF;
   float fine = max(length(vec2(dFdx(over), dFdy(over))) * 1.1, 1e-4);
-  float ripple = 0.02 * sin(seen.x / 90.0);
-  float solid = 1.0 - (tall ? smoothstep(0.72, 0.93, share.y + ripple) : smoothstep(0.70, 0.87, share.y + ripple));
+  float ripple = 0.024 * sin(seen.x / 95.0);
+  float solid = 1.0 - (tall ? smoothstep(0.64, 0.90, share.y + ripple) : smoothstep(0.64, 0.86, share.y + ripple));
   float tone = clamp(luma(person.rgb), 0.0, 1.0);
 
   // The light turns with the view and models the face.
-  float e = 7.0;
+  float e = 8.0;
   vec2 rise = vec2(height(seen + vec2(e, 0)) - height(seen - vec2(e, 0)), height(seen - vec2(0, e)) - height(seen + vec2(0, e))) * photo.x / (2.0 * e);
-  vec3 l = normalize(vec3(light, 0.75));
-  float shape = dot(normalize(vec3(-rise * 0.35, 1.0)), l) - l.z;
+  vec3 l = normalize(vec3(light, 0.78));
+  float shape = dot(normalize(vec3(-rise * 0.34, 1.0)), l) - l.z;
 
-  // Each line swells where light falls. It carries the light of the photograph;
-  // the groove beside it keeps the same picture in shade, so nothing is lost.
-  float swell = clamp((0.26 + 0.52 * pow(tone, 0.7) + 0.22 * shape) * crest, 0.10, 0.90);
+  // Preserve 100% photographic colour, warmth, and sharpness (zero grey desaturation).
+  float swell = clamp((0.26 + 0.52 * pow(tone, 0.70) + 0.22 * shape) * crest, 0.10, 0.90);
   float ridge = cut(over - flow, fine, swell);
-  ridge = mix(ridge, swell, smoothstep(0.7, 1.4, fine));
-  // Brightened only as far as the colour allows, so skin keeps its warmth.
+  ridge = mix(ridge, swell, smoothstep(0.66, 1.36, fine));
   float peak = max(person.r, max(person.g, person.b));
-  float gain = mix(0.44, 1.32, ridge) * (1.0 + 0.40 * shape);
+  float gain = mix(0.46, 1.34, ridge) * (1.0 + 0.40 * shape);
   vec3 skin = person.rgb * min(gain, 1.0 / max(peak, 1e-3));
   // Down the coat the grooves open and the lines alone run on into the page.
-  float coat = max(cut(over - flow, fine, max(solid * 1.6, (0.30 + 0.40 * (1.0 - tone)) * (0.08 + 0.92 * foot))), smoothstep(0.80, 1.0, solid));
+  float coat = max(cut(over - flow, fine, max(solid * 1.5, (0.24 + 0.36 * (1.0 - tone)) * (0.04 + 0.96 * foot))), smoothstep(0.76, 1.0, solid));
   float body = person.a * coat * end * side;
 
   vec4 behind = vec4(lit * ink, ink);
