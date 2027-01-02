@@ -154,7 +154,7 @@ ok "Minimal CSS has no homepage decorative pseudo-elements" sh -c '! grep -qE "^
 minimal_css_pages=0
 menu_script_pages=0
 for page in $pages; do
-  if grep -q 'styles.css?v=20261230-nav-b6c939ddb8' "$page"; then
+  if grep -q 'styles.css?v=20270102-seam-891ca7caef' "$page"; then
     minimal_css_pages=$((minimal_css_pages + 1))
   fi
   if grep -Fq '/main.js?v=20261230-nav-38ebdb9d91' "$page"; then
@@ -182,8 +182,8 @@ ok "Minimal CSS has no dormant five-column grid variant" sh -c '! grep -qE "grid
 ok "Minimal CSS has no legacy panel or shadow tokens" sh -c '! grep -qE "var\(--(panel|shadow)" styles.css'
 ok "Referral codes keep one flat panel that separates them from research" grep -q '^\.referral-card-action {.*background: var(--tint);' styles.css
 ok "Ordinary pages use the shared browser canvas color" sh -c '! grep -qiE "theme-color.*#(050706|090b09|0b0d0b)" index.html 404.html monero/index.html plasma/index.html aave/index.html docs/index.html labs/index.html labs/dsx-air/index.html infrastructure/index.html playbook/index.html contact/index.html projects/index.html projects/gmcp/index.html recommendations/index.html go/plasma-one/index.html thesis/index.html'
-ok "PWA colors use the paper canvas color" grep -q '"theme_color": "#f2f3ef"' site.webmanifest
-ok "PWA background uses the paper canvas color" grep -q '"background_color": "#f2f3ef"' site.webmanifest
+ok "PWA colors use the dark canvas color" grep -q '"theme_color": "#131819"' site.webmanifest
+ok "PWA background uses the dark canvas color" grep -q '"background_color": "#131819"' site.webmanifest
 ok "Plasma invite explains the app-store fallback" grep -q 'App-store fallback' go/plasma-one/index.html
 ok "Contact has a no-JavaScript email fallback" grep -Fq 'contact [at] encryptedguru [dot] com' contact/index.html
 ok "Projects page scopes the public source claim" grep -q 'public entry has a corresponding page or source record' projects/index.html
@@ -202,9 +202,9 @@ ok "Ripples stop at rest and honor reduced motion" sh -c 'grep -q "cancelAnimati
 ok "One picture for every device: nothing is coarsened, paused, or taken away for speed" sh -c '! grep -nE "quality \\*=|setPaused|slow = |sessionStorage.setItem\(\"(pace|quality)" hero.js ripple.js portrait.js'
 ok "The engraving stops offscreen and honors reduced motion" sh -c 'grep -q "IntersectionObserver" hero.js && grep -q "visibilitychange" hero.js && grep -q "prefers-reduced-motion: reduce" hero.js'
 ok "The engraving has a still image and hidden controls without JavaScript" sh -c 'grep -q "<img src=\"/hero-engraving.webp" index.html && grep -q "data-engraving-controls.* hidden>" index.html'
-ok "Every page loads the appearance script before the stylesheet" sh -c 'for f in $(find dist -name "*.html"); do awk "/theme.js/{t=NR} /rel=.stylesheet/{s=NR} END{exit !(t && s && t<s)}" "$f" || exit 1; done'
-ok "Dark appearance follows the system and can be chosen" sh -c 'grep -q "color-scheme: light dark;" styles.css && grep -q "html\[data-theme=\"dark\"\]" styles.css && grep -q "prefers-color-scheme: dark" theme.js'
-ok "Each long read carries one engraved plate with a caption" sh -c 'for p in monero plasma aave thesis; do test "$(grep -c "class=\"plate\"" dist/$p/index.html)" = 1 && grep -q "<figcaption>" dist/$p/index.html || exit 1; done'
+ok "Every page loads the transition script before the stylesheet" sh -c 'for f in $(find dist -name "*.html"); do awk "/theme.js/{t=NR} /rel=.stylesheet/{s=NR} END{exit !(t && s && t<s)}" "$f" || exit 1; done'
+ok "Site is dark-only with no light mode or theme toggle" sh -c 'grep -q "color-scheme: dark;" styles.css && ! grep -qE "light-dark\(|data-theme=|prefers-color-scheme|theme-toggle|#f2f3ef" styles.css theme.js ripple.js site.webmanifest index.html 404.html monero/index.html plasma/index.html aave/index.html docs/index.html labs/index.html labs/dsx-air/index.html infrastructure/index.html playbook/index.html contact/index.html projects/index.html projects/gmcp/index.html recommendations/index.html go/plasma-one/index.html thesis/index.html && ! grep -q "localStorage" theme.js'
+ok "Long reads carry no decorative SVG plates" sh -c '! grep -rqE "class=\"plate\"|/plates/" dist --include=*.html && test -z "$(find dist -name "*.svg")"'
 ok "Portraits dissolve into the ground instead of ending at a frame" sh -c 'for p in monero-hero plasma-hero aave-hero monero-person plasma-person aave-person monero-person-720 plasma-person-720 aave-person-720; do python3 - "$p" <<"PY" || exit 1
 import sys
 data = open("dist/%s.webp" % sys.argv[1], "rb").read(32)

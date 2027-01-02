@@ -34,6 +34,9 @@ jobs:
       - name: Projects regression tests
         run: ./tests/test-projects.sh
 
+      - name: Plasma and Aave redirect tests
+        run: ./tests/test-plasma-redirect.sh
+
       - name: Sitemap and security.txt hygiene
         run: ./tests/test-sitemap.sh
 

@@ -7,9 +7,9 @@ Recommendations remains the first navigation entry. The capital framework
 also treats Rabby as an EVM control surface around the stack, separate from
 personal referral links and protocol claims.
 
-The interface is editorial: a light paper field, near-black ink, one serif for
-reading (Literata) and one sans for controls (Schibsted Grotesk), hairlines and
-flat tints instead of cards. A dark appearance follows the system or the More menu. The homepage carries
+The interface is editorial and dark-only: a deep slate ground, warm bone ink,
+one serif for reading (Literata) and one sans for controls (Schibsted Grotesk),
+hairlines and flat tints instead of cards. The homepage carries
 a banknote-style line engraving drawn by `hero.js` over a still image. Scrolling,
 touch, and the pointer move one shared water surface (`ripple.js`) that the lines
 and drawings ride on. The page behind the text is one living material, drawn on

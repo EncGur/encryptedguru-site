@@ -1,14 +1,10 @@
-// Appearance follows the system until the reader chooses otherwise. The choice
-// stays in this browser. Loaded before the stylesheet paints, so no flash.
+// Cross-document view transitions and same-origin prefetching only.
+// Dark appearance is fixed globally in styles.css with zero local storage.
 (() => {
   const root = document.documentElement;
-  const system = matchMedia("(prefers-color-scheme: dark)");
-  let saved = null;
-  try { saved = localStorage.getItem("appearance"); } catch { /* storage blocked: follow the system */ }
-  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
 
-  // A new page, or a new appearance, spreads from where the hand was, like a ring on
-  // water: the header and the leaf stay where they are and only take on the new pigment.
+  // A new page spreads from where the hand was, like a ring on water: the
+  // header and the leaf stay where they are and only take on the new pigment.
   // Where the browser cannot do that, or motion is not wanted, it simply changes.
   const ring = (wave, x, y) => wave.ready.then(() => {
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.68;
@@ -51,38 +47,4 @@
     } catch { /* the page will load in its own time */ }
   };
   for (const kind of ["pointerover", "touchstart", "focusin"]) addEventListener(kind, ready, { passive: true });
-
-  if (!CSS.supports("color", "light-dark(#000, #fff)")) return;
-  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
-  addEventListener("DOMContentLoaded", () => {
-    const menu = document.querySelector(".nav-more-menu");
-    if (!menu) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "theme-toggle";
-    const show = () => {
-      button.textContent = dark() ? "Light appearance" : "Dark appearance";
-      if (document.body.classList.contains("opener")) return;
-      const canvas = getComputedStyle(document.body).backgroundColor;
-      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = canvas; });
-    };
-    const change = () => {
-      const next = dark() ? "light" : "dark";
-      // Choosing what the system already shows returns to following the system.
-      const follow = (next === "dark") === system.matches;
-      if (follow) delete root.dataset.theme; else root.dataset.theme = next;
-      try { follow ? localStorage.removeItem("appearance") : localStorage.setItem("appearance", next); } catch { /* this page only */ }
-      show();
-    };
-    button.addEventListener("click", (event) => {
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!document.startViewTransition || calm) { change(); return; }
-      const box = button.getBoundingClientRect();
-      const x = event.clientX || box.left + box.width / 2, y = event.clientY || box.top + box.height / 2;
-      ring(document.startViewTransition(change), x, y);
-    });
-    system.addEventListener("change", show);
-    menu.append(button);
-    show();
-  });
 })();

@@ -40,7 +40,7 @@ def check(page, width, name):
     result = page.evaluate("""async () => {
         const menu = document.querySelector(".nav-more");
         const summary = menu.querySelector("summary");
-        const last = menu.querySelector(".theme-toggle");
+        const last = menu.querySelector(".nav-more-menu > :last-child");
         const errors = [];
         void summary.offsetWidth;
         await document.fonts.ready;
@@ -58,7 +58,8 @@ def check(page, width, name):
             const r = item.getBoundingClientRect();
             if (r.width && (r.left < 0 || r.right > w)) errors.push("navigation clipped");
         }
-        if (!last) return [...errors, "appearance control missing"];
+        if (menu.querySelector(".theme-toggle")) errors.push("unexpected theme toggle present");
+        if (!last) return [...errors, "last menu control missing"];
         // Scroll in small steps. The remaining offscreen height shrinks on each step.
         const frame = () => new Promise(requestAnimationFrame);
         for (let i = 0; i < 30 && menu.open && last.getBoundingClientRect().bottom > innerHeight; ++i) {

@@ -59,7 +59,7 @@ globalThis.water = (() => {
       range.selectNodeContents(walk.currentNode);
       for (const box of range.getClientRects()) mark(box);
     }
-    document.querySelectorAll(menu ? ".site-header .brand-mark" : "main .button, .plate img, .recommendation-card, .map-rows, .feature-list, body:not(.opener):not(.home-page) .site-header .brand-mark").forEach((node) => mark(node.getBoundingClientRect()));
+    document.querySelectorAll(menu ? ".site-header .brand-mark" : "main .button, .recommendation-card, .map-rows, .feature-list, body:not(.opener):not(.home-page) .site-header .brand-mark").forEach((node) => mark(node.getBoundingClientRect()));
     // Distance spreads from cell to cell, once down the page and once back up.
     const near = step, slant = step * 1.414;
     const spread = (far) => {
@@ -187,7 +187,7 @@ globalThis.water = (() => {
     // With reduced motion only the pattern is drawn, fixed to the page like print.
     for (const layer of reduced.matches ? layers.slice(0, 1) : layers) layer.draw(0);
   };
-  // The still picture, drawn again when the words, the fonts, or the appearance change.
+  // The still picture, drawn again when the words or fonts change.
   const settle = () => {
     read();
     rest();
@@ -467,7 +467,7 @@ void main() {
   // Behind a portrait the veins sink away, so none of them crosses the person.
   float below = p.y + top - fall.z, loose = 2.0 * (patches - 0.5);
   float apart = smoothstep(stage.z > 0.5 ? 0.0 : 80.0, stage.z > 0.5 ? 150.0 : 330.0, length(max(abs(p - figure.xy) - figure.zw, 0.0)));
-  if (stage.w > 1.5) apart *= smoothstep(20.0, 260.0, below + 120.0 * loose);
+  if (stage.w > 1.5) apart *= smoothstep(-160.0, 260.0, below + 120.0 * loose);
   apart = mix(apart, 1.0, menu);
   float grown = growth;
   vec2 lobe = (ground * leaf.y + vec2(leaf.x, 0.0)) / vec2(${LEAF.wide}.0, ${LEAF.tall}.0);
@@ -487,8 +487,10 @@ void main() {
   d += 190.0 * (patches - 0.5) * smoothstep(12.0, 110.0, d);
   d *= 1.0 + 0.9 * (patches - 0.5);
   float vivid = smoothstep(fall.x, fall.y, d);
-  // Right under an opening the material is always whole.
-  float under = stage.w < 0.5 ? 0.0 : smoothstep(stage.z > 0.5 ? 120.0 : 210.0, 20.0, below) * max(smoothstep(8.0, 70.0, bare), smoothstep(26.0, 0.0, below)) * (1.0 - menu);
+  // Right under an opening the material is always whole; on the homepage it eases in organically.
+  float under = stage.w < 0.5 ? 0.0 : stage.w > 1.5
+    ? smoothstep(stage.z > 0.5 ? 200.0 : 300.0, -140.0, below + 70.0 * loose) * smoothstep(14.0, 92.0, bare) * (1.0 - menu)
+    : smoothstep(stage.z > 0.5 ? 120.0 : 210.0, 20.0, below) * max(smoothstep(8.0, 70.0, bare), smoothstep(26.0, 0.0, below)) * (1.0 - menu);
   vivid = max(vivid, under);
 
   float w = 0.60 + 0.08 * sin(r / 90.0 + p.y / 140.0) + moved * clamp(1.5 * (slope.x * 0.5 - slope.y), -0.30, 0.34);
@@ -539,17 +541,23 @@ void main() {
   skin = mix(skin, cordlight, vein);
   skin *= mix(0.78 + 0.44 * fibre, 0.90 + 0.20 * fibre, grain.y);
 
-  // Under an opening the dark the words stand on runs out into the leaf as lines too.
-  if (stage.w > 0.5 && below < 420.0) {
+  // Under an opening the dark the words stand on runs out into the leaf seamlessly.
+  if (stage.w > 0.5 && below < 480.0) {
     float y = 1.0 + below / stage.y, u = p.x * dpr / size.x, cover_ = 1.0;
     if (stage.w < 1.5) {
       float head = 1.0 - clamp(y / (stage.z > 0.5 ? 0.16 : 0.26), 0.0, 1.0);
       float side = stage.z > 0.5 ? clamp((y - 0.34) / 0.28, 0.0, 1.0) : u < 0.40 ? mix(1.0, 0.78, clamp((u - 0.14) / 0.26, 0.0, 1.0)) : 0.78 * clamp((0.72 - u) / 0.32, 0.0, 1.0);
       cover_ = 1.0 - (1.0 - head) * (1.0 - side);
+      float run = smoothstep(stage.z > 0.5 ? 150.0 : 250.0, -30.0, below + 70.0 * loose);
+      float cut = max(weave(g, phase, run_, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
+      skin = mix(skin, night, (1.0 - menu) * cover_ * mix(cut, run, vein));
+    } else {
+      float run = smoothstep(stage.z > 0.5 ? 260.0 : 420.0, stage.z > 0.5 ? -180.0 : -260.0, below + 95.0 * loose);
+      float veil = run * run * (3.0 - 2.0 * run);
+      float haze = veil * sqrt(max(veil, 0.0));
+      float trace = weave(g, phase, run_, run * 1.05).x * smoothstep(0.0, 0.35, run);
+      skin = mix(skin, night, (1.0 - menu) * mix(haze, max(haze, trace * 0.5), 0.30 * (1.0 - vein)));
     }
-    float run = smoothstep(stage.z > 0.5 ? 150.0 : 250.0, stage.w > 1.5 ? -50.0 : -30.0, below + 70.0 * loose);
-    float cut = max(weave(g, phase, run_, run * 1.3).x * smoothstep(0.0, 0.1, run), smoothstep(0.7, 1.0, run));
-    skin = mix(skin, night, (1.0 - menu) * cover_ * mix(cut, run, vein));
   }
   }
 
@@ -558,6 +566,11 @@ void main() {
   float relief = dot(normalize(vec3(press, 1.0)), SUN) / SUN.z - 1.0;
   vec3 quiet = mix(paper, body, faint.x + faint.y * line.x * 0.8 + faint.z * blind * min(1.0, 0.3 + thick * 0.3) + 0.10 * faint.y * moved);
   quiet *= 1.0 + 0.085 * clamp(relief, -1.0, 1.0);
+  if (stage.w > 1.5 && below < 480.0) {
+    float qr = smoothstep(stage.z > 0.5 ? 260.0 : 420.0, stage.z > 0.5 ? -180.0 : -260.0, below + 95.0 * loose);
+    float qv = qr * qr * (3.0 - 2.0 * qr);
+    quiet = mix(quiet, night, (1.0 - menu) * qv * sqrt(max(qv, 0.0)));
+  }
   colour = vec4(mix(quiet, skin, shown), 1.0);
 }`;
 
@@ -581,7 +594,7 @@ void main() {
     for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
     gl.activeTexture(gl.TEXTURE0);
     const list = document.querySelector(".thesis-toc"), person = document.querySelector(".opener .page-title-visual");
-    // The appearance in force, read once per change instead of once per frame.
+    // The surface tone, read once per change instead of once per frame.
     let paper = [1, 1, 1], night = false, ground = [0, 0, 0];
     const tone = () => {
       paper = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).slice(0, 3).map((n) => n / 255);
@@ -637,8 +650,8 @@ void main() {
       // dt is the time since the last frame, or 0 for the picture at rest.
       draw(dt = 0) {
         const box = opening?.getBoundingClientRect();
-        if (home && !open && box.bottom > height + 40) { if (!layer.blank) { gl.clear(gl.COLOR_BUFFER_BIT); layer.blank = true; } return; }
-        layer.blank = false;
+        if (home && !open && box.bottom > height + 420) { if (!layer.blank) { gl.clearColor(ground[0], ground[1], ground[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); layer.blank = true; } return; }
+        if (layer.blank) { gl.clearColor(0, 0, 0, 0); layer.blank = false; }
         const map = level(), top = scrollY;
         if (words.dirty) upload();
         // The surface is set down where the page is now and scrolls with it, so the
@@ -685,12 +698,8 @@ void main() {
         gl.uniform1f(names.top, top);
         gl.uniform1f(names.flow, reduced.matches ? 0 : flow);
         for (const name of ["deep", "body", "glint", "cool", "bone", "grain"]) gl.uniform3fv(names[name], material[name]);
-        // The homepage opening is opaque: what lies behind it is not drawn.
-        const hidden = home && !open ? Math.max(0, Math.floor((box.bottom + OVER) * dpr)) : 0;
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(0, 0, pool.width, Math.max(0, pool.height - hidden));
+        // Draw behind the full homepage opening so the hero dissolves into the leaf with no scissor seam.
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.disable(gl.SCISSOR_TEST);
       },
     };
     // The lines withdraw from the page's words and gather around the menu's.
@@ -829,7 +838,7 @@ void main() {
       if (!entry.isIntersecting || !awake) return;
       drop(entry.boundingClientRect.left + Math.min(120, entry.boundingClientRect.width / 2), entry.boundingClientRect.top + 20, 54, 1.1);
     }), { rootMargin: "0px 0px -12% 0px" });
-    document.querySelectorAll("main h2, main .plate").forEach((node) => seen.observe(node));
+    document.querySelectorAll("main h2").forEach((node) => seen.observe(node));
   };
 
   measure();
@@ -839,9 +848,7 @@ void main() {
     settle();
     new ResizeObserver(settle).observe(document.body);
     document.fonts?.ready.then(settle);
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", settle);
-    new MutationObserver(settle).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    document.querySelectorAll(".plate img, .path-card-featured > img").forEach((still) => {
+    document.querySelectorAll(".path-card-featured > img").forEach((still) => {
       // Decode ahead of need, but only build the surface once the picture is near.
       const near = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;

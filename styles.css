@@ -1,4 +1,4 @@
-/* EncryptedGuru: paper, ink, and one engraving.
+/* EncryptedGuru: dark ground, bone ink, and one engraving.
    Literata sets everything that is read; Schibsted Grotesk sets everything
    that is operated. Both are self-hosted under the SIL Open Font License. */
 
@@ -38,16 +38,17 @@
 }
 
 :root {
-  color-scheme: light;
-  --bg: #f2f3ef;
-  --tint: #e6e9e2;
-  --ink: #14191b;
-  --ink-soft: #3d4648;
-  --rule: #c9cec5;
+  color-scheme: dark;
+  --bg: #131819;
+  --tint: #1d2425;
+  --ink: #e9e8df;
+  --ink-soft: #b6bdb8;
+  --rule: #353e3f;
   --night: #0f1416;
   --bone: #ebeae1;
   --bone-soft: #b4b9b3;
-  --green: #1c5a46;
+  --green: #8fc4af;
+  --rosette: brightness(1.7) saturate(0.45);
   --tone: var(--night);
   --pigment: #3d8f6a;
   --serif: "EG Arrows", "Literata", "Literata Fallback", Georgia, serif;
@@ -57,25 +58,6 @@
   --measure: 38rem;
   --gap: clamp(1.5rem, 3vw, 3rem);
   --space: clamp(4.5rem, 10vw, 9rem);
-}
-
-/* Dark appearance: the same ink and paper, exchanged. Browsers without
-   light-dark() keep the light one. */
-@supports (color: light-dark(#000, #fff)) {
-  html:root {
-    color-scheme: light dark;
-    --bg: light-dark(#f2f3ef, #131819);
-    --tint: light-dark(#e6e9e2, #1d2425);
-    --ink: light-dark(#14191b, #e9e8df);
-    --ink-soft: light-dark(#3d4648, #b6bdb8);
-    --rule: light-dark(#c9cec5, #353e3f);
-    --green: light-dark(#1c5a46, #8fc4af);
-  }
-  html[data-theme="light"] { color-scheme: light; }
-  html[data-theme="dark"] { color-scheme: dark; --rosette: brightness(1.7) saturate(0.45); --drawing: invert(0.9); }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) { --rosette: brightness(1.7) saturate(0.45); --drawing: invert(0.9); }
-  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -210,8 +192,6 @@ a:hover { color: var(--green); text-decoration-color: currentColor; }
 }
 .nav-more-menu a { min-height: 44px; width: fit-content; font: 400 clamp(2rem, 4.4vw, 4rem)/1.1 var(--serif); letter-spacing: -0.04em; }
 .nav-more-menu a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
-.theme-toggle { grid-column: 1 / -1; justify-self: start; min-height: 44px; margin-top: 1.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
-.theme-toggle:hover { text-decoration-thickness: 2px; }
 .nav .mobile-research { display: none; }
 
 /* Pages that open on ink carry the header inside the opening. */
@@ -272,8 +252,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .has-water .latest-check { margin-top: clamp(11rem, 19vw, 18rem); }
 .has-water .opener .research-context { margin-top: clamp(10rem, 16vw, 15rem); }
 
-/* A new page or a new appearance spreads like a wave from where it was asked for
-   (theme.js): it lies on top, and its opening grows with an edge of thinning rings. */
+/* A new page spreads like a wave from where it was asked for (theme.js):
+   it lies on top, and its opening grows with an edge of thinning rings. */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(here) { animation-duration: 700ms; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
@@ -301,8 +281,8 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .engraving {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
-  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent, #000 15%, #000 82%, rgb(0 0 0 / 0.1) 95%);
+  -webkit-mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.14) 10%, rgb(0 0 0 / 0.56) 24%, #000 38%, #000 84%, rgb(0 0 0 / 0.1) 96%);
+  mask-image: linear-gradient(84deg, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 0.42) 57%, #000 68%), linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.14) 10%, rgb(0 0 0 / 0.56) 24%, #000 38%, #000 84%, rgb(0 0 0 / 0.1) 96%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -483,7 +463,7 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
   color: var(--bone);
 }
 /* With the living surface on, it passes behind the title and the person as well. */
-.has-water .opener .page-title { background: none; }
+.has-water .capital-hero, .has-water .opener .page-title { background: none; }
 .page-title-content { position: relative; z-index: 1; align-self: end; padding: 3rem 0 clamp(2.5rem, 5vw, 4.5rem); }
 .opener .page-title h1 { font-size: clamp(4.5rem, 14vw, 13rem); line-height: 0.86; letter-spacing: -0.055em; margin-left: -0.04em; }
 .page-title-content > p { max-width: min(28rem, 40vw); margin-top: 2rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; }
@@ -491,7 +471,6 @@ p + .text-link, dl + .text-link { display: inline-block; margin-top: 0.75rem; }
 .page-title-visual { min-height: min(44rem, 80vh); }
 .page-title-visual { pointer-events: none; }
 img.is-drawn, .page-title-visual.is-living img, .is-living .page-title-person { visibility: hidden; }
-.plate img.is-drawn { position: absolute; }
 .page-title-visual img, .page-title-visual canvas, .page-title-person { position: absolute; right: 0; bottom: -7.5vw; width: 88vw; height: calc(100% + 7.5vw); object-fit: contain; object-position: 100% 100%; background: 100% 100% / contain no-repeat; }
 .monero-page .page-title-person { background-image: url("/monero-person.webp?v=2"); }
 .plasma-page .page-title-person { background-image: url("/plasma-person.webp?v=2"); }
@@ -578,14 +557,6 @@ p.source-note strong, .section.source-note strong { font-family: var(--sans); fo
 .link-list span { font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.3; letter-spacing: -0.012em; overflow-wrap: anywhere; }
 .link-list small { font: 400 0.9375rem/1.5 var(--sans); color: var(--ink-soft); }
 .link-list a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-
-/* Engraved plates: one pause in each long read, drawn from its subject. */
-.plate { position: relative; margin: var(--space) 0 0; }
-.plate :is(img, canvas) { display: block; width: 100%; height: clamp(15rem, 40vw, 40rem); object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
-.plate figcaption { width: var(--frame); margin: 1rem auto 0; font: 400 0.9375rem/1.55 var(--sans); color: var(--ink-soft); }
-.thesis-content .plate { margin-block: 3.5rem; }
-.thesis-content .plate :is(img, canvas) { height: auto; -webkit-mask-image: none; mask-image: none; filter: var(--drawing, none); }
-.thesis-content .plate figcaption { width: auto; }
 
 /* Six questions, one tinted sheet. */
 .decision-frame {

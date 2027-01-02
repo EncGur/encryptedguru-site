@@ -1,8 +1,68 @@
 # EncryptedGuru current project state
 
-Updated: 2026-12-24
+Updated: 2027-01-02
 
-## 2026-12-24 editorial redesign (pull request, not deployed)
+## 2027-01-02 hardening, dark-only, and seamless-transition release
+
+- Baseline: `main` equals `origin/main` at `6d3ad90` (includes the merged
+  2026-12-24 editorial redesign PR #13 and the mobile navigation fix for
+  521–526px overflow and short-landscape scroll close).
+- Response headers (`_headers` and `functions/[[path]].js`): added
+  `Cross-Origin-Opener-Policy: same-origin` and explicit `object-src 'none'`
+  in Content-Security-Policy on both static and Function responses.
+- Static caching (`_headers`): added explicit, non-overlapping cache rules for
+  the four self-hosted WOFF2 fonts and `/leaf.bin` (`immutable`, 1 year),
+  font license texts and `/site.webmanifest` (1 day), `/hero.js`,
+  `/portrait.js`, `/ripple.js`, `/theme.js` (1 day), and `/plasma-hero.jpg`
+  (7 days; 23 rules total after removing the four SVG plates). Exact paths
+  avoid caching 404 responses or conflicting with `_routes.json`.
+- Header tests (`tests/test-function-headers.mjs`): independently pinned all
+  seven required security header names and core semantics (including COOP and
+  CSP `object-src 'none'`) across both `_headers` and `functions/[[path]].js`,
+  checked the Cloudflare 100-rule limit and zero `Cache-Control` rule overlap
+  across all allowlisted files, and added sample cases covering every
+  `_routes.json` source-guard category.
+- CI (`.github/workflows/static-audit.yml`): wired
+  `./tests/test-plasma-redirect.sh` into the workflow. Browser-based
+  `tests/test-mobile-nav-375.py` remains local-only pending an owner decision
+  on adding Playwright/Chromium to CI.
+- SEO / social metadata: added `og:image` and `summary_large_image` Twitter
+  cards (reusing existing `og-home.png?v=20261224f`) on the seven indexable
+  pages that lacked them (`contact`, `docs`, `infrastructure`, `labs`,
+  `labs/dsx-air`, `projects`, `projects/gmcp`), and tightened meta descriptions
+  on `contact`, `projects/gmcp`, and `thesis`. No body prose, viewpoints, or
+  referral links were changed.
+- Dark-only mode (owner's decision, 2027-01-02): removed Light Mode completely.
+  `styles.css` now declares dark tokens unconditionally (`color-scheme: dark`,
+  `#131819` ground, `#e9e8df` ink, `#8fc4af` accent, and `--rosette` filter)
+  and removes the `light-dark()` block, `data-theme`, and
+  `.theme-toggle`. `theme.js` now handles only cross-document view transitions
+  and same-origin prefetching with zero `localStorage` usage. `ripple.js` drops
+  the `prefers-color-scheme` and `data-theme` observers. All 12 ordinary pages
+  and `site.webmanifest` now declare a single `#131819` theme color.
+- Decorative SVG plates removed (owner's decision, 2027-01-02): deleted the
+  four `<figure class="plate">` blocks (`units.svg`, `strands.svg`, `pool.svg`,
+  `turns.svg`), `plates/`, `scripts/build-plates.py`, the `--drawing` token,
+  `.plate` CSS/JS hooks, and the four `_headers` rules (saving 336,832 bytes;
+  77 allowlisted public files remain). Tightened `tests/test-reproducible-package.sh`
+  and `tests/test-projects.sh` to forbid any `.svg` file in `dist/`.
+- Homepage hero-to-leaf transition refined (owner's review, 2027-01-02):
+  cleared `.capital-hero` background under `.has-water` to match `.opener .page-title`,
+  softened the vertical `.engraving` bottom dissolve mask, removed the hard
+  `gl.scissor` seam cutoff on the homepage in `ripple.js`, replaced the abrupt
+  `under` forcing band with an organic smoothstep emergence from inside the
+  lower hero (`-260px` to `+420px`, driver-safe `veil * sqrt(max(veil, 0.0))`
+  instead of `pow(0, y)`), and blended `quiet` into `night` across the seam so
+  the portrait and engraving dissolve continuously into the emerald-gold leaf.
+- Changed assets use fresh cache-busting versions:
+  `styles.css?v=20270102-seam-891ca7caef`,
+  `ripple.js?v=20270102-seam-d7007f4d0d`, and
+  `theme.js?v=20270102-dark-b542f87743`.
+- Prepared on `feat/2027-01-02-site-update` and merged to `main` for release;
+  production headers and live behavior should be verified post-deploy via
+  `./scripts/verify-live.sh --strict-post-deploy`.
+
+## 2026-12-24 editorial redesign (merged to main via PR #13)
 
 - Replaced the dark field, neon green, outlined cards, uppercase labels, and
   numbering with a light editorial system on all 16 pages. Field notes open on a
@@ -16,8 +76,9 @@ Updated: 2026-12-24
 - Content: a text, link, anchor, date, and copy-code comparison against the
   previous build found only labels, numerals, and duplicate "Overview" links
   removed, and four plate captions added. Security headers, CSP, and deployment files are unchanged.
-- `_headers` has no cache rule for `/fonts/*` or `/hero.js`; adding one is a
-  suggestion for the owner because deployment configuration was out of scope.
+- `_headers` now sets explicit cache rules for the self-hosted fonts,
+  `/leaf.bin`, runtime scripts, `/site.webmanifest`, and `/plasma-hero.jpg`
+  (added in the 2027-01-02 local hardening pass).
 - Includes the Monero page's Binance incident pointer, which was not yet
   deployed when this work started.
 - Portrait and line work are one picture, with depth. On the homepage the owner's
@@ -71,14 +132,17 @@ Updated: 2026-12-24
 - Dark appearance: follows the system, or is chosen in the More menu
   (`theme.js`; the choice stays in the browser's own storage and is removed when
   it matches the system). Without JavaScript the system setting still applies.
-- Monero, Plasma, Aave, and Thesis each carry one still engraved plate, drawn by
-  `scripts/build-plates.py`. Captions describe the drawing and add no claims.
+- The four decorative SVG plates previously carried on Monero, Plasma, Aave,
+  and Thesis were removed at the owner's direction on 2027-01-02.
 - The homepage animation holds still by itself when a device cannot keep up at the
   lowest resolution; choosing one of the four forms overrides that.
 - The site mark and icons use the illustrated avatar supplied by the owner. The
   Plasma portrait was replaced by the owner, whose matching illustration sits on
   the Plasma One invitation page; Monero and Aave are unchanged.
-- The shared CSS version is `20261224-engraved-v18`.
+- The shared CSS version is `20270102-seam-891ca7caef`, the surface script
+  version is `20270102-seam-d7007f4d0d`, the transition script version is
+  `20270102-dark-b542f87743`, and the navigation script version is
+  `20261230-nav-38ebdb9d91`.
 - Not verified: real phones, battery use, and browsers other than Chromium.
 
 ## 2026-12-24 evidence refresh (deployed 2026-12-24)

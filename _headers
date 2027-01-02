@@ -4,7 +4,8 @@
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
@@ -21,11 +22,56 @@
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
+/site.webmanifest
+  Cache-Control: public, max-age=86400
+
 /styles.css
   Cache-Control: public, max-age=86400
 
 /main.js
   Cache-Control: public, max-age=86400
+
+/hero.js
+  Cache-Control: public, max-age=86400
+
+/portrait.js
+  Cache-Control: public, max-age=86400
+
+/ripple.js
+  Cache-Control: public, max-age=86400
+
+/theme.js
+  Cache-Control: public, max-age=86400
+
+/leaf.bin
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/literata.woff2
+  Content-Type: font/woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/literata-tether.woff2
+  Content-Type: font/woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/schibsted-grotesk.woff2
+  Content-Type: font/woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/schibsted-grotesk-arrows.woff2
+  Content-Type: font/woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/OFL-Literata.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/fonts/OFL-Schibsted-Grotesk.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/plasma-hero.jpg
+  Cache-Control: public, max-age=604800
 
 /*.png
   Cache-Control: public, max-age=604800
